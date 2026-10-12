@@ -27,9 +27,9 @@ const showcaseData: ShowcaseProject[] = [
     url: "https://ic-pay.vercel.app/",
     isMobile: true,
     screens: [
-      { src: "/showcase/icppay/image.png", caption: "Wallet Dashboard" },
-      { src: "/showcase/icppay/image%20copy.png", caption: "Token Transfer Flow" },
-      { src: "/showcase/icppay/image%20copy%202.png", caption: "Ledger History" },
+      { src: "/showcase/icppay/image.png", caption: "Onboarding & Connect" },
+      { src: "/showcase/icppay/image%20copy.png", caption: "Wallet Dashboard & Balances" },
+      { src: "/showcase/icppay/image%20copy%202.png", caption: "Recipient Directory & Transfers" },
     ],
   },
   {
@@ -185,7 +185,7 @@ export function ShowcaseSection() {
                       {project.tech}
                     </Badge>
                     {project.isMobile && (
-                      <Badge variant="outline" className="text-[10px] text-muted-foreground border-border/60">
+                      <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground border-border/60">
                         Mobile UI
                       </Badge>
                     )}
@@ -219,11 +219,11 @@ export function ShowcaseSection() {
                           total: project.screens.length,
                         })
                       }
-                      className="group cursor-pointer w-full max-w-[280px] rounded-[36px] p-2 bg-gradient-to-b from-border/80 via-border/40 to-border/80 border border-border/80 shadow-2xl hover:border-primary/50 transition-all duration-300 hover:scale-[1.02] flex flex-col"
+                      className="group cursor-pointer w-full max-w-[320px] sm:max-w-[340px] rounded-[38px] p-2.5 bg-gradient-to-b from-border/80 via-border/40 to-border/80 border border-border/80 shadow-2xl hover:border-primary/50 transition-all duration-300 hover:scale-[1.02] flex flex-col"
                     >
                       {/* Phone Bezel Top Bar */}
-                      <div className="w-full flex items-center justify-center py-1">
-                        <div className="w-16 h-1 rounded-full bg-muted-foreground/30" />
+                      <div className="w-full flex items-center justify-center py-1.5">
+                        <div className="w-20 h-1.5 rounded-full bg-muted-foreground/30" />
                       </div>
 
                       {/* Phone Screen Canvas */}
@@ -233,7 +233,7 @@ export function ShowcaseSection() {
                           alt={`${project.name} - ${screen.caption}`}
                           fill
                           className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          sizes="(max-width: 640px) 280px, 300px"
+                          sizes="(max-width: 640px) 320px, 340px"
                         />
                         {/* Expand Hover Overlay */}
                         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-2 p-4 text-white text-center">
