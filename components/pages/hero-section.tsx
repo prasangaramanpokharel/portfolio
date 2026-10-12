@@ -1,11 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, Sparkles } from "lucide-react"
+import { ArrowUpRight, Sparkles, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GitLabIcon } from "@/components/ui/icons"
 import { TextAnimate } from "@/components/ui/text-animate"
-import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
+import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
 import { HeroDock } from "@/components/pages/hero-dock"
+import { cn } from "@/lib/utils"
 
 export function HeroSection() {
   return (
@@ -15,12 +16,27 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Clean Semantic Eyebrow Badge with AnimatedShinyText */}
-            <div className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-card/60 backdrop-blur-md shadow-xs transition-colors hover:border-border">
-              <Sparkles className="size-3.5 text-primary shrink-0" />
-              <AnimatedShinyText shimmerWidth={220} className="text-xs font-semibold tracking-wide">
+            {/* Animated Gradient Border Eyebrow Badge */}
+            <div className="group relative inline-flex items-center rounded-full bg-card/60 backdrop-blur-md px-3.5 py-1.5 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f]">
+              <span
+                className={cn(
+                  "animate-gradient absolute inset-0 block h-full w-full rounded-[inherit] bg-gradient-to-r from-[#ffaa40]/50 via-[#9c40ff]/50 to-[#ffaa40]/50 bg-[length:300%_100%] p-[1px]"
+                )}
+                style={{
+                  WebkitMask:
+                    "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                  WebkitMaskComposite: "destination-out",
+                  mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                  maskComposite: "subtract",
+                  WebkitClipPath: "padding-box",
+                }}
+              />
+              <Sparkles className="size-3.5 text-primary shrink-0 relative z-10" />
+              <hr className="mx-2 h-3.5 w-px shrink-0 bg-border/80 border-none relative z-10" />
+              <AnimatedGradientText className="text-xs sm:text-sm font-medium tracking-wide relative z-10">
                 Full Stack Software Developer • Go, Next.js & AI Systems
-              </AnimatedShinyText>
+              </AnimatedGradientText>
+              <ChevronRight className="ml-1 size-3.5 text-muted-foreground transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 shrink-0 relative z-10" />
             </div>
 
             {/* Animated Headline with TextAnimate */}

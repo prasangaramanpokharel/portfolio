@@ -24,7 +24,7 @@ const showcaseData: ShowcaseProject[] = [
     name: "ICP Pay Wallet",
     subtitle: "Username-based token transfers on the Internet Computer with Internet Identity",
     tech: "Motoko + Next.js",
-    url: "https://ic-pay.vercel.app/",
+    url: "https://icpay.app",
     screens: [
       { src: "/showcase/icppay/auth.png", caption: "Internet Identity Sign-In & Auth" },
       { src: "/showcase/icppay/main.png", caption: "Wallet Dashboard & Balances" },

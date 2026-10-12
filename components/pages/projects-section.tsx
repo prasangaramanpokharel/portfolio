@@ -43,7 +43,7 @@ const projects: Project[] = [
     image: "/showcase/icppay/main.png",
     description: "Decentralized ICP wallet allowing users to transfer tokens using clean human-readable usernames instead of 64-character principals, authenticated via Internet Identity.",
     tags: ["Motoko", "Internet Computer", "Next.js", "Web3"],
-    link: "https://ic-pay.vercel.app/",
+    link: "https://icpay.app",
     featured: true,
   },
   {
