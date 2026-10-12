@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { Sparkles } from "lucide-react"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 
 export function Footer() {
@@ -9,20 +8,13 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* Col 1: Bio */}
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary/20" />
-              <span className="font-bold text-lg">Prasanga Pokharel</span>
+            <div>
+              <span className="font-bold text-lg text-foreground">Prasanga Pokharel</span>
             </div>
             <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
               Full Stack Software Developer specializing in Go systems, Next.js applications,
               real-time architecture, AI integrations, and Internet Computer blockchain solutions.
             </p>
-            <div className="flex items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Available for freelance & contract work
-              </span>
-            </div>
           </div>
 
           {/* Col 2: Navigation */}
@@ -102,15 +94,6 @@ export function Footer() {
                   <TelegramIcon className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
                   <span>Telegram (@webdeveloperEN)</span>
                 </a>
-              </li>
-              <li>
-                <Link
-                  href="/project"
-                  className="flex items-center gap-2 text-primary font-medium hover:underline pt-2"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Start a Project</span>
-                </Link>
               </li>
             </ul>
           </div>
