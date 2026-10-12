@@ -1,25 +1,26 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GitLabIcon } from "@/components/ui/icons"
 import { TextAnimate } from "@/components/ui/text-animate"
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
 import { HeroDock } from "@/components/pages/hero-dock"
 
 export function HeroSection() {
   return (
     <section id="hero" className="relative pt-6 sm:pt-8 md:pt-10 pb-8 md:pb-12 overflow-hidden">
-      {/* Background Radial Ambient Glows using semantic CSS tokens */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Clean Semantic Eyebrow Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-card/60 backdrop-blur-md shadow-xs">
-              <span className="text-xs font-semibold text-foreground tracking-wide">
+            {/* Clean Semantic Eyebrow Badge with AnimatedShinyText */}
+            <div className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-card/60 backdrop-blur-md shadow-xs transition-colors hover:border-border">
+              <Sparkles className="size-3.5 text-primary shrink-0" />
+              <AnimatedShinyText shimmerWidth={220} className="text-xs font-semibold tracking-wide">
                 Full Stack Software Developer • Go, Next.js & AI Systems
-              </span>
+              </AnimatedShinyText>
             </div>
 
             {/* Animated Headline with TextAnimate */}
