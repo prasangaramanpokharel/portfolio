@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, Check, Sparkles, Send, Globe, Code, Cpu, CreditCard, Bot } from "lucide-react"
+import { ArrowLeft, Check, Sparkles, Send, Globe, Code, Cpu, CreditCard, Bot, Server } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -14,45 +14,53 @@ import { ShineBorder } from "@/components/ui/shine-border"
 
 const services = [
   {
-    id: "landing",
-    title: "Landing Page & Portfolio",
-    description: "Fast, responsive web presence with sleek design, SEO, and contact flows",
-    price: "From $399",
-    icon: Globe,
+    id: "icp",
+    title: "Internet Computer (ICP) Canisters & dApps",
+    description: "Production Motoko/Rust canisters, Internet Identity auth, ICRC-1/2 token transfers, and decentralized state architecture.",
+    price: "From $1,200",
+    badge: "Core Specialty",
+    icon: Cpu,
   },
   {
     id: "fullstack",
-    title: "Full Stack Web App",
-    description: "Production app with Go or Next.js backend, relational DB, auth, and dashboard",
-    price: "From $1,299",
+    title: "Full Stack Web Application",
+    description: "Production Next.js frontends with high-performance Go/Node backends, PostgreSQL/MySQL, auth, and interactive dashboards.",
+    price: "From $1,200",
     icon: Code,
   },
   {
     id: "ai",
-    title: "AI & RAG Integration",
-    description: "Vector search, knowledge base retrieval, and custom LLM agent pipelines",
-    price: "From $899",
+    title: "AI Workflows & RAG Systems",
+    description: "Vector search, persistent memory consoles, customized prompt pipelines, and switchable LLM foundation models.",
+    price: "From $800",
     icon: Bot,
   },
   {
-    id: "web3",
-    title: "Web3 & ICP Canisters",
-    description: "Internet Computer dApp, smart contracts, token transfers, or Internet Identity",
-    price: "From $999",
-    icon: Cpu,
+    id: "backend",
+    title: "High-Concurrency Backend & APIs",
+    description: "Robust Go REST APIs, WebSocket real-time message streams, Redis caching layers, and database schema optimization.",
+    price: "From $700",
+    icon: Server,
+  },
+  {
+    id: "landing",
+    title: "Modern Landing Page & Web Platform",
+    description: "High-converting web experience with interactive components, Core Web Vitals optimization, and technical SEO.",
+    price: "From $400",
+    icon: Globe,
   },
   {
     id: "payment",
     title: "Payment Gateway Integration",
-    description: "Seamless eSewa, Khalti, Stripe, or PayPal checkout with webhooks & receipts",
-    price: "From $349",
+    description: "Native eSewa, Khalti, Stripe, or PayPal checkout flows with automated invoicing and webhook verification.",
+    price: "From $300",
     icon: CreditCard,
   },
 ]
 
 export default function ProjectPage() {
   const [step, setStep] = React.useState(1)
-  const [selectedService, setSelectedService] = React.useState("fullstack")
+  const [selectedService, setSelectedService] = React.useState("icp")
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [telegram, setTelegram] = React.useState("")
@@ -215,13 +223,20 @@ export default function ProjectPage() {
                             <Icon className="w-5 h-5" />
                           </div>
 
-                          {/* Pricing Badge - Vibrant & Visible */}
-                          <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-tight shadow-xs ${
-                            isSelected
-                              ? "bg-primary text-primary-foreground ring-1 ring-white/20"
-                              : "bg-muted text-foreground border border-border/80"
-                          }`}>
-                            {svc.price}
+                          {/* Pricing Badge & Specialty Flag */}
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                            {"badge" in svc && svc.badge && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tight bg-primary/10 text-primary border border-primary/20">
+                                {svc.badge}
+                              </span>
+                            )}
+                            <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-tight shadow-xs ${
+                              isSelected
+                                ? "bg-primary text-primary-foreground ring-1 ring-white/20"
+                                : "bg-muted text-foreground border border-border/80"
+                            }`}>
+                              {svc.price}
+                            </div>
                           </div>
                         </div>
 
