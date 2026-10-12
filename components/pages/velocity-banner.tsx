@@ -7,20 +7,22 @@ interface MarqueeItem {
   label: string
 }
 
+// Exactly aligned with verified skills in Prasanga's official resume PDF:
+// Languages & Backend: Go, Python, TypeScript, Rust, FastAPI, Next.js
+// Data & Cloud: PostgreSQL, MySQL, Redis, Supabase, Tailwind CSS, GitLab CI
 const techItems: MarqueeItem[] = [
-  { iconClass: "devicon-go-plain colored", label: "Go Systems" },
-  { iconClass: "devicon-nextjs-plain text-foreground", label: "Next.js 16" },
+  { iconClass: "devicon-go-plain colored", label: "Go (Golang)" },
+  { iconClass: "devicon-nextjs-plain text-foreground", label: "Next.js" },
+  { iconClass: "devicon-python-plain colored", label: "Python" },
+  { iconClass: "devicon-fastapi-plain colored", label: "FastAPI" },
   { iconClass: "devicon-typescript-plain colored", label: "TypeScript" },
   { iconClass: "devicon-postgresql-plain colored", label: "PostgreSQL" },
-  { iconClass: "devicon-docker-plain colored", label: "Docker" },
-  { iconClass: "devicon-python-plain colored", label: "Python & FastAPI" },
+  { iconClass: "devicon-mysql-plain colored", label: "MySQL" },
   { iconClass: "devicon-redis-plain colored", label: "Redis" },
-  { iconClass: "devicon-react-original colored", label: "React 19" },
+  { iconClass: "devicon-supabase-plain colored", label: "Supabase" },
+  { iconClass: "devicon-rust-plain colored", label: "Rust" },
   { iconClass: "devicon-tailwindcss-original colored", label: "Tailwind CSS" },
-  { iconClass: "devicon-gitlab-plain colored", label: "GitLab CI/CD" },
-  { iconClass: "devicon-linux-plain text-foreground", label: "Linux" },
-  { iconClass: "devicon-graphql-plain colored", label: "GraphQL" },
-  { iconClass: "devicon-nodejs-plain colored", label: "Node.js" },
+  { iconClass: "devicon-gitlab-plain colored", label: "GitLab CI" },
 ]
 
 export function VelocityBanner() {
