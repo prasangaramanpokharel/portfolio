@@ -85,8 +85,6 @@ export default function RootLayout({
     image: "https://www.prasangapokharel.com.np/pp.png",
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Inaruwa",
-      addressRegion: "Sunsari",
       addressCountry: "NP",
     },
     knowsAbout: [

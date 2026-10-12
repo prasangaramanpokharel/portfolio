@@ -80,7 +80,7 @@ export default function ResumePage() {
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs text-muted-foreground pt-1">
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
-                <span>Inaruwa-1, Sunsari, Nepal</span>
+                <span>Nepal (Remote / Worldwide)</span>
               </span>
               <a href="mailto:prasangaramanpokharel@gmail.com" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
                 <Mail className="w-3.5 h-3.5 text-primary" />
