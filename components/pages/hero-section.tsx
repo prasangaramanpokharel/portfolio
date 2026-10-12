@@ -68,19 +68,17 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Side: Elegant Studio Portrait with Dark Backdrop and Subtle Ring Border */}
+          {/* Right Side: Elegant Studio Portrait */}
           <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end">
-            <div className="relative w-full max-w-[340px] sm:max-w-[380px] aspect-[4/4.8] rounded-3xl overflow-hidden   p-2 flex items-end justify-center">
-              {/* Soft radial backlight glow */}
-
+            <div className="relative w-full max-w-[440px] sm:max-w-[500px] aspect-[4/5] rounded-3xl overflow-hidden p-2 flex items-end justify-center">
               {/* Portrait Cutout with smooth bottom fade */}
               <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]">
                 <Image
                   src="/images/main/profile.png"
                   alt="Prasanga Raman Pokharel portrait"
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
-                  className="object-contain object-bottom "
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 500px"
+                  className="object-contain object-bottom"
                   priority
                 />
               </div>
