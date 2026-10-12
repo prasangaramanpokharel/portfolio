@@ -6,6 +6,7 @@ import { ExternalLink, Maximize2, ChevronLeft, ChevronRight, X } from "lucide-re
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Pointer } from "@/components/ui/pointer"
 
 
 interface ShowcaseProject {
@@ -200,29 +201,29 @@ export function ShowcaseSection() {
                         total: project.screens.length,
                       })
                     }
-                    className="group cursor-pointer rounded-2xl border border-border/60 bg-card overflow-hidden hover:border-border transition-colors flex flex-col"
+                    className="group cursor-pointer rounded-2xl border border-border/60 bg-card overflow-hidden hover:border-primary/50 transition-all duration-200 flex flex-col hover:shadow-xl"
                   >
-                    {/* Screenshot Container - clean, pure, no mac dots, no bouncy hover */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40">
+                    {/* Screenshot Container with Custom Modern Cursor */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40 select-none">
+                      <Pointer>
+                        <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-neutral-900/90 text-white dark:bg-white/95 dark:text-neutral-950 text-xs font-semibold shadow-2xl backdrop-blur-md border border-white/20 dark:border-black/20 ring-1 ring-black/10 dark:ring-white/10">
+                          <Maximize2 className="size-3.5 text-primary stroke-[2.5]" />
+                          <span>Inspect</span>
+                        </div>
+                      </Pointer>
+
                       <Image
                         src={screen.src}
                         alt={`${project.name} - ${screen.caption}`}
                         fill
-                        className="object-cover object-top"
+                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       />
-                      {/* Subtle hover overlay */}
-                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="px-3.5 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium backdrop-blur-md border border-border/60 shadow-sm flex items-center gap-1.5">
-                          <Maximize2 className="size-3.5 text-primary" />
-                          <span>View Full Size</span>
-                        </span>
-                      </div>
                     </div>
 
                     {/* Clean caption footer */}
                     <div className="p-4 bg-card flex items-center justify-between border-t border-border/40">
-                      <span className="text-xs sm:text-sm font-semibold text-foreground">
+                      <span className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                         {screen.caption}
                       </span>
                       <span className="text-[11px] font-mono text-muted-foreground/60">
