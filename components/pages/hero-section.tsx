@@ -44,7 +44,8 @@ export function HeroSection() {
               as="h1"
               by="word"
               animation="blurInUp"
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]"
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] bg-linear-to-b from-black to-gray-300/80 bg-clip-text text-transparent dark:from-white dark:to-slate-900/10"
+              segmentClassName="bg-linear-to-b from-black to-gray-300/80 bg-clip-text text-transparent dark:from-white dark:to-slate-900/10"
             >
               Architecting scalable software with clarity & speed
             </TextAnimate>
