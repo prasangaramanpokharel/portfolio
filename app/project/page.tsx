@@ -9,8 +9,17 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { TextAnimate } from "@/components/ui/text-animate"
-import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
 import { ShineBorder } from "@/components/ui/shine-border"
+import {
+  Stepper,
+  StepperContent,
+  StepperIndicator,
+  StepperItem,
+  StepperNav,
+  StepperPanel,
+  StepperSeparator,
+  StepperTrigger,
+} from "@/components/reui/stepper"
 
 const services = [
   {
@@ -87,7 +96,7 @@ export default function ProjectPage() {
   }
 
   return (
-    <div className="pt-36 sm:pt-40 pb-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div className="pt-8 sm:pt-12 pb-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       {/* Top Bar with clear navigation */}
       <div className="flex items-center justify-between pb-2 border-b border-border/40">
         <Button asChild variant="ghost" size="sm" className="hover:bg-accent/60">
@@ -146,254 +155,253 @@ export default function ProjectPage() {
         </Card>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Stepper Navigation */}
-          <div className="flex items-center justify-center gap-2 max-w-md mx-auto">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
-                step === 1
-                  ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20"
-                  : "bg-muted/40 border-border/60 text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              1. Service
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
-                step === 2
-                  ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20"
-                  : "bg-muted/40 border-border/60 text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              2. Contact
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
-                step === 3
-                  ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20"
-                  : "bg-muted/40 border-border/60 text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              3. Scope
-            </button>
-          </div>
+          <Stepper
+            value={step}
+            onValueChange={setStep}
+            className="w-full max-w-md mx-auto"
+            indicators={{
+              completed: <Check className="size-3.5 stroke-[3]" />,
+            }}
+          >
+            <StepperNav className="mb-6">
+              <StepperItem step={1}>
+                <StepperTrigger className="flex items-center gap-2">
+                  <StepperIndicator className="size-6 text-xs font-bold border border-border data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                    1
+                  </StepperIndicator>
+                  <span className="text-xs font-semibold text-foreground">Service</span>
+                </StepperTrigger>
+                <StepperSeparator className="group-data-[state=completed]/step:bg-primary" />
+              </StepperItem>
 
-          {/* STEP 1: Service Selection */}
-          {step === 1 && (
-            <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-foreground">Select a Core Service</h2>
-                  <p className="text-xs text-muted-foreground">Choose the primary capability needed for your project</p>
+              <StepperItem step={2}>
+                <StepperTrigger className="flex items-center gap-2">
+                  <StepperIndicator className="size-6 text-xs font-bold border border-border data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                    2
+                  </StepperIndicator>
+                  <span className="text-xs font-semibold text-foreground">Contact</span>
+                </StepperTrigger>
+                <StepperSeparator className="group-data-[state=completed]/step:bg-primary" />
+              </StepperItem>
+
+              <StepperItem step={3}>
+                <StepperTrigger className="flex items-center gap-2">
+                  <StepperIndicator className="size-6 text-xs font-bold border border-border data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                    3
+                  </StepperIndicator>
+                  <span className="text-xs font-semibold text-foreground">Scope</span>
+                </StepperTrigger>
+              </StepperItem>
+            </StepperNav>
+
+            <StepperPanel>
+              {/* STEP 1: Service Selection */}
+              <StepperContent value={1} className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold text-foreground">Select a Core Service</h2>
+                    <p className="text-xs text-muted-foreground">Choose the primary capability needed for your project</p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {services.map((svc) => {
-                  const Icon = svc.icon
-                  const isSelected = selectedService === svc.id
-                  return (
-                    <div
-                      key={svc.id}
-                      onClick={() => setSelectedService(svc.id)}
-                      className={`relative cursor-pointer rounded-2xl border p-5 transition-all duration-200 flex flex-col justify-between space-y-4 ${
-                        isSelected
-                          ? "border-primary bg-primary/10 ring-2 ring-primary/50 shadow-xl shadow-primary/10"
-                          : "border-border/70 bg-card/70 hover:border-primary/40 hover:bg-card/90"
-                      }`}
-                    >
-                      {isSelected && (
-                        <ShineBorder
-                          borderWidth={1}
-                          duration={14}
-                          shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
-                        />
-                      )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {services.map((svc) => {
+                    const Icon = svc.icon
+                    const isSelected = selectedService === svc.id
+                    return (
+                      <div
+                        key={svc.id}
+                        onClick={() => setSelectedService(svc.id)}
+                        className={`relative cursor-pointer rounded-2xl border p-5 transition-all duration-200 flex flex-col justify-between space-y-4 ${
+                          isSelected
+                            ? "border-primary bg-primary/10 ring-2 ring-primary/50 shadow-xl shadow-primary/10"
+                            : "border-border/70 bg-card/70 hover:border-primary/40 hover:bg-card/90"
+                        }`}
+                      >
+                        {isSelected && (
+                          <ShineBorder
+                            borderWidth={1}
+                            duration={14}
+                            shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
+                          />
+                        )}
 
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-                            isSelected ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-                          }`}>
-                            <Icon className="w-5 h-5" />
-                          </div>
-
-                          {/* Pricing Badge & Specialty Flag */}
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            {"badge" in svc && svc.badge && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tight bg-primary/10 text-primary border border-primary/20">
-                                {svc.badge}
-                              </span>
-                            )}
-                            <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-tight shadow-xs ${
-                              isSelected
-                                ? "bg-primary text-primary-foreground ring-1 ring-white/20"
-                                : "bg-muted text-foreground border border-border/80"
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                              isSelected ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
                             }`}>
-                              {svc.price}
+                              <Icon className="w-5 h-5" />
+                            </div>
+
+                            {/* Pricing Badge & Specialty Flag */}
+                            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                              {"badge" in svc && svc.badge && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tight bg-primary/10 text-primary border border-primary/20">
+                                  {svc.badge}
+                                </span>
+                              )}
+                              <div className={`px-3 py-1 rounded-full text-xs font-bold tracking-tight shadow-xs ${
+                                isSelected
+                                  ? "bg-primary text-primary-foreground ring-1 ring-white/20"
+                                  : "bg-muted text-foreground border border-border/80"
+                              }`}>
+                                {svc.price}
+                              </div>
                             </div>
                           </div>
+
+                          <div>
+                            <h3 className="font-bold text-foreground text-base tracking-tight">{svc.title}</h3>
+                            <p className="text-xs text-muted-foreground leading-relaxed mt-1">{svc.description}</p>
+                          </div>
                         </div>
 
-                        <div>
-                          <h3 className="font-bold text-foreground text-base tracking-tight">{svc.title}</h3>
-                          <p className="text-xs text-muted-foreground leading-relaxed mt-1">{svc.description}</p>
+                        {/* Selection Status Row */}
+                        <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                          <span className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-muted-foreground"}`}>
+                            {isSelected ? "Selected Service" : "Click to select"}
+                          </span>
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                            isSelected ? "bg-primary text-primary-foreground" : "border-2 border-muted-foreground/30"
+                          }`}>
+                            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                          </div>
                         </div>
                       </div>
-
-                      {/* Selection Status Row */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                        <span className={`text-xs font-semibold ${isSelected ? "text-primary" : "text-muted-foreground"}`}>
-                          {isSelected ? "Selected Service" : "Click to select"}
-                        </span>
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                          isSelected ? "bg-primary text-primary-foreground" : "border-2 border-muted-foreground/30"
-                        }`}>
-                          {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-
-              <div className="flex justify-end pt-4">
-                <Button type="button" onClick={() => setStep(2)} className="bg-primary text-primary-foreground shadow-lg px-6 font-semibold">
-                  Next: Contact Details
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: Client Info */}
-          {step === 2 && (
-            <div className="space-y-6 rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
-              <div>
-                <h2 className="text-lg font-bold text-foreground">Your Contact Information</h2>
-                <p className="text-xs text-muted-foreground">How should I reach you with the proposal?</p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-foreground">Your Name / Company *</label>
-                  <Input
-                    required
-                    placeholder="e.g. Alex Henderson / Acme Labs"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="bg-background/80"
-                  />
+                    )
+                  })}
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-foreground">Email Address *</label>
-                  <Input
-                    required
-                    type="email"
-                    placeholder="alex@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="bg-background/80"
-                  />
+                <div className="flex justify-end pt-4">
+                  <Button type="button" onClick={() => setStep(2)} className="bg-primary text-primary-foreground shadow-lg px-6 font-semibold">
+                    Next: Contact Details
+                  </Button>
+                </div>
+              </StepperContent>
+
+              {/* STEP 2: Client Info */}
+              <StepperContent value={2} className="space-y-6 rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">Your Contact Information</h2>
+                  <p className="text-xs text-muted-foreground">How should I reach you with the proposal?</p>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-foreground">Telegram Handle or WhatsApp (Recommended)</label>
-                  <Input
-                    placeholder="@alex_dev or +1 234 567 890"
-                    value={telegram}
-                    onChange={(e) => setTelegram(e.target.value)}
-                    className="bg-background/80"
-                  />
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-foreground">Your Name / Company *</label>
+                    <Input
+                      required
+                      placeholder="e.g. Alex Henderson / Acme Labs"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="bg-background/80"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-foreground">Email Address *</label>
+                    <Input
+                      required
+                      type="email"
+                      placeholder="alex@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="bg-background/80"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-foreground">Telegram Handle or WhatsApp (Recommended)</label>
+                    <Input
+                      placeholder="@alex_dev or +1 234 567 890"
+                      value={telegram}
+                      onChange={(e) => setTelegram(e.target.value)}
+                      className="bg-background/80"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex justify-between pt-4">
-                <Button type="button" variant="outline" onClick={() => setStep(1)}>
-                  Back
-                </Button>
-                <Button
-                  type="button"
-                  disabled={!name || !email}
-                  onClick={() => setStep(3)}
-                  className="bg-primary text-primary-foreground shadow-lg px-6 font-semibold"
-                >
-                  Next: Project Scope
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: Project Scope & Budget */}
-          {step === 3 && (
-            <div className="space-y-6 rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
-              <div>
-                <h2 className="text-lg font-bold text-foreground">Project Scope & Timeline</h2>
-                <p className="text-xs text-muted-foreground">Give me a sense of what needs to be built and your expected schedule</p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-foreground">Target Budget Range</label>
-                  <select
-                    className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
-                    value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
+                <div className="flex justify-between pt-4">
+                  <Button type="button" variant="outline" onClick={() => setStep(1)}>
+                    Back
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={!name || !email}
+                    onClick={() => setStep(3)}
+                    className="bg-primary text-primary-foreground shadow-lg px-6 font-semibold"
                   >
-                    <option value="Under $500" className="bg-card text-foreground">Under $500</option>
-                    <option value="$500 - $1,500" className="bg-card text-foreground">$500 - $1,500</option>
-                    <option value="$1,500 - $3,500" className="bg-card text-foreground">$1,500 - $3,500</option>
-                    <option value="$3,500 - $10,000+" className="bg-card text-foreground">$3,500 - $10,000+</option>
-                  </select>
+                    Next: Project Scope
+                  </Button>
+                </div>
+              </StepperContent>
+
+              {/* STEP 3: Project Scope & Budget */}
+              <StepperContent value={3} className="space-y-6 rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl p-6 sm:p-8 shadow-xl">
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">Project Scope & Timeline</h2>
+                  <p className="text-xs text-muted-foreground">Give me a sense of what needs to be built and your expected schedule</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-foreground">Target Budget Range</label>
+                    <select
+                      className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                    >
+                      <option value="Under $500" className="bg-card text-foreground">Under $500</option>
+                      <option value="$500 - $1,500" className="bg-card text-foreground">$500 - $1,500</option>
+                      <option value="$1,500 - $3,500" className="bg-card text-foreground">$1,500 - $3,500</option>
+                      <option value="$3,500 - $10,000+" className="bg-card text-foreground">$3,500 - $10,000+</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-foreground">Target Completion Timeline</label>
+                    <select
+                      className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
+                      value={timeline}
+                      onChange={(e) => setTimeline(e.target.value)}
+                    >
+                      <option value="ASAP (within 1-2 weeks)" className="bg-card text-foreground">ASAP (within 1-2 weeks)</option>
+                      <option value="2-4 weeks" className="bg-card text-foreground">2-4 weeks</option>
+                      <option value="1-2 months" className="bg-card text-foreground">1-2 months</option>
+                      <option value="Flexible" className="bg-card text-foreground">Flexible</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-foreground">Target Completion Timeline</label>
-                  <select
-                    className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
-                    value={timeline}
-                    onChange={(e) => setTimeline(e.target.value)}
-                  >
-                    <option value="ASAP (within 1-2 weeks)" className="bg-card text-foreground">ASAP (within 1-2 weeks)</option>
-                    <option value="2-4 weeks" className="bg-card text-foreground">2-4 weeks</option>
-                    <option value="1-2 months" className="bg-card text-foreground">1-2 months</option>
-                    <option value="Flexible" className="bg-card text-foreground">Flexible</option>
-                  </select>
+                  <label className="text-xs font-semibold text-foreground">Project Scope & Requirements *</label>
+                  <Textarea
+                    required
+                    rows={4}
+                    placeholder="Describe key features, target users, preferred tech stack, and any existing design/code."
+                    value={details}
+                    onChange={(e) => setDetails(e.target.value)}
+                    className="bg-background/80"
+                  />
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">Project Scope & Requirements *</label>
-                <Textarea
-                  required
-                  rows={4}
-                  placeholder="Describe key features, target users, preferred tech stack, and any existing design/code."
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  className="bg-background/80"
-                />
-              </div>
-
-              <div className="flex justify-between pt-4">
-                <Button type="button" variant="outline" onClick={() => setStep(2)}>
-                  Back
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={!details}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 px-7 font-semibold"
-                >
-                  <Send className="w-4 h-4 mr-2" />
-                  Submit Inquiry to Telegram
-                </Button>
-              </div>
-            </div>
-          )}
+                <div className="flex justify-between pt-4">
+                  <Button type="button" variant="outline" onClick={() => setStep(2)}>
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={!details}
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 px-7 font-semibold"
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Submit Inquiry to Telegram
+                  </Button>
+                </div>
+              </StepperContent>
+            </StepperPanel>
+          </Stepper>
         </form>
       )}
     </div>
