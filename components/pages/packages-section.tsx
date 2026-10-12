@@ -1,4 +1,4 @@
-import { Package, ExternalLink, Download, Star } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -7,6 +7,7 @@ const packages = [
   {
     name: "prasanga-init",
     ecosystem: "npm package",
+    iconClass: "devicon-npm-original-wordmark colored text-xl",
     description: "Scaffolding CLI tool that bootstraps production-ready React Native components and clean folder architectures in a single command.",
     tags: ["React Native", "CLI", "Developer Tool"],
     url: "https://www.npmjs.com/package/prasanga-init",
@@ -14,6 +15,7 @@ const packages = [
   {
     name: "icpay-bucket",
     ecosystem: "npm package",
+    iconClass: "devicon-npm-original-wordmark colored text-xl",
     description: "Client library for managing decentralized file storage, bucket allocations, and blob uploads on the Internet Computer Protocol.",
     tags: ["Internet Computer", "Web3 Storage", "TypeScript"],
     url: "https://www.npmjs.com/package/icpay-bucket",
@@ -21,6 +23,7 @@ const packages = [
   {
     name: "ICFalcon Motoko Framework",
     ecosystem: "Web3 Framework",
+    iconClass: "devicon-github-original text-lg text-foreground",
     description: "Clean architecture framework for Internet Computer canisters, featuring route dispatching, modular storage canisters, and authorization middleware.",
     tags: ["Motoko", "Canister Architecture", "Decentralized"],
     url: "https://gitlab.com/prasangapokharel/portfolio",
@@ -28,6 +31,7 @@ const packages = [
   {
     name: "crypto-icons",
     ecosystem: "Open Source CDN",
+    iconClass: "devicon-javascript-plain colored text-lg",
     description: "Lightweight, vector-perfect SVG icon set covering Bitcoin, Ethereum, and the complete catalog of Binance-traded crypto assets.",
     tags: ["SVG Icons", "CDN", "Cryptocurrency"],
     url: "https://gitlab.com/prasangapokharel/portfolio",
@@ -35,6 +39,7 @@ const packages = [
   {
     name: "Khalti PHP SDK",
     ecosystem: "Packagist",
+    iconClass: "devicon-php-plain colored text-xl",
     description: "Modern, type-safe PHP SDK for integrating the Khalti Payment Gateway Web Checkout (KPG-2) API into PHP and Laravel platforms.",
     tags: ["PHP", "Payments", "Packagist"],
     url: "https://packagist.org/packages/prasangapokharel/khalti-php-sdk",
@@ -67,8 +72,8 @@ export function PackagesSection() {
             >
               <CardHeader className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <Package className="w-4 h-4" />
+                  <div className="size-9 rounded-xl bg-background/80 border border-border/60 shadow-xs flex items-center justify-center shrink-0">
+                    <i className={pkg.iconClass} />
                   </div>
                   <Badge variant="secondary" className="text-[11px] font-mono">
                     {pkg.ecosystem}
