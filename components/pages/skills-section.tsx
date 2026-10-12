@@ -1,6 +1,27 @@
-import { Code, Layers, Cpu, Database, Cloud, Sparkles, Terminal, ShieldCheck } from "lucide-react"
+import { Code, Layers, Cpu, Database, Cloud, Sparkles, Terminal } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+
+const skillIconMap: Record<string, string> = {
+  Go: "devicon-go-plain",
+  TypeScript: "devicon-typescript-plain",
+  Python: "devicon-python-plain",
+  Rust: "devicon-rust-plain",
+  "HTML5/CSS3": "devicon-html5-plain",
+  "Next.js (App Router)": "devicon-nextjs-plain",
+  "React 19": "devicon-react-original",
+  FastAPI: "devicon-fastapi-plain",
+  Django: "devicon-django-plain",
+  "Tailwind CSS v4": "devicon-tailwindcss-original",
+  "Node.js": "devicon-nodejs-plain",
+  PostgreSQL: "devicon-postgresql-plain",
+  Redis: "devicon-redis-plain",
+  MySQL: "devicon-mysql-plain",
+  "Linux / POSIX": "devicon-linux-plain",
+  Docker: "devicon-docker-plain",
+  "Git / GitLab CI": "devicon-gitlab-plain",
+  "Google Cloud": "devicon-googlecloud-plain",
+}
 
 const skillCategories = [
   {
@@ -78,15 +99,19 @@ export function SkillsSection() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-1.5">
-                    {category.skills.map((skill) => (
-                      <Badge
-                        key={skill}
-                        variant="secondary"
-                        className="text-xs font-normal bg-accent/60 hover:bg-accent border border-border/40"
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
+                    {category.skills.map((skill) => {
+                      const devicon = skillIconMap[skill]
+                      return (
+                        <Badge
+                          key={skill}
+                          variant="secondary"
+                          className="text-xs font-normal bg-accent/60 hover:bg-accent border border-border/40 inline-flex items-center"
+                        >
+                          {devicon && <i className={`${devicon} mr-1.5 text-xs text-primary shrink-0`} />}
+                          <span>{skill}</span>
+                        </Badge>
+                      )
+                    })}
                   </div>
                 </CardContent>
               </Card>

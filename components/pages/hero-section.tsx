@@ -1,12 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, CheckCircle2, Sparkles, Terminal, Code2 } from "lucide-react"
+import { ArrowUpRight, CheckCircle2, Sparkles, Terminal, Code2, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 import { TextAnimate } from "@/components/ui/text-animate"
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
-import { ShineBorder } from "@/components/ui/shine-border"
+import { Meteors } from "@/components/ui/meteors"
 import { HeroDock } from "@/components/pages/hero-dock"
 
 export function HeroSection() {
@@ -14,11 +14,16 @@ export function HeroSection() {
     <section id="hero" className="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
       {/* Background Radial Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-primary/15 blur-[130px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-purple-600/10 blur-[110px] rounded-full pointer-events-none -z-10" />
+      <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-purple-600/15 blur-[120px] rounded-full pointer-events-none -z-10" />
+
+      {/* Meteors Streaking Background Effect */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+        <Meteors number={25} minDuration={3} maxDuration={8} />
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Main Hero Copy */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Animated Eyebrow Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-card/60 backdrop-blur-md shadow-xs">
@@ -101,73 +106,44 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Side Card with Transparent Profile Photo & ShineBorder */}
-          <div className="lg:col-span-5 flex flex-col items-center sm:items-start lg:items-end">
-            <div className="relative w-full max-w-md rounded-3xl border border-border/70 bg-card/40 backdrop-blur-2xl p-6 shadow-2xl shadow-primary/10 overflow-hidden space-y-6">
-              {/* Shine Border animated effect */}
-              <ShineBorder
-                borderWidth={1.5}
-                duration={12}
-                shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
-              />
+          {/* Right Side: Seamless Floating Cutout blending smoothly with background (NO CARD) */}
+          <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end">
+            <div className="relative w-full max-w-[420px] sm:max-w-[460px] aspect-[4/5] flex items-end justify-center">
+              {/* Backlight Glow Aura behind portrait silhouette */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[400px] sm:h-[400px] bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.3)_0%,rgba(147,51,234,0.12)_45%,transparent_75%)] blur-2xl pointer-events-none -z-10" />
 
-              {/* Profile Image Canvas with transparent cutout */}
-              <div className="relative w-full aspect-[4/4.2] rounded-2xl overflow-hidden bg-gradient-to-b from-primary/15 via-transparent to-primary/5 flex items-end justify-center">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.15)_0%,transparent_70%)] pointer-events-none" />
-                <Image
-                  src="/images/main/profile.png"
-                  alt="Prasanga Raman Pokharel profile cutout"
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 420px"
-                  className="object-contain object-bottom drop-shadow-[0_20px_25px_rgba(0,0,0,0.5)] transition-transform duration-500 hover:scale-[1.02]"
-                  priority
-                />
+              {/* Floating Glass Pill: Availability Status (Top Right) */}
+              <div className="absolute top-4 right-0 sm:right-2 z-20 px-3.5 py-1.5 rounded-full border border-border/60 bg-background/50 backdrop-blur-xl shadow-xl flex items-center gap-2 animate-in fade-in-50 duration-500">
+                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-xs font-semibold text-foreground">Available for Hire</span>
               </div>
 
-              {/* Profile Identity Details */}
-              <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-extrabold text-xl text-foreground tracking-tight">
-                      Prasanga Pokharel
-                    </h3>
-                    <p className="text-xs text-muted-foreground">Inaruwa, Sunsari, Nepal</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Available</span>
-                  </div>
+              {/* Floating Glass Chip: Identity & Tech (Bottom Left) */}
+              <div className="absolute bottom-6 left-0 sm:-left-4 z-20 p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-border/60 bg-background/50 backdrop-blur-xl shadow-2xl flex items-center gap-3 animate-in fade-in-50 duration-700">
+                <div className="size-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+                  <Code2 className="size-4" />
                 </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-foreground leading-tight">
+                    Prasanga Pokharel
+                  </h4>
+                  <p className="text-[10px] sm:text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                    <MapPin className="size-3 text-primary shrink-0" />
+                    <span>Inaruwa, Nepal • Go & Next.js</span>
+                  </p>
+                </div>
+              </div>
 
-                {/* Service Highlights */}
-                <div className="space-y-2 pt-2 border-t border-border/40 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>High-concurrency Go services & REST microservices</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>Modern Next.js 16 frontends & realtime dashboards</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>AI orchestration, LLM tooling & RAG pipelines</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>Internet Computer (ICP) Motoko canisters & Web3</span>
-                  </div>
-                </div>
-
-                {/* Direct CTA */}
-                <div className="pt-2">
-                  <Button asChild className="w-full bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 shadow-none text-xs font-semibold">
-                    <Link href="/project">
-                      Discuss Your Project Scope & Timeline
-                      <ArrowUpRight className="w-3.5 h-3.5 ml-1.5" />
-                    </Link>
-                  </Button>
-                </div>
+              {/* Transparent Cutout Image with seamless bottom mask fade into background */}
+              <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]">
+                <Image
+                  src="/images/main/profile.png"
+                  alt="Prasanga Raman Pokharel portrait cutout"
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 460px"
+                  className="object-contain object-bottom drop-shadow-[0_25px_35px_rgba(0,0,0,0.6)] transition-transform duration-700 hover:scale-[1.02]"
+                  priority
+                />
               </div>
             </div>
           </div>

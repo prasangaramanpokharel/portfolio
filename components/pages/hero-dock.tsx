@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { FileText, Mail, Sparkles, FolderGit2 } from "lucide-react"
+import { FileText, Mail, Sparkles } from "lucide-react"
 import { Dock, DockIcon } from "@/components/ui/dock"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 
@@ -9,74 +9,102 @@ export function HeroDock() {
   return (
     <div className="pt-2">
       <Dock
-        iconSize={38}
-        iconMagnification={54}
-        iconDistance={120}
-        className="bg-card/60 backdrop-blur-xl border-border/60 shadow-xl shadow-black/5 mt-0 h-[52px]"
+        iconSize={40}
+        iconMagnification={56}
+        iconDistance={130}
+        className="bg-card/50 backdrop-blur-xl border border-border/60 shadow-xl shadow-black/5 mt-0 h-[54px] rounded-2xl"
       >
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* GitLab */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
           <a
             href="https://gitlab.com/prasangapokharel"
             target="_blank"
             rel="noopener noreferrer"
-            title="GitLab Profile"
-            className="flex items-center justify-center size-full"
+            title="GitLab (@prasangapokharel)"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
-            <GitLabIcon className="w-5 h-5 text-orange-500" />
+            <GitLabIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* Go Devicon */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
+          <a
+            href="#skills"
+            title="Go Systems Architecture"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
+          >
+            <i className="devicon-go-plain text-xl transition-transform duration-200 group-hover:scale-110" />
+          </a>
+        </DockIcon>
+
+        {/* Next.js Devicon */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
+          <a
+            href="#projects"
+            title="Next.js 16 Applications"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
+          >
+            <i className="devicon-nextjs-plain text-xl transition-transform duration-200 group-hover:scale-110" />
+          </a>
+        </DockIcon>
+
+        {/* LinkedIn */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
           <a
             href="https://www.linkedin.com/in/prasanga-raman-pokharel-4286ba391/"
             target="_blank"
             rel="noopener noreferrer"
             title="LinkedIn Profile"
-            className="flex items-center justify-center size-full"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
-            <LinkedInIcon className="w-5 h-5 text-blue-500" />
+            <LinkedInIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* Telegram */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
           <a
             href="https://t.me/webdeveloperEN"
             target="_blank"
             rel="noopener noreferrer"
-            title="Telegram Message"
-            className="flex items-center justify-center size-full"
+            title="Telegram (@webdeveloperEN)"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
-            <TelegramIcon className="w-5 h-5 text-sky-400" />
+            <TelegramIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* Resume */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
           <Link
             href="/resume"
-            title="Read Resume"
-            className="flex items-center justify-center size-full"
+            title="Read Official Resume"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
-            <FileText className="w-5 h-5 text-purple-400" />
+            <FileText className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </Link>
         </DockIcon>
 
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* Email */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
           <a
             href="mailto:prasangaramanpokharel@gmail.com"
             title="Send Email"
-            className="flex items-center justify-center size-full"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
-            <Mail className="w-5 h-5 text-emerald-400" />
+            <Mail className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
-        <DockIcon className="hover:bg-accent/60 transition-colors">
+        {/* Start Project */}
+        <DockIcon className="hover:bg-primary/15 transition-colors group">
           <Link
             href="/project"
             title="Start a Project"
-            className="flex items-center justify-center size-full"
+            className="flex items-center justify-center size-full text-primary group-hover:text-primary transition-colors"
           >
-            <Sparkles className="w-5 h-5 text-amber-400" />
+            <Sparkles className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </Link>
         </DockIcon>
       </Dock>
