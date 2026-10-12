@@ -1,11 +1,26 @@
+"use client"
+
 import Link from "next/link"
-import { ArrowUpRight, ExternalLink, Sparkles } from "lucide-react"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { ArrowUpRight, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  CutoutCard,
+  CutoutCardAction,
+  CutoutCardContent,
+  CutoutCardImage,
+  CutoutCardInsetLabel,
+  CutoutCardMedia,
+  CutoutCardOverlay,
+  CutoutCardPin,
+  cutoutCardSurfaceClassName,
+  CutoutCorner,
+} from "@/components/ui/cutout-card"
 
 export interface Project {
   title: string
+  category: string
+  image: string
   description: string
   tags: string[]
   link?: string
@@ -15,80 +30,72 @@ export interface Project {
 const projects: Project[] = [
   {
     title: "Nutri Nexas",
+    category: "E-Commerce",
+    image: "/showcase/nutrinexas/image.png",
     description: "Full stack modern e-commerce storefront with native eSewa & Khalti payment integration, automated invoice generation, and custom inventory management.",
     tags: ["Next.js", "eSewa & Khalti", "TypeScript", "Tailwind CSS"],
     link: "https://nutrinexas-next.vercel.app/",
     featured: true,
   },
   {
-    title: "ICPay",
+    title: "ICPay Wallet",
+    category: "Web3 Wallet",
+    image: "/showcase/icppay/main.png",
     description: "Decentralized ICP wallet allowing users to transfer tokens using clean human-readable usernames instead of 64-character principals, authenticated via Internet Identity.",
     tags: ["Motoko", "Internet Computer", "Next.js", "Web3"],
     link: "https://ic-pay.vercel.app/",
     featured: true,
   },
   {
-    title: "OpenSmm",
-    description: "High-volume social media marketing platform backed by a concurrent Go REST API, PostgreSQL database, and responsive Next.js dashboard.",
-    tags: ["Go", "Next.js", "PostgreSQL", "REST APIs"],
+    title: "Perai AI Platform",
+    category: "AI Studio",
+    image: "/showcase/perai/1.png",
+    description: "Multi-model AI fine-tuning suite bringing together switchable foundation models, persistent memory vectors, prompt pipelines, and generation analytics.",
+    tags: ["AI Orchestration", "LLM", "Next.js", "FastAPI"],
     link: "https://cheapestsmm.space",
     featured: true,
   },
   {
     title: "Phonesium Network",
-    description: "Cryptocurrency trading and market analysis platform combining a Django service layer with a responsive Next.js frontend.",
+    category: "Crypto Terminal",
+    image: "/showcase/Phonesium/1.png",
+    description: "Cryptocurrency trading and market analysis platform combining a Django service layer with a responsive Next.js frontend and real-time order books.",
     tags: ["Django", "Next.js", "Web3", "Python"],
     link: "https://phonesium.com",
     featured: true,
   },
   {
     title: "ICFalcon Framework",
+    category: "Motoko Canister",
+    image: "/showcase/icfalcon/image.png",
     description: "Architectural Motoko framework for building production canisters on the Internet Computer with modular routing, state isolation, and clean design patterns.",
-    tags: ["Motoko", "Internet Computer", "Clean Architecture"],
-    link: "https://github.com/icfalcon",
+    tags: ["Motoko", "Internet Computer", "npm CLI"],
+    link: "https://www.npmjs.com/package/create-icfalcon",
     featured: true,
   },
   {
-    title: "OpenTV Streaming",
-    description: "Next.js streaming platform serving on-demand media and real-time live TV broadcasts across devices with low latency.",
-    tags: ["Next.js", "Video Streaming", "Tailwind CSS"],
-    link: "https://opentv.today",
-  },
-  {
     title: "Metallica Steel Industries",
+    category: "Industrial Portal",
+    image: "/showcase/CompAi/metallica/1.png",
     description: "Industrial product catalog and logistics lead portal for steel fabrication products serving all 77 districts of Nepal.",
     tags: ["Next.js", "Product Catalog", "SEO"],
     link: "https://metallicasteel.com.np/",
   },
   {
-    title: "Routine of Sunsari",
-    description: "Regional news and digital community platform built with Next.js delivering fast load times and optimized editorial workflows.",
-    tags: ["Next.js", "React", "Full Stack"],
-    link: "https://www.routineofsunsari.com/",
-  },
-  {
-    title: "EduPartnerHub",
-    description: "Modern student counseling and educational discovery portal built for seamless course matching and institution profiles.",
-    tags: ["Next.js", "TypeScript", "UI/UX"],
-    link: "https://www.edupartnerhub.com.np/",
-  },
-  {
     title: "Sukuna Secondary School",
-    description: "Government secondary school institutional website with notice boards, staff directory, and student resources.",
+    category: "Institutional CMS",
+    image: "/showcase/sukuna/1.png",
+    description: "Government secondary school institutional website with notice boards, staff directory, academic resources, and public bulletins.",
     tags: ["Laravel", "Tailwind CSS", "CMS"],
     link: "https://sukunaschool.edu.np/",
   },
   {
     title: "Nepal Cyber Club",
-    description: "Cybersecurity community platform featuring event registration, security research papers, and technical blogs.",
-    tags: ["Community", "Frontend", "Security"],
+    category: "Security Platform",
+    image: "/showcase/nepalcyberclub/Nepal Cyber CLub.png",
+    description: "Cybersecurity community platform featuring event registration, security research papers, vulnerability reports, and technical blogs.",
+    tags: ["Cybersecurity", "Frontend", "Community"],
     link: "https://www.nepalcyberclub.com",
-  },
-  {
-    title: "Durga Structural",
-    description: "Corporate site presenting structural engineering, civil drawings, and architectural consultancy services.",
-    tags: ["Laravel", "Tailwind CSS", "Corporate"],
-    link: "https://durgastructural.com.np/",
   },
 ]
 
@@ -117,63 +124,74 @@ export function ProjectsSection() {
           </Button>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Projects Grid using Cult UI CutoutCard */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {projects.map((project) => (
-            <Card
-              key={project.title}
-              className={`flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 ${
-                project.featured ? "ring-1 ring-primary/20" : ""
-              }`}
-            >
-              <CardHeader className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-lg font-bold text-foreground">
-                    {project.title}
-                  </CardTitle>
+            <div key={project.title} className="relative flex flex-col h-full">
+              <CutoutCard className={`${cutoutCardSurfaceClassName} flex flex-col h-full`}>
+                <CutoutCardMedia className="h-52 sm:h-56">
+                  <CutoutCardImage
+                    alt={`${project.title} screenshot`}
+                    src={project.image}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                  <CutoutCardOverlay />
+
+                  {/* Cutout Inset Label (Bottom-Left) */}
+                  <CutoutCardInsetLabel className="bg-card bottom-0 left-0 rounded-tr-[20px] px-4 py-2 z-10">
+                    <span className="text-primary text-[11px] font-bold tracking-wider uppercase">
+                      {project.category}
+                    </span>
+                    <CutoutCorner className="text-card absolute -right-[31px] -bottom-px rotate-90" />
+                    <CutoutCorner className="text-card absolute -top-[31px] -left-px rotate-90" />
+                  </CutoutCardInsetLabel>
+
+                  {/* Cutout Corner Pin (Top-Right) */}
                   {project.featured && (
-                    <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary border-primary/20">
+                    <CutoutCardPin className="bg-primary text-primary-foreground shadow-foreground/10 ring-border/30 top-0 right-0 rounded-bl-[16px] px-3.5 py-1.5 text-xs font-semibold shadow-md ring-1 z-10">
                       Featured
-                    </Badge>
+                      <CutoutCorner className="text-primary absolute top-0 -left-[23px] -rotate-90" size={24} />
+                      <CutoutCorner className="text-primary absolute right-0 -bottom-[23px] -rotate-90" size={24} />
+                    </CutoutCardPin>
                   )}
-                </div>
-                <CardDescription className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
-                  {project.description}
-                </CardDescription>
-              </CardHeader>
+                </CutoutCardMedia>
 
-              <CardContent className="space-y-4 pt-0">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="outline"
-                      className="text-[11px] font-normal border-border/50 bg-background/50"
+                {/* Card Content with aligned layout */}
+                <CutoutCardContent className="p-5 flex flex-col justify-between flex-1">
+                  <div>
+                    <h3 className="text-card-foreground mb-1.5 text-lg font-bold tracking-tight">
+                      {project.title}
+                    </h3>
+                    <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2 mb-3">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-border/40 mt-auto pr-24">
+                    {project.tags.map((tag) => (
+                      <Badge key={tag} variant="secondary" className="text-[11px] font-normal px-2 py-0.5">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </CutoutCardContent>
+
+                {/* Hover Reveal Action Button (Bottom-Right) */}
+                {project.link && (
+                  <CutoutCardAction className="right-4 bottom-4 z-20">
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-primary text-primary-foreground rounded-full px-3.5 py-1.5 text-xs font-medium shadow-md transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] flex items-center gap-1.5 hover:opacity-95"
                     >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-
-              <CardFooter className="pt-2 border-t border-border/30">
-                {project.link ? (
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-between text-xs text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                  >
-                    <a href={project.link} target="_blank" rel="noopener noreferrer">
                       <span>Live Preview</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-primary" />
+                      <ExternalLink className="size-3" />
                     </a>
-                  </Button>
-                ) : (
-                  <span className="text-xs text-muted-foreground/60 italic">Private client deployment</span>
+                  </CutoutCardAction>
                 )}
-              </CardFooter>
-            </Card>
+              </CutoutCard>
+            </div>
           ))}
         </div>
       </div>

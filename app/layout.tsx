@@ -5,7 +5,9 @@ import "devicon/devicon.min.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
+import { BottomBlur } from "@/components/ui/edge-blur"
 import { cn } from "@/lib/utils"
+
 
 const inter = Inter({
   subsets: ["latin"],
@@ -129,8 +131,10 @@ export default function RootLayout({
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+            <BottomBlur height={80} />
           </div>
         </ThemeProvider>
+
       </body>
     </html>
   )
