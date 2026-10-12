@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { ExternalLink, Maximize2, ChevronLeft, ChevronRight, X, Smartphone, Monitor } from "lucide-react"
-import { Card, CardHeader, CardTitle } from "@/components/ui/card"
+import { ExternalLink, Maximize2, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+
 
 interface ShowcaseProject {
   id: string
@@ -154,162 +154,84 @@ export function ShowcaseSection() {
 
         {/* Tabs for Showcase */}
         <Tabs defaultValue="icppay" value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <div className="overflow-x-auto pb-2 scrollbar-none">
-            <TabsList className="bg-muted/60 p-1 rounded-xl h-auto flex flex-nowrap border border-border/40 min-w-max">
-              {showcaseData.map((project) => (
-                <TabsTrigger
-                  key={project.id}
-                  value={project.id}
-                  className="rounded-lg text-xs sm:text-sm font-medium px-4 py-2 transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm flex items-center gap-1.5"
-                >
-                  {project.isMobile ? (
-                    <Smartphone className="w-3.5 h-3.5 text-primary shrink-0" />
-                  ) : (
-                    <Monitor className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  )}
-                  <span>{project.name}</span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-4">
+            <div className="overflow-x-auto pb-1 scrollbar-none">
+              <TabsList className="bg-muted/40 p-1 rounded-xl h-auto flex flex-nowrap border border-border/40 min-w-max gap-1">
+                {showcaseData.map((project) => (
+                  <TabsTrigger
+                    key={project.id}
+                    value={project.id}
+                    className="rounded-lg text-xs sm:text-sm font-medium px-3.5 py-1.5 transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-border/60 text-muted-foreground hover:text-foreground"
+                  >
+                    {project.name}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+
+            {activeProject.url && (
+              <Button asChild size="sm" variant="outline" className="self-start sm:self-auto text-xs border-border/60 shrink-0">
+                <a href={activeProject.url} target="_blank" rel="noopener noreferrer">
+                  <span>Visit Live Site</span>
+                  <ExternalLink className="w-3.5 h-3.5 ml-1 text-primary" />
+                </a>
+              </Button>
+            )}
           </div>
 
           {showcaseData.map((project) => (
-            <TabsContent key={project.id} value={project.id} className="space-y-6 animate-in fade-in-50 duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card/60 border border-border/50 backdrop-blur-md">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-foreground">{project.name}</h3>
-                    <Badge variant="secondary" className="text-xs bg-primary/10 text-primary border-primary/20">
-                      {project.tech}
-                    </Badge>
-                    {project.isMobile && (
-                      <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground border-border/60">
-                        Mobile UI
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{project.subtitle}</p>
-                </div>
-
-                {project.url && (
-                  <Button asChild size="sm" variant="outline" className="self-start sm:self-auto text-xs border-border/60">
-                    <a href={project.url} target="_blank" rel="noopener noreferrer">
-                      <span>Visit Live Site</span>
-                      <ExternalLink className="w-3.5 h-3.5 ml-1 text-primary" />
-                    </a>
-                  </Button>
-                )}
-              </div>
-
-              {/* Screens Grid */}
-              {project.isMobile ? (
-                /* Mobile Screens Layout: 3 Phone Mockups */
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 justify-items-center">
-                  {project.screens.map((screen, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() =>
-                        setSelectedImage({
-                          src: screen.src,
-                          caption: screen.caption,
-                          projectName: project.name,
-                          index: idx,
-                          total: project.screens.length,
-                        })
-                      }
-                      className="group cursor-pointer w-full max-w-[320px] sm:max-w-[340px] rounded-[38px] p-2.5 bg-gradient-to-b from-border/80 via-border/40 to-border/80 border border-border/80 shadow-2xl hover:border-primary/50 transition-all duration-300 hover:scale-[1.02] flex flex-col"
-                    >
-                      {/* Phone Bezel Top Bar */}
-                      <div className="w-full flex items-center justify-center py-1.5">
-                        <div className="w-20 h-1.5 rounded-full bg-muted-foreground/30" />
-                      </div>
-
-                      {/* Phone Screen Canvas */}
-                      <div className="relative aspect-[9/18.5] w-full rounded-[28px] overflow-hidden bg-black/60 shadow-inner">
-                        <Image
-                          src={screen.src}
-                          alt={`${project.name} - ${screen.caption}`}
-                          fill
-                          className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          sizes="(max-width: 640px) 320px, 340px"
-                        />
-                        {/* Expand Hover Overlay */}
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-2 p-4 text-white text-center">
-                          <Maximize2 className="w-6 h-6 text-primary" />
-                          <span className="text-xs font-semibold">Click to View Full Size</span>
-                        </div>
-                      </div>
-
-                      {/* Phone Caption Footer */}
-                      <div className="px-3 pt-3 pb-1 text-center">
-                        <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                          {screen.caption}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground/70 font-mono mt-0.5">
-                          Screen 0{idx + 1}
-                        </p>
+            <TabsContent key={project.id} value={project.id} className="space-y-6 outline-none">
+              <div
+                className={
+                  project.screens.length <= 2
+                    ? "grid grid-cols-1 md:grid-cols-2 gap-6"
+                    : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                }
+              >
+                {project.screens.map((screen, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() =>
+                      setSelectedImage({
+                        src: screen.src,
+                        caption: screen.caption,
+                        projectName: project.name,
+                        index: idx,
+                        total: project.screens.length,
+                      })
+                    }
+                    className="group cursor-pointer rounded-2xl border border-border/60 bg-card overflow-hidden hover:border-border transition-colors flex flex-col"
+                  >
+                    {/* Screenshot Container - clean, pure, no mac dots, no bouncy hover */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40">
+                      <Image
+                        src={screen.src}
+                        alt={`${project.name} - ${screen.caption}`}
+                        fill
+                        className="object-cover object-top"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                      {/* Subtle hover overlay */}
+                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="px-3.5 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium backdrop-blur-md border border-border/60 shadow-sm flex items-center gap-1.5">
+                          <Maximize2 className="size-3.5 text-primary" />
+                          <span>View Full Size</span>
+                        </span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                /* Desktop Screens Layout: Sleek Browser Frame Cards */
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {project.screens.map((screen, idx) => (
-                    <Card
-                      key={idx}
-                      onClick={() =>
-                        setSelectedImage({
-                          src: screen.src,
-                          caption: screen.caption,
-                          projectName: project.name,
-                          index: idx,
-                          total: project.screens.length,
-                        })
-                      }
-                      className="cursor-pointer overflow-hidden border-border/60 bg-card/60 backdrop-blur-md group hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5"
-                    >
-                      {/* Mac-style Window Topbar */}
-                      <div className="px-3 py-2 bg-muted/40 border-b border-border/40 flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <span className="size-2 rounded-full bg-rose-500/80" />
-                          <span className="size-2 rounded-full bg-amber-500/80" />
-                          <span className="size-2 rounded-full bg-emerald-500/80" />
-                        </div>
-                        <span className="text-[10px] font-mono text-muted-foreground/60 truncate max-w-[140px]">
-                          {screen.caption}
-                        </span>
-                        <Maximize2 className="size-3 text-muted-foreground/40 group-hover:text-primary transition-colors" />
-                      </div>
 
-                      {/* Screenshot Container */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-                        <Image
-                          src={screen.src}
-                          alt={`${project.name} - ${screen.caption}`}
-                          fill
-                          className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                          <span className="px-3 py-1.5 rounded-full bg-background/80 text-foreground text-xs font-medium backdrop-blur-md shadow-md border border-border/50 flex items-center gap-1.5">
-                            <Maximize2 className="size-3.5 text-primary" />
-                            <span>Preview Full Screen</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      <CardHeader className="p-3 bg-card/80">
-                        <CardTitle className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors flex items-center justify-between">
-                          <span>{screen.caption}</span>
-                          <span className="text-[10px] text-muted-foreground/60 font-mono">0{idx + 1}</span>
-                        </CardTitle>
-                      </CardHeader>
-                    </Card>
-                  ))}
-                </div>
-              )}
+                    {/* Clean caption footer */}
+                    <div className="p-4 bg-card flex items-center justify-between border-t border-border/40">
+                      <span className="text-xs sm:text-sm font-semibold text-foreground">
+                        {screen.caption}
+                      </span>
+                      <span className="text-[11px] font-mono text-muted-foreground/60">
+                        0{idx + 1}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </TabsContent>
           ))}
         </Tabs>
