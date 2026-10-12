@@ -96,7 +96,7 @@ export default function ProjectPage() {
   }
 
   return (
-    <div className="pt-8 sm:pt-12 pb-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="pt-8 sm:pt-12 pb-20 max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       {/* Top Bar with clear navigation */}
       <div className="flex items-center justify-between pb-2 border-b border-border/40">
         <Button asChild variant="ghost" size="sm" className="hover:bg-accent/60">
@@ -158,7 +158,7 @@ export default function ProjectPage() {
           <Stepper
             value={step}
             onValueChange={setStep}
-            className="w-full max-w-md mx-auto"
+            className="w-full max-w-xl mx-auto"
             indicators={{
               completed: <Check className="size-3.5 stroke-[3]" />,
             }}
@@ -288,27 +288,29 @@ export default function ProjectPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground">Your Name / Company *</label>
-                    <Input
-                      required
-                      placeholder="e.g. Alex Henderson / Acme Labs"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="bg-background/80"
-                    />
-                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-semibold text-foreground">Your Name / Company *</label>
+                      <Input
+                        required
+                        placeholder="e.g. Alex Henderson / Acme Labs"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="bg-background/80"
+                      />
+                    </div>
 
-                  <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground">Email Address *</label>
-                    <Input
-                      required
-                      type="email"
-                      placeholder="alex@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="bg-background/80"
-                    />
+                    <div className="space-y-2">
+                      <label className="text-xs font-semibold text-foreground">Email Address *</label>
+                      <Input
+                        required
+                        type="email"
+                        placeholder="alex@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="bg-background/80"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
