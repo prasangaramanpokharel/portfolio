@@ -5,6 +5,22 @@ import { Button } from "@/components/ui/button"
 
 const packages = [
   {
+    name: "create-icfalcon",
+    ecosystem: "npm package",
+    iconClass: "devicon-npm-original-wordmark colored text-xl",
+    description: "Scaffolding CLI tool to initialize enterprise Internet Computer canisters, modular Motoko architectures, and decentralized backends.",
+    tags: ["Motoko", "CLI", "Internet Computer", "npm"],
+    url: "https://www.npmjs.com/package/create-icfalcon",
+  },
+  {
+    name: "loopgoal",
+    ecosystem: "npm package",
+    iconClass: "devicon-npm-original-wordmark colored text-xl",
+    description: "Autonomous development loop CLI protocol guiding agentic workflows through continuous, verifiable single-improvement iterations.",
+    tags: ["AI Agent", "CLI", "Developer Tool", "npm"],
+    url: "https://www.npmjs.com/package/loopgoal",
+  },
+  {
     name: "prasanga-init",
     ecosystem: "npm package",
     iconClass: "devicon-npm-original-wordmark colored text-xl",
@@ -19,14 +35,6 @@ const packages = [
     description: "Client library for managing decentralized file storage, bucket allocations, and blob uploads on the Internet Computer Protocol.",
     tags: ["Internet Computer", "Web3 Storage", "TypeScript"],
     url: "https://www.npmjs.com/package/icpay-bucket",
-  },
-  {
-    name: "ICFalcon Motoko Framework",
-    ecosystem: "Web3 Framework",
-    iconClass: "devicon-github-original text-lg text-foreground",
-    description: "Clean architecture framework for Internet Computer canisters, featuring route dispatching, modular storage canisters, and authorization middleware.",
-    tags: ["Motoko", "Canister Architecture", "Decentralized"],
-    url: "https://gitlab.com/prasangapokharel/portfolio",
   },
   {
     name: "crypto-icons",

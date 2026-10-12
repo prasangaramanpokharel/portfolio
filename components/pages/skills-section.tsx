@@ -58,7 +58,7 @@ export function SkillsSection() {
           </p>
         </div>
 
-        {/* Categories Grid with aligned card bottoms and consistent chip formatting */}
+        {/* Categories Grid with icon and title inline on the same horizontal row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {skillCategories.map((category) => {
             const Icon = category.icon
@@ -67,11 +67,16 @@ export function SkillsSection() {
                 key={category.title}
                 className="flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 group"
               >
-                <CardHeader className="space-y-2 pb-0">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                    <Icon className="w-5 h-5" />
+                <CardHeader className="space-y-3 pb-0">
+                  {/* Inline Icon & Title on the same line */}
+                  <div className="flex items-center gap-3">
+                    <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
+                      <Icon className="size-4.5" />
+                    </div>
+                    <CardTitle className="text-lg font-bold tracking-tight text-foreground">
+                      {category.title}
+                    </CardTitle>
                   </div>
-                  <CardTitle className="text-lg font-bold">{category.title}</CardTitle>
                   <p className="min-h-[2.5rem] text-sm text-muted-foreground leading-relaxed">
                     {category.description}
                   </p>

@@ -126,7 +126,7 @@ export function CertificationsSection() {
               </div>
 
               {/* Formal Card Footer with Verify Action */}
-              <CardFooter className="p-4 pt-0 mt-auto">
+              <CardFooter className="p-4 pt-2 pb-4 mt-auto">
                 {cert.verifyUrl ? (
                   <Button
                     asChild
