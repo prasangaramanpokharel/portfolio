@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Menu, X, ArrowUpRight, FolderGit2 } from "lucide-react"
+import { Menu, X, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 
@@ -69,8 +69,9 @@ export function Header() {
               target="_blank"
               rel="noopener noreferrer"
               title="GitLab Profile"
+              className="flex items-center"
             >
-              <FolderGit2 className="w-3.5 h-3.5 mr-1 text-primary" />
+              <i className="devicon-gitlab-plain colored text-sm mr-1.5" />
               GitLab
             </a>
           </Button>
@@ -123,8 +124,9 @@ export function Header() {
                 href="https://gitlab.com/prasangapokharel"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="flex items-center"
               >
-                <FolderGit2 className="w-4 h-4 mr-2 text-primary" />
+                <i className="devicon-gitlab-plain colored text-base mr-2" />
                 GitLab Profile
               </a>
             </Button>

@@ -10,8 +10,6 @@ export function HeroSection() {
   return (
     <section id="hero" className="relative pt-6 sm:pt-8 md:pt-10 pb-8 md:pb-12 overflow-hidden">
       {/* Background Radial Ambient Glows using semantic CSS tokens */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-primary/10 blur-[130px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-1/3 right-10 w-[420px] h-[420px] bg-primary/5 blur-[120px] rounded-full pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
