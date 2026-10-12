@@ -7,12 +7,12 @@ import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 
 export function HeroDock() {
   return (
-    <div className="pt-2">
+    <div className="flex items-center justify-start w-full">
       <Dock
-        iconSize={40}
-        iconMagnification={56}
-        iconDistance={130}
-        className="bg-card/50 backdrop-blur-xl border border-border/60 shadow-xl shadow-black/5 mt-0 h-[54px] rounded-2xl"
+        iconSize={38}
+        iconMagnification={52}
+        iconDistance={120}
+        className="mx-0 ml-0 mr-auto mt-0 h-[50px] bg-card/60 backdrop-blur-xl border border-border/60 shadow-lg shadow-black/5 rounded-2xl"
       >
         {/* GitLab */}
         <DockIcon className="hover:bg-primary/10 transition-colors group">
