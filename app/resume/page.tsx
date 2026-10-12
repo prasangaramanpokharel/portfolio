@@ -1,10 +1,18 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Mail, MapPin, Briefcase, Code, GraduationCap, Award } from "lucide-react"
+import { ArrowLeft, Mail, MapPin, Briefcase, Code, GraduationCap, Award, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table"
+import { LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 
 export const metadata: Metadata = {
   title: "Prasanga Raman Pokharel — Resume | Full Stack Developer",
@@ -13,11 +21,11 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <div className="pt-28 pb-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="pt-20 sm:pt-24 pb-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Button asChild variant="ghost" size="sm">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Portfolio</span>
           </Link>
@@ -31,11 +39,11 @@ export default function ResumePage() {
             className="border-border/60"
           >
             <a href="https://gitlab.com/prasangapokharel" target="_blank" rel="noopener noreferrer">
-              <GitLabIcon className="w-4 h-4 mr-2 text-orange-500" />
-              GitLab
+              <i className="devicon-gitlab-plain colored text-base mr-2" />
+              <span>GitLab</span>
             </a>
           </Button>
-          <Button asChild size="sm" className="bg-primary text-primary-foreground">
+          <Button asChild size="sm" className="bg-primary text-primary-foreground shadow-md font-semibold">
             <Link href="/project">
               Hire Prasanga
             </Link>
@@ -43,11 +51,11 @@ export default function ResumePage() {
         </div>
       </div>
 
-      {/* Main Resume Paper Card */}
-      <div className="rounded-3xl border border-border/60 bg-card p-6 sm:p-10 md:p-12 shadow-2xl space-y-10">
+      {/* Main Resume Document Card */}
+      <div className="rounded-3xl border border-border/70 bg-card p-6 sm:p-10 md:p-12 shadow-2xl space-y-10">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-8 border-b border-border/40">
-          <div className="relative w-28 h-28 rounded-2xl overflow-hidden ring-4 ring-primary/20 shrink-0 bg-muted">
+          <div className="relative w-28 h-28 rounded-2xl overflow-hidden ring-4 ring-primary/20 shrink-0 bg-muted shadow-md">
             <Image
               src="/pp.png"
               alt="Prasanga Raman Pokharel"
@@ -69,26 +77,26 @@ export default function ResumePage() {
             </div>
 
             {/* Contact details */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-muted-foreground pt-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs text-muted-foreground pt-1">
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" />
-                Inaruwa-1, Sunsari, Nepal
+                <span>Inaruwa-1, Sunsari, Nepal</span>
               </span>
-              <a href="mailto:prasangaramanpokharel@gmail.com" className="flex items-center gap-1.5 hover:text-foreground">
+              <a href="mailto:prasangaramanpokharel@gmail.com" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
                 <Mail className="w-3.5 h-3.5 text-primary" />
-                prasangaramanpokharel@gmail.com
+                <span>prasangaramanpokharel@gmail.com</span>
               </a>
-              <a href="https://gitlab.com/prasangapokharel" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
-                <GitLabIcon className="w-3.5 h-3.5 text-orange-500" />
-                gitlab.com/prasangapokharel
+              <a href="https://gitlab.com/prasangapokharel" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <i className="devicon-gitlab-plain colored text-xs" />
+                <span>gitlab.com/prasangapokharel</span>
               </a>
-              <a href="https://www.linkedin.com/in/prasanga-raman-pokharel-4286ba391/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
-                <LinkedInIcon className="w-3.5 h-3.5 text-blue-500" />
-                LinkedIn
+              <a href="https://www.linkedin.com/in/prasanga-raman-pokharel-4286ba391/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <LinkedInIcon className="w-3.5 h-3.5 text-[#0A66C2]" />
+                <span>LinkedIn</span>
               </a>
-              <a href="https://t.me/webdeveloperEN" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
-                <TelegramIcon className="w-3.5 h-3.5 text-sky-400" />
-                Telegram
+              <a href="https://t.me/webdeveloperEN" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                <TelegramIcon className="w-3.5 h-3.5 text-[#24A1DE]" />
+                <span>Telegram</span>
               </a>
             </div>
           </div>
@@ -96,123 +104,310 @@ export default function ResumePage() {
 
         {/* Professional Summary */}
         <div className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
             <Briefcase className="w-4 h-4" />
-            Professional Summary
+            <span>Professional Summary</span>
           </h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <div className="p-4 sm:p-5 rounded-2xl border border-border/50 bg-muted/20 text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Full Stack Software Developer with practical experience architecting high-throughput Go microservices,
             responsive Next.js frontends, AI RAG systems, and Web3 Internet Computer canisters. Passionate about
             clean code structure, type safety, low latency, and maintainable systems. Successfully delivered 15+ web
             solutions, client stores with automated payment gateways, and community applications.
-          </p>
+          </div>
         </div>
 
-        {/* Technical Competencies */}
-        <div className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+        {/* Technical Competencies - Formal Grid Table */}
+        <div className="space-y-3">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
             <Code className="w-4 h-4" />
-            Technical Competencies
+            <span>Technical Competencies</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3.5 rounded-xl border border-border/40 bg-muted/40 space-y-1.5">
-              <span className="font-semibold text-foreground">Backend & APIs:</span>
-              <p className="text-muted-foreground">Go (Gin, standard library), Python (FastAPI, Django), REST APIs, WebSocket, Server-Sent Events, Microservices architecture.</p>
-            </div>
-            <div className="p-3.5 rounded-xl border border-border/40 bg-muted/40 space-y-1.5">
-              <span className="font-semibold text-foreground">Frontend & Web:</span>
-              <p className="text-muted-foreground">Next.js 15/16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Responsive UX, Performance Optimization.</p>
-            </div>
-            <div className="p-3.5 rounded-xl border border-border/40 bg-muted/40 space-y-1.5">
-              <span className="font-semibold text-foreground">Databases & Cloud:</span>
-              <p className="text-muted-foreground">PostgreSQL, Redis, MySQL, Upstash, Supabase, Google Cloud, Docker, Linux administration, Vercel.</p>
-            </div>
-            <div className="p-3.5 rounded-xl border border-border/40 bg-muted/40 space-y-1.5">
-              <span className="font-semibold text-foreground">AI & Blockchain:</span>
-              <p className="text-muted-foreground">RAG pipelines, OpenAI, Together AI, Motoko (Internet Computer canisters), Internet Identity, Solana RPC integration.</p>
-            </div>
+          <div className="rounded-2xl border border-border/60 overflow-hidden bg-card shadow-xs">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="border-b border-border/50">
+                  <TableHead className="w-[160px] sm:w-[220px] font-bold text-xs uppercase tracking-wider text-foreground">
+                    Domain / Discipline
+                  </TableHead>
+                  <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                    Technologies, Frameworks & Protocols
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell w-[240px] font-bold text-xs uppercase tracking-wider text-foreground">
+                    Architectural Focus
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="text-xs divide-y divide-border/40">
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="font-semibold text-foreground align-top">
+                    Backend & APIs
+                  </TableCell>
+                  <TableCell className="text-muted-foreground align-top leading-relaxed">
+                    Go (Gin, standard library), Python (FastAPI, Django), RESTful APIs, WebSockets, Server-Sent Events, Microservices, Redis Caching.
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground align-top">
+                    High-concurrency streaming & event queue pipelines
+                  </TableCell>
+                </TableRow>
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="font-semibold text-foreground align-top">
+                    Frontend & Web
+                  </TableCell>
+                  <TableCell className="text-muted-foreground align-top leading-relaxed">
+                    Next.js 15/16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, ReUI, Responsive UX, Core Web Vitals (LCP/INP).
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground align-top">
+                    Sub-second first load & enterprise interactive dashboards
+                  </TableCell>
+                </TableRow>
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="font-semibold text-foreground align-top">
+                    Databases & Cloud
+                  </TableCell>
+                  <TableCell className="text-muted-foreground align-top leading-relaxed">
+                    PostgreSQL, Redis, MySQL, Supabase, Upstash, Google Cloud Platform, Docker, Linux (Ubuntu/Debian) admin, Vercel CI/CD.
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground align-top">
+                    ACID transaction consistency & schema optimization
+                  </TableCell>
+                </TableRow>
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="font-semibold text-foreground align-top">
+                    AI & Web3 Systems
+                  </TableCell>
+                  <TableCell className="text-muted-foreground align-top leading-relaxed">
+                    Motoko, Rust Canisters, Internet Identity auth, ICRC-1/2 token transfers, RAG pipelines, Vector Embeddings, OpenAI, Together AI.
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground align-top">
+                    Decentralized state storage & LLM memory consoles
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
-        {/* Selected Projects */}
-        <div className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+        {/* Key Projects & Systems - Formal Grid Table */}
+        <div className="space-y-3">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
             <Briefcase className="w-4 h-4" />
-            Key Projects & Systems
+            <span>Key Projects & Production Systems</span>
           </h2>
-          <div className="space-y-4 text-xs">
-            <div className="p-4 rounded-xl border border-border/50 bg-card/60 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-sm text-foreground">Nutri Nexas (E-Commerce Platform)</span>
-                <Badge variant="outline" className="text-[10px]">Next.js • Payments</Badge>
-              </div>
-              <p className="text-muted-foreground">
-                Developed an e-commerce platform with automated eSewa & Khalti payment callbacks, PDF receipt generation, and real-time inventory management.
-              </p>
-            </div>
+          <div className="rounded-2xl border border-border/60 overflow-hidden bg-card shadow-xs">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="border-b border-border/50">
+                  <TableHead className="w-[190px] sm:w-[240px] font-bold text-xs uppercase tracking-wider text-foreground">
+                    Project / Platform
+                  </TableHead>
+                  <TableHead className="w-[170px] sm:w-[210px] font-bold text-xs uppercase tracking-wider text-foreground">
+                    Stack & Ecosystem
+                  </TableHead>
+                  <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                    Key Technical Impact & Deliverables
+                  </TableHead>
+                  <TableHead className="text-right w-[110px] font-bold text-xs uppercase tracking-wider text-foreground">
+                    Access
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="text-xs divide-y divide-border/40">
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="align-top">
+                    <div className="font-bold text-foreground text-sm">Nutri Nexas</div>
+                    <span className="text-[11px] text-muted-foreground">E-Commerce & Storefront</span>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <Badge variant="outline" className="font-mono text-[10px] border-primary/30 text-primary">
+                      Next.js • Payments
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="align-top text-muted-foreground leading-relaxed">
+                    Developed a high-converting nutrition commerce storefront featuring automated eSewa & Khalti payment callbacks, PDF receipt generation, and real-time inventory management.
+                  </TableCell>
+                  <TableCell className="align-top text-right">
+                    <a
+                      href="https://nutrinexas-next.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline font-semibold text-xs"
+                    >
+                      <span>Live Site</span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  </TableCell>
+                </TableRow>
 
-            <div className="p-4 rounded-xl border border-border/50 bg-card/60 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-sm text-foreground">ICPay & ICFalcon Framework</span>
-                <Badge variant="outline" className="text-[10px]">Motoko • Internet Computer</Badge>
-              </div>
-              <p className="text-muted-foreground">
-                Engineered a username-based transfer canister on ICP with Internet Identity authentication. Created ICFalcon, an architectural framework for scalable Motoko dApps.
-              </p>
-            </div>
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="align-top">
+                    <div className="font-bold text-foreground text-sm">ICPay & ICFalcon</div>
+                    <span className="text-[11px] text-muted-foreground">Web3 ICP Canisters</span>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <Badge variant="outline" className="font-mono text-[10px] border-primary/30 text-primary">
+                      Motoko • Internet Computer
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="align-top text-muted-foreground leading-relaxed">
+                    Engineered username-based token transfer canisters on ICP with Internet Identity authentication. Authored ICFalcon, an open architectural framework and package ecosystem for Motoko dApps.
+                  </TableCell>
+                  <TableCell className="align-top text-right">
+                    <a
+                      href="https://icpay.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline font-semibold text-xs"
+                    >
+                      <span>icpay.app</span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  </TableCell>
+                </TableRow>
 
-            <div className="p-4 rounded-xl border border-border/50 bg-card/60 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-sm text-foreground">OpenSmm Marketing Engine</span>
-                <Badge variant="outline" className="text-[10px]">Go • Next.js • PostgreSQL</Badge>
-              </div>
-              <p className="text-muted-foreground">
-                Constructed high-speed backend in Go for high volume order queueing, status polling, and multi-tier client authentication with PostgreSQL storage.
-              </p>
-            </div>
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="align-top">
+                    <div className="font-bold text-foreground text-sm">OpenSmm Engine</div>
+                    <span className="text-[11px] text-muted-foreground">High-Throughput Backend</span>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <Badge variant="outline" className="font-mono text-[10px] border-primary/30 text-primary">
+                      Go • PostgreSQL • Redis
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="align-top text-muted-foreground leading-relaxed">
+                    Constructed high-speed backend in Go for high volume order queueing, status polling workers, and multi-tier client authentication with PostgreSQL persistence.
+                  </TableCell>
+                  <TableCell className="align-top text-right">
+                    <span className="text-[11px] font-mono text-muted-foreground/70">Production</span>
+                  </TableCell>
+                </TableRow>
+
+                <TableRow className="hover:bg-muted/20 transition-colors">
+                  <TableCell className="align-top">
+                    <div className="font-bold text-foreground text-sm">Perai AI Studio</div>
+                    <span className="text-[11px] text-muted-foreground">Model Orchestration</span>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <Badge variant="outline" className="font-mono text-[10px] border-primary/30 text-primary">
+                      RAG • Vector Search • LLM
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="align-top text-muted-foreground leading-relaxed">
+                    Multi-model fine-tuning suite with persistent memory consoles, customizable prompt execution pipelines, token billing analytics, and vector search retrieval.
+                  </TableCell>
+                  <TableCell className="align-top text-right">
+                    <span className="text-[11px] font-mono text-muted-foreground/70">Internal</span>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
-        {/* Education & Certifications */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-          {/* Education */}
+        {/* Education & Verified Certifications - Two Aligned Formal Tables */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-2">
+          {/* Education Table */}
           <div className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+            <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
               <GraduationCap className="w-4 h-4" />
-              Education
+              <span>Education</span>
             </h2>
-            <div className="p-4 rounded-xl border border-border/40 bg-muted/30 space-y-1 text-xs">
-              <span className="font-bold text-foreground">Bachelor of Computer Application (BCA)</span>
-              <p className="text-muted-foreground">Itahari Namuna College — Tribhuvan University</p>
-              <p className="text-muted-foreground/80">2023 – Present • Sunsari, Nepal</p>
+            <div className="rounded-2xl border border-border/60 overflow-hidden bg-card shadow-xs">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="border-b border-border/50">
+                    <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                      Program & Degree
+                    </TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                      Institution & University
+                    </TableHead>
+                    <TableHead className="text-right font-bold text-xs uppercase tracking-wider text-foreground">
+                      Timeline
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="text-xs">
+                  <TableRow className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="align-top font-semibold text-foreground">
+                      Bachelor of Computer Application (BCA)
+                    </TableCell>
+                    <TableCell className="align-top text-muted-foreground">
+                      <div>Itahari Namuna College</div>
+                      <div className="text-[11px] text-muted-foreground/70">Tribhuvan University, Nepal</div>
+                    </TableCell>
+                    <TableCell className="align-top text-right font-mono text-muted-foreground">
+                      2023 – Present
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
           </div>
 
-          {/* Certifications */}
+          {/* Certifications Table */}
           <div className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+            <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
               <Award className="w-4 h-4" />
-              Verified Certifications
+              <span>Verified Certifications</span>
             </h2>
-            <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-lg border border-border/40 bg-muted/30 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">Google AI Essentials</p>
-                  <p className="text-muted-foreground text-[11px]">Google / Coursera</p>
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg border border-border/40 bg-muted/30 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">Meta Database Engineer</p>
-                  <p className="text-muted-foreground text-[11px]">Meta / Coursera</p>
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg border border-border/40 bg-muted/30 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">ADP Certified Analyst</p>
-                  <p className="text-muted-foreground text-[11px]">ADP / Coursera</p>
-                </div>
-              </div>
+            <div className="rounded-2xl border border-border/60 overflow-hidden bg-card shadow-xs">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="border-b border-border/50">
+                    <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                      Credential
+                    </TableHead>
+                    <TableHead className="font-bold text-xs uppercase tracking-wider text-foreground">
+                      Issuing Body
+                    </TableHead>
+                    <TableHead className="text-right font-bold text-xs uppercase tracking-wider text-foreground">
+                      Status
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="text-xs divide-y divide-border/40">
+                  <TableRow className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="font-semibold text-foreground">
+                      Google AI Essentials
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      Google / Coursera
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant="secondary" className="font-mono text-[10px] border border-border">
+                        Verified
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="font-semibold text-foreground">
+                      Meta Database Engineer
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      Meta / Coursera
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant="secondary" className="font-mono text-[10px] border border-border">
+                        Verified
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="font-semibold text-foreground">
+                      ADP Certified Analyst
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      ADP / Coursera
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant="secondary" className="font-mono text-[10px] border border-border">
+                        Verified
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>
