@@ -77,10 +77,31 @@ export default function ProjectPage() {
   const [budget, setBudget] = React.useState("$1,000 - $3,000")
   const [details, setDetails] = React.useState("")
   const [submitted, setSubmitted] = React.useState(false)
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsSubmitting(true)
     const chosen = services.find((s) => s.id === selectedService)?.title || selectedService
+
+    try {
+      await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: chosen,
+          name,
+          email,
+          telegram,
+          budget,
+          timeline,
+          details,
+        }),
+      })
+    } catch (err) {
+      console.error("Failed to save inquiry to database:", err)
+    }
+
     const text = encodeURIComponent(
       `Hello Prasanga! I want to start a project.\n\n` +
       `Service: ${chosen}\n` +
@@ -92,6 +113,7 @@ export default function ProjectPage() {
       `Project Scope:\n${details}`
     )
     window.open(`https://t.me/webdeveloperEN?text=${text}`, "_blank")
+    setIsSubmitting(false)
     setSubmitted(true)
   }
 
