@@ -3,6 +3,8 @@ import { ArrowUpRight, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
+import { ShineBorder } from "@/components/ui/shine-border"
+import { TextAnimate } from "@/components/ui/text-animate"
 
 export function ContactSection() {
   return (
@@ -11,17 +13,25 @@ export function ContactSection() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/10 blur-[140px] rounded-full pointer-events-none -z-10" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-primary/20 bg-gradient-to-b from-card/80 to-card/40 backdrop-blur-xl p-8 sm:p-12 md:p-16 text-center space-y-8 shadow-2xl shadow-primary/5">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-card/80 to-card/40 backdrop-blur-xl p-8 sm:p-12 md:p-16 text-center space-y-8 shadow-2xl shadow-primary/5">
+          <ShineBorder
+            borderWidth={1.5}
+            duration={14}
+            shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
+          />
+
           <div className="space-y-4 max-w-2xl mx-auto">
             <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
               Collaboration & Inquiries
             </Badge>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
-              Let&apos;s build something{" "}
-              <span className="bg-gradient-to-r from-primary via-purple-500 to-indigo-500 bg-clip-text text-transparent">
-                extraordinary
-              </span>
-            </h2>
+            <TextAnimate
+              as="h2"
+              by="word"
+              animation="blurInUp"
+              className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground"
+            >
+              Let&apos;s build something extraordinary
+            </TextAnimate>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
               Available for full stack builds, product launches, AI integrations, payment gateway
               integrations, and high-performance backend systems. Share your vision, and I will

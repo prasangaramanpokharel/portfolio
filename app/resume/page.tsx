@@ -52,6 +52,7 @@ export default function ResumePage() {
               src="/pp.png"
               alt="Prasanga Raman Pokharel"
               fill
+              sizes="112px"
               className="object-cover"
               priority
             />
