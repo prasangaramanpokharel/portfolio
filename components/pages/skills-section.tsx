@@ -7,13 +7,13 @@ const skillCategories = [
     title: "Core Languages",
     icon: Code,
     description: "Type-safe, concurrent, and high-throughput systems programming",
-    skills: ["Go", "TypeScript", "Python", "Rust", "PostgreSQL", "Motoko", "HTML5/CSS3"],
+    skills: ["Go", "TypeScript", "Python", "Rust", "SQL", "Motoko", "HTML5/CSS3"],
   },
   {
     title: "Frameworks & Runtimes",
     icon: Layers,
     description: "Modern production web and high-performance API frameworks",
-    skills: ["Next.js (App Router)", "React 19", "FastAPI", "Gin (Go)", "Django", "Tailwind CSS v4", "Node.js"],
+    skills: ["Next.js (App Router)", "React 19", "FastAPI", "Gin Framework", "Django", "Tailwind CSS v4", "Node.js"],
   },
   {
     title: "AI & Distributed Systems",
@@ -53,12 +53,12 @@ export function SkillsSection() {
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             Core Competencies & Tooling
           </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
+          <p className="text-muted-foreground text-sm sm:text-base text-balance">
             Every technology is selected for reliability, developer ergonomics, and high execution speed in production.
           </p>
         </div>
 
-        {/* Categories Grid with icon and title inline on the same horizontal row */}
+        {/* Categories Grid with inline icon & title */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {skillCategories.map((category) => {
             const Icon = category.icon
@@ -67,7 +67,7 @@ export function SkillsSection() {
                 key={category.title}
                 className="flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 group"
               >
-                <CardHeader className="space-y-3 pb-0">
+                <CardHeader className="space-y-2.5 pb-0">
                   {/* Inline Icon & Title on the same line */}
                   <div className="flex items-center gap-3">
                     <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
@@ -77,7 +77,7 @@ export function SkillsSection() {
                       {category.title}
                     </CardTitle>
                   </div>
-                  <p className="min-h-[2.5rem] text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     {category.description}
                   </p>
                 </CardHeader>
@@ -87,7 +87,7 @@ export function SkillsSection() {
                       <Badge
                         key={skill}
                         variant="secondary"
-                        className="text-xs font-normal px-2.5 py-1 bg-accent/60 hover:bg-accent border border-border/40"
+                        className="text-[13px] font-medium text-foreground/90 dark:text-zinc-200 px-3 py-1 bg-muted/60 dark:bg-muted/40 hover:bg-muted border border-border/50"
                       >
                         {skill}
                       </Badge>

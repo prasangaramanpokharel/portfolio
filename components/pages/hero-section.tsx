@@ -1,8 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, Sparkles, ChevronRight } from "lucide-react"
+import { ArrowUpRight, Sparkles, ChevronRight, Briefcase } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { GitLabIcon } from "@/components/ui/icons"
 import { TextAnimate } from "@/components/ui/text-animate"
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
 import { HeroDock } from "@/components/pages/hero-dock"
@@ -11,41 +10,52 @@ import { cn } from "@/lib/utils"
 export function HeroSection() {
   return (
     <section id="hero" className="relative pt-6 sm:pt-8 md:pt-10 pb-8 md:pb-12 overflow-hidden">
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Animated Gradient Border Eyebrow Badge */}
-            <div className="group relative inline-flex items-center rounded-full bg-card/60 backdrop-blur-md px-3.5 py-1.5 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f]">
-              <span
-                className={cn(
-                  "animate-gradient absolute inset-0 block h-full w-full rounded-[inherit] bg-gradient-to-r from-[#ffaa40]/50 via-[#9c40ff]/50 to-[#ffaa40]/50 bg-[length:300%_100%] p-[1px]"
-                )}
-                style={{
-                  WebkitMask:
-                    "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  WebkitMaskComposite: "destination-out",
-                  mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  maskComposite: "subtract",
-                  WebkitClipPath: "padding-box",
-                }}
-              />
-              <Sparkles className="size-3.5 text-primary shrink-0 relative z-10" />
-              <hr className="mx-2 h-3.5 w-px shrink-0 bg-border/80 border-none relative z-10" />
-              <AnimatedGradientText className="text-xs sm:text-sm font-medium tracking-wide relative z-10">
-                Full Stack Software Developer • Go, Next.js & AI Systems
-              </AnimatedGradientText>
-              <ChevronRight className="ml-1 size-3.5 text-muted-foreground transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 shrink-0 relative z-10" />
+            {/* Top Status & Role Badges */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Available for hire pulse pill */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold shadow-xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span>Available for hire</span>
+              </div>
+
+              {/* Animated Gradient Border Eyebrow Badge */}
+              <div className="group relative inline-flex items-center rounded-full bg-card/60 backdrop-blur-md px-3.5 py-1 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f]">
+                <span
+                  className={cn(
+                    "animate-gradient absolute inset-0 block h-full w-full rounded-[inherit] bg-gradient-to-r from-[#ffaa40]/50 via-[#9c40ff]/50 to-[#ffaa40]/50 bg-[length:300%_100%] p-[1px]"
+                  )}
+                  style={{
+                    WebkitMask:
+                      "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    WebkitMaskComposite: "destination-out",
+                    mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    maskComposite: "subtract",
+                    WebkitClipPath: "padding-box",
+                  }}
+                />
+                <Sparkles className="size-3 text-primary shrink-0 relative z-10" />
+                <hr className="mx-2 h-3.5 w-px shrink-0 bg-border/80 border-none relative z-10" />
+                <AnimatedGradientText className="text-xs sm:text-sm font-medium tracking-wide relative z-10">
+                  Full Stack Developer • Go, Next.js & AI
+                </AnimatedGradientText>
+                <ChevronRight className="ml-1 size-3 text-muted-foreground transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 shrink-0 relative z-10" />
+              </div>
             </div>
 
-            {/* Animated Headline with TextAnimate */}
+            {/* Crisp, High-Contrast Animated Headline */}
             <TextAnimate
               as="h1"
               by="word"
               animation="blurInUp"
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] bg-linear-to-b from-black to-gray-300/80 bg-clip-text text-transparent dark:from-white dark:to-slate-900/10"
-              segmentClassName="bg-linear-to-b from-black to-gray-300/80 bg-clip-text text-transparent dark:from-white dark:to-slate-900/10"
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-700 dark:from-white dark:via-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent"
+              segmentClassName="bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-700 dark:from-white dark:via-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent"
             >
               Architecting scalable software with clarity & speed
             </TextAnimate>
@@ -56,25 +66,20 @@ export function HeroSection() {
               real-time architectures, AI agent workflows, and decentralized protocols.
             </p>
 
-            {/* Focused 2 Primary/Secondary Action Buttons */}
+            {/* 2 Focused Primary/Secondary Action Buttons (No redundant 3rd GitLab button) */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 h-11 px-6">
+              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 h-11 px-6 font-semibold">
                 <Link href="/project">
                   Start a Project
                   <ArrowUpRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>
 
-              <Button asChild variant="outline" size="lg" className="h-11 px-5 border-border/80 hover:bg-accent/60">
-                <a
-                  href="https://gitlab.com/prasangapokharel"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <GitLabIcon className="w-4 h-4 text-foreground/80" />
-                  <span>GitLab Profile</span>
-                </a>
+              <Button asChild variant="outline" size="lg" className="h-11 px-5 border-border/80 hover:bg-accent/60 font-semibold">
+                <Link href="#projects" className="flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-foreground/80" />
+                  <span>Explore Work</span>
+                </Link>
               </Button>
             </div>
 
@@ -84,20 +89,29 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Side: Elegant Studio Portrait */}
-          <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-end">
-            <div className="relative w-full max-w-[440px] sm:max-w-[500px] aspect-[4/5] rounded-3xl overflow-hidden p-2 flex items-end justify-center">
-              {/* Portrait Cutout with smooth bottom fade */}
-              <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]">
+          {/* Right Side: Scaled-Up Studio Portrait with Ambient Radial Glow */}
+          <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-center lg:-ml-4">
+            {/* Soft Ambient Radial Glow behind portrait */}
+            <div className="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none">
+              <div className="w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-gradient-to-tr from-primary/25 via-sky-500/15 to-purple-500/20 blur-3xl opacity-80" />
+            </div>
+
+            {/* Scaled-up Portrait Container */}
+            <div className="relative w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] aspect-[4/5] rounded-3xl overflow-hidden p-2 flex items-end justify-center scale-105 lg:scale-110 transition-transform duration-300">
+              {/* Portrait Cutout with crisp grounding (fade only last 10%) */}
+              <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)]">
                 <Image
                   src="/images/main/profile.png"
                   alt="Prasanga Raman Pokharel portrait"
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 500px"
-                  className="object-contain object-bottom"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 580px"
+                  className="object-contain object-bottom drop-shadow-2xl"
                   priority
                 />
               </div>
+
+              {/* Grounding subtle bottom shadow */}
+              <div className="absolute inset-x-4 bottom-0 h-8 bg-gradient-to-t from-background/80 to-transparent pointer-events-none" />
             </div>
           </div>
         </div>

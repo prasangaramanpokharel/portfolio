@@ -12,15 +12,15 @@ interface MarqueeItem {
 // Data & Cloud: PostgreSQL, MySQL, Redis, Supabase, Tailwind CSS, GitLab CI
 const techItems: MarqueeItem[] = [
   { iconClass: "devicon-go-plain colored", label: "Go (Golang)" },
-  { iconClass: "devicon-nextjs-plain text-foreground", label: "Next.js" },
+  { iconClass: "devicon-nextjs-plain text-zinc-950 dark:text-white", label: "Next.js" },
   { iconClass: "devicon-python-plain colored", label: "Python" },
   { iconClass: "devicon-fastapi-plain colored", label: "FastAPI" },
   { iconClass: "devicon-typescript-plain colored", label: "TypeScript" },
   { iconClass: "devicon-postgresql-plain colored", label: "PostgreSQL" },
-  { iconClass: "devicon-mysql-plain colored", label: "MySQL" },
+  { iconClass: "devicon-mysql-plain colored dark:text-sky-300", label: "MySQL" },
   { iconClass: "devicon-redis-plain colored", label: "Redis" },
   { iconClass: "devicon-supabase-plain colored", label: "Supabase" },
-  { iconClass: "devicon-rust-plain colored", label: "Rust" },
+  { iconClass: "devicon-rust-plain text-zinc-900 dark:text-zinc-100", label: "Rust" },
   { iconClass: "devicon-tailwindcss-original colored", label: "Tailwind CSS" },
   { iconClass: "devicon-gitlab-plain colored", label: "GitLab CI" },
 ]

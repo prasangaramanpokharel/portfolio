@@ -1,8 +1,7 @@
 import { type ComponentPropsWithoutRef } from "react"
-
 import { cn } from "@/lib/utils"
 
-export interface AnimatedGradientTextProps extends ComponentPropsWithoutRef<"div"> {
+export interface AnimatedGradientTextProps extends ComponentPropsWithoutRef<"span"> {
   speed?: number
   colorFrom?: string
   colorTo?: string
@@ -12,8 +11,9 @@ export function AnimatedGradientText({
   children,
   className,
   speed = 1,
-  colorFrom = "#ffaa40",
-  colorTo = "#9c40ff",
+  colorFrom,
+  colorTo,
+  style,
   ...props
 }: AnimatedGradientTextProps) {
   return (
@@ -21,12 +21,13 @@ export function AnimatedGradientText({
       style={
         {
           "--bg-size": `${speed * 300}%`,
-          "--color-from": colorFrom,
-          "--color-to": colorTo,
+          ...(colorFrom ? { "--color-from": colorFrom } : {}),
+          ...(colorTo ? { "--color-to": colorTo } : {}),
+          ...style,
         } as React.CSSProperties
       }
       className={cn(
-        `animate-gradient inline bg-linear-to-r from-(--color-from) via-(--color-to) to-(--color-from) bg-size-[var(--bg-size)_100%] bg-clip-text text-transparent`,
+        "animate-gradient inline bg-gradient-to-r from-amber-700 via-purple-700 to-amber-700 dark:from-[#ffaa40] dark:via-[#b875ff] dark:to-[#ffaa40] bg-[length:var(--bg-size)_100%] bg-clip-text text-transparent font-medium",
         className
       )}
       {...props}

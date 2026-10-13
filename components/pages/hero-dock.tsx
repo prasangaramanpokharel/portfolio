@@ -3,16 +3,16 @@
 import Link from "next/link"
 import { FileText, Mail } from "lucide-react"
 import { Dock, DockIcon } from "@/components/ui/dock"
-import { GitLabIcon, LinkedInIcon, TelegramIcon, TikTokIcon } from "@/components/ui/icons"
+import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 
 export function HeroDock() {
   return (
     <div className="flex items-center justify-start w-full">
       <Dock
         iconSize={38}
-        iconMagnification={52}
-        iconDistance={120}
-        className="mx-0 ml-0 mr-auto mt-0 h-[48px] bg-card/60 backdrop-blur-xl border border-border/60 shadow-lg shadow-black/5 rounded-2xl p-1.5"
+        iconMagnification={50}
+        iconDistance={110}
+        className="mx-0 ml-0 mr-auto mt-0 h-[46px] bg-card/60 backdrop-blur-xl border border-border/60 shadow-lg shadow-black/5 rounded-2xl p-1.5"
       >
         {/* GitLab */}
         <DockIcon className="hover:bg-primary/10 transition-colors group">
@@ -25,20 +25,6 @@ export function HeroDock() {
             className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
             <GitLabIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-          </a>
-        </DockIcon>
-
-        {/* TikTok */}
-        <DockIcon className="hover:bg-primary/10 transition-colors group">
-          <a
-            href="https://www.tiktok.com/@prasangapokharel"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TikTok Profile"
-            title="TikTok (@prasangapokharel)"
-            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
-          >
-            <TikTokIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
