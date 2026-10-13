@@ -1,0 +1,287 @@
+import fs from "fs/promises"
+import path from "path"
+import { z } from "zod"
+import { sql } from "@/lib/db"
+
+export interface GeneratedBlogData {
+  title: string
+  slug: string
+  excerpt: string
+  content: string
+  reading_time_minutes: number
+  seo_title: string
+  seo_description: string
+  seo_keywords: string
+  pexels_query: string
+  tags: string[]
+}
+
+export const BlogSchema = z.object({
+  title: z.string(),
+  slug: z.string(),
+  excerpt: z.string(),
+  content: z.string(),
+  reading_time_minutes: z.number().default(6),
+  seo_title: z.string(),
+  seo_description: z.string(),
+  seo_keywords: z.string(),
+  pexels_query: z.string(),
+  tags: z.array(z.string()).default([]),
+})
+
+/**
+ * Loads the prompt template dynamically from public/prompt/blogCreate.md
+ */
+export async function loadBlogPromptTemplate(): Promise<{
+  systemPrompt: string
+  userTemplate: string
+}> {
+  try {
+    const promptPath = path.join(process.cwd(), "public", "prompt", "blogCreate.md")
+    const rawContent = await fs.readFile(promptPath, "utf-8")
+
+    // Extract System Directive section
+    const systemMatch = rawContent.match(/## System Directive([\s\S]*?)(?=## User Context Template|$)/i)
+    const userMatch = rawContent.match(/## User Context Template([\s\S]*)$/i)
+
+    const systemPrompt = systemMatch ? systemMatch[1].trim() : rawContent.trim()
+    const userTemplate = userMatch
+      ? userMatch[1].trim()
+      : 'Write a production-ready article on:\n- Topic: "{{TOPIC}}"\n- Category: "{{CATEGORY}}"\n- Keywords: "{{KEYWORDS}}"'
+
+    return { systemPrompt, userTemplate }
+  } catch (error) {
+    console.warn("Could not load prompt from public/prompt/blogCreate.md, using default:", error)
+    return {
+      systemPrompt:
+        "You are a Principal Software Engineer. Write a comprehensive, high-ranking SEO technical blog article in JSON format with structured sections, code snippets, and Sources & References.",
+      userTemplate:
+        'Write a production-ready technical article on:\nTopic: "{{TOPIC}}"\nCategory: "{{CATEGORY}}"',
+    }
+  }
+}
+
+/**
+ * Builds formatted system and user prompts with dynamic values.
+ */
+export async function buildPrompts(params: {
+  topic: string
+  category: string
+  keywords?: string
+  tone?: string
+  sourceAttribution?: boolean
+}): Promise<{ systemPrompt: string; userPrompt: string }> {
+  const { systemPrompt, userTemplate } = await loadBlogPromptTemplate()
+
+  const userPrompt = userTemplate
+    .replace("{{TOPIC}}", params.topic)
+    .replace("{{CATEGORY}}", params.category)
+    .replace("{{KEYWORDS}}", params.keywords || "software engineering, best practices, architecture")
+    .replace("{{TONE}}", params.tone || "authoritative, developer-friendly, and educational")
+    .replace(
+      "{{SOURCE_ATTRIBUTION}}",
+      params.sourceAttribution !== false
+        ? "Include dedicated '## Sources & Technical References' section with verified official documentation links."
+        : "Standard technical citations."
+    )
+
+  return { systemPrompt, userPrompt }
+}
+
+/**
+ * Dynamically picks an intelligent, novel topic avoiding past duplicate posts.
+ */
+export async function getDynamicTopicForCategory(categorySlug: string): Promise<{
+  topic: string
+  keywords: string
+}> {
+  // Query existing post titles from database to avoid repeating
+  const existingRows = await sql`
+    SELECT title FROM posts ORDER BY id DESC LIMIT 50;
+  `
+  const existingTitles = new Set(
+    (existingRows as any[]).map((r) => r.title.toLowerCase().trim())
+  )
+
+  const TOPIC_REGISTRY: Record<string, { topic: string; keywords: string }[]> = {
+    "system-architecture": [
+      {
+        topic: "Mastering Database Connection Pooling and Scale-to-Zero in Serverless Postgres",
+        keywords: "postgres connection pooling, neon serverless, pgbouncer, database scalability",
+      },
+      {
+        topic: "Building Resilient Event-Driven Architectures with Postgres and Serverless Queues",
+        keywords: "event driven architecture, message queues, qstash, postgres outbox pattern",
+      },
+      {
+        topic: "Designing Zero-Downtime Database Migrations in Distributed Production Environments",
+        keywords: "database migrations, zero downtime, schema evolution, backwards compatibility",
+      },
+    ],
+    nextjs: [
+      {
+        topic: "Next.js 16 App Router Performance Patterns: Server Actions, Streaming & Turbopack Deep Dive",
+        keywords: "nextjs 16, app router, turbopack, server actions, core web vitals",
+      },
+      {
+        topic: "Mastering Incremental Static Regeneration and Stale-While-Revalidate in Next.js",
+        keywords: "nextjs isr, stale while revalidate, caching strategies, cdn edge caching",
+      },
+    ],
+    react: [
+      {
+        topic: "React 19 in Production: Mastering useActionState, useOptimistic, and Server Components",
+        keywords: "react 19, useActionState, useOptimistic, server components, hooks architecture",
+      },
+      {
+        topic: "Advanced State Management in 2026: Balancing Signals, Server State, and React Context",
+        keywords: "react state management, signals, server state, react context performance",
+      },
+    ],
+    "ai-agents": [
+      {
+        topic: "Autonomous AI Agent Workflows: Building Multi-Step Reasoning Engines with Structured Outputs",
+        keywords: "ai agents, llm orchestration, structured outputs, prompt engineering, agentic workflows",
+      },
+      {
+        topic: "Building Sandboxed Agent Runners: Isolated Compute with Upstash Box and Serverless Runtimes",
+        keywords: "upstash box, ai sandbox, secure code execution, serverless agents",
+      },
+    ],
+    "web-performance": [
+      {
+        topic: "Optimizing Interaction to Next Paint (INP) and LCP for Modern Single Page Applications",
+        keywords: "web vitals, inp optimization, lcp debugging, long tasks, dom performance",
+      },
+      {
+        topic: "Mastering Modern CSS Containment, Content-Visibility, and Layout Thrashing Prevention",
+        keywords: "css containment, content visibility, rendering performance, layout thrashing",
+      },
+    ],
+    "ui-frameworks": [
+      {
+        topic: "Crafting Accessible and Composable Design Systems with Tailwind CSS v4 and Semantic Tokens",
+        keywords: "design systems, tailwind css v4, semantic tokens, accessible ui primitives",
+      },
+      {
+        topic: "Radix Primitives vs Base UI: Evaluating Next-Gen Headless Component Architectures",
+        keywords: "headless ui, radix primitives, base ui, accessibility compliance, component design",
+      },
+    ],
+    rust: [
+      {
+        topic: "Accelerating WebAssembly with Rust: Zero-Cost Abstractions and Memory Safety in the Browser",
+        keywords: "rust wasm, webassembly, memory safety, browser performance, rust bindings",
+      },
+    ],
+    "go-microservices": [
+      {
+        topic: "High-Throughput Microservices in Go: Concurrency Patterns, Channels, and Memory Optimization",
+        keywords: "golang microservices, goroutines, concurrency patterns, memory profiling, grpc",
+      },
+    ],
+  }
+
+  const list = TOPIC_REGISTRY[categorySlug] || TOPIC_REGISTRY["system-architecture"]
+  for (const item of list) {
+    if (!existingTitles.has(item.topic.toLowerCase().trim())) {
+      return item
+    }
+  }
+
+  // Fallback dynamic topic if all registry items used
+  const timestamp = new Date().getFullYear()
+  return {
+    topic: `Modern Engineering Strategies for High-Scale Applications in ${timestamp}`,
+    keywords: "distributed systems, cloud architecture, performance optimization, best practices",
+  }
+}
+
+/**
+ * Dispatches the AI generation job.
+ * If UPSTASH_BOX_API_KEY is present, runs inside an isolated Upstash Box sandbox
+ * to offload CPU and memory from the server.
+ * Otherwise, falls back to direct OpenAI API using process.env.OPENAI_API_KEY.
+ */
+export async function executeAiArticleGeneration(params: {
+  topic: string
+  category: string
+  keywords?: string
+  tone?: string
+  sourceAttribution?: boolean
+}): Promise<GeneratedBlogData> {
+  const { systemPrompt, userPrompt } = await buildPrompts(params)
+
+  // 1. Check if Upstash Box is configured
+  const upstashBoxKey = process.env.UPSTASH_BOX_API_KEY
+  if (upstashBoxKey && upstashBoxKey.trim().length > 0) {
+    try {
+      console.log("Dispatching AI article generation to Upstash Box sandbox...")
+      const { Box, Agent } = await import("@upstash/box")
+
+      const box = await Box.create({
+        apiKey: upstashBoxKey,
+        runtime: "node",
+        agent: {
+          harness: Agent.ClaudeCode,
+          model: "anthropic/claude-opus-5-5",
+        },
+      })
+
+      try {
+        const fullPrompt = `${systemPrompt}\n\n${userPrompt}\n\nReturn strictly valid JSON matching the schema.`
+        const run = await box.agent.run({
+          prompt: fullPrompt,
+          responseSchema: BlogSchema as any,
+        })
+
+        if (run && run.result) {
+          console.log("Successfully generated article via Upstash Box sandbox!")
+          return run.result as GeneratedBlogData
+        }
+      } finally {
+        await box.delete().catch((e) => console.warn("Error deleting box:", e))
+      }
+    } catch (boxError) {
+      console.warn("Upstash Box execution failed or skipped, falling back to OpenAI:", boxError)
+    }
+  }
+
+  // 2. Standard OpenAI execution (Environment Variable strictly enforced, no hardcoding)
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey || apiKey.trim().length === 0) {
+    throw new Error(
+      "OPENAI_API_KEY environment variable is not configured in .env. Please set OPENAI_API_KEY to generate articles."
+    )
+  }
+
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey.trim()}`,
+    },
+    body: JSON.stringify({
+      model: "gpt-6-luna",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+    }),
+  })
+
+  if (!response.ok) {
+    const errText = await response.text()
+    throw new Error(`OpenAI API returned status ${response.status}: ${errText}`)
+  }
+
+  const data = await response.json()
+  const content = data.choices?.[0]?.message?.content
+  if (!content) {
+    throw new Error("No content received from OpenAI completion")
+  }
+
+  const parsed = JSON.parse(content)
+  return parsed as GeneratedBlogData
+}

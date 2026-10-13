@@ -6,60 +6,10 @@ import {
   type Post,
   type Category,
 } from "@/lib/blog-db"
-
-// Curated rotating modern topics across categories for high-value technical articles
-const ROTATING_TOPIC_BANK = [
-  {
-    topic: "Building Resilient Event-Driven Architectures with Postgres and Serverless Queues",
-    categorySlug: "system-architecture",
-    keywords: "postgres, event streaming, qstash, serverless architecture, message queues",
-  },
-  {
-    topic: "Next.js 16 App Router Performance Patterns: Server Actions, Streaming & Turbopack Deep Dive",
-    categorySlug: "nextjs",
-    keywords: "nextjs 16, app router, turbopack, server actions, core web vitals",
-  },
-  {
-    topic: "React 19 in Production: Mastering useActionState, useOptimistic, and Server Components",
-    categorySlug: "react",
-    keywords: "react 19, useActionState, useOptimistic, server components, hooks",
-  },
-  {
-    topic: "Autonomous AI Agent Workflows: Building Multi-Step Reasoning Engines with Structured Outputs",
-    categorySlug: "ai-agents",
-    keywords: "ai agents, llm orchestration, openai api, databricks, autonomous workflows",
-  },
-  {
-    topic: "High-Throughput Microservices in Go: Concurrency Patterns, Channels, and Memory Optimization",
-    categorySlug: "go-microservices",
-    keywords: "golang, microservices, goroutines, concurrency, memory profiling",
-  },
-  {
-    topic: "Accelerating WebAssembly with Rust: Zero-Cost Abstractions and Memory Safety in the Browser",
-    categorySlug: "rust",
-    keywords: "rust, wasm, webassembly, memory safety, browser performance",
-  },
-  {
-    topic: "Designing State-of-the-Art Micro-Interactions and Spring Physics with Modern CSS and Motion",
-    categorySlug: "animation",
-    keywords: "spring animations, tailwind css v4, motion design, ui micro-interactions",
-  },
-  {
-    topic: "Full-Stack Database Optimization in 2026: 3NF Relational Integrity, Indexing, and Pooled Connections",
-    categorySlug: "system-architecture",
-    keywords: "database indexing, neon lakebase, 3nf normalization, postgres connection pooling",
-  },
-  {
-    topic: "Optimizing Interaction to Next Paint (INP) and LCP for Modern Single Page Applications",
-    categorySlug: "web-performance",
-    keywords: "web vitals, inp optimization, lcp debugging, dom render performance",
-  },
-  {
-    topic: "Crafting Accessible and Composable Design Systems with Tailwind CSS v4 and Semantic Radix Tokens",
-    categorySlug: "ui-frameworks",
-    keywords: "design systems, tailwind css v4, semantic tokens, accessible ui primitives",
-  },
-]
+import {
+  getDynamicTopicForCategory,
+  executeAiArticleGeneration,
+} from "@/lib/blog-prompt-loader"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -81,6 +31,10 @@ export function calculateNextRunDate(interval: string = "24h"): Date {
 
 /**
  * Executes a single autonomous blog publishing cycle.
+ * Dynamically loads prompt from public/prompt/blogCreate.md,
+ * selects non-repeating topics, queries Pexels for attribution,
+ * and updates Neon Postgres 3NF tables.
+ *
  * @param force If true, bypasses the next_run_at timestamp cooldown check.
  */
 export async function executeAutoPilotPublish(
@@ -121,90 +75,34 @@ export async function executeAutoPilotPublish(
       throw new Error("No categories found in database. Seed categories first.")
     }
 
-    // 3. Select Category & Topic
+    // 3. Dynamically Select Target Category
     let targetCategory: Category
     if (settings.target_category_id) {
       targetCategory =
         categories.find((c: Category) => c.id === settings.target_category_id) || categories[0]
     } else {
-      // Pick a topic from bank that rotates
-      const itemIndex = (settings.total_auto_published || 0) % ROTATING_TOPIC_BANK.length
-      const bankItem = ROTATING_TOPIC_BANK[itemIndex]
-      targetCategory =
-        categories.find((c: Category) => c.slug === bankItem.categorySlug) || categories[0]
+      // Pick next category rotating across categories
+      const catIndex = (settings.total_auto_published || 0) % categories.length
+      targetCategory = categories[catIndex]
     }
 
-    const itemIndex = (settings.total_auto_published || 0) % ROTATING_TOPIC_BANK.length
-    const topicIdea = ROTATING_TOPIC_BANK[itemIndex]
+    // 4. Dynamically Select Non-Repeating Topic
+    const dynamicTopic = await getDynamicTopicForCategory(targetCategory.slug)
 
-    // 4. Call AI to write the complete article with source attributions
-    const apiKey =
-      process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.startsWith("sk-proj-")
-        ? process.env.OPENAI_API_KEY
-        : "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"
-
-    const systemPrompt = `You are a distinguished Principal Software Engineer and Technical Author.
-You write authoritative, engaging, high-ranking SEO technical blog articles.
-Every article you create must be comprehensive (at least 750 to 1200 words), highly readable, and structured with:
-- Catchy H2 and H3 markdown sections
-- Clear architectural explanations and real-world trade-offs
-- Beautifully formatted syntax-highlighted code snippets
-- Practical production advice
-- A dedicated "## Sources & Technical References" section at the end with real, authoritative technical documentation links (e.g. Next.js Docs, React RFCs, MDN Web Docs, Postgres Documentation, IEEE/ACM specs).
-
-You output ONLY a strict JSON object with this schema:
-{
-  "title": "Compelling Title",
-  "slug": "unique-kebab-case-slug",
-  "excerpt": "A sharp, engaging 2-sentence hook explaining what readers will learn.",
-  "content": "Full markdown content with sections, code blocks, and Sources & References.",
-  "reading_time_minutes": 6,
-  "seo_title": "SEO Title under 60 chars",
-  "seo_description": "Meta description between 140-160 chars",
-  "seo_keywords": "comma, separated, keywords",
-  "pexels_query": "3-4 word keyword query for finding a stunning landscape photo on Pexels (e.g. 'code terminal glowing screen' or 'cloud server datacenter')",
-  "tags": ["Tag1", "Tag2", "Tag3"]
-}`
-
-    const userPrompt = `Write a production-ready, master-class technical article on:
-Topic: "${topicIdea.topic}"
-Category: "${targetCategory.name}"
-Target Keywords: "${topicIdea.keywords}"
-Source Attribution: ${settings.source_attribution ? "Include comprehensive official sources and technical references section." : "Standard references."}`
-
-    const aiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-6-luna",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    // 5. Generate Article via Upstash Box sandbox or OpenAI
+    // Prompts are loaded dynamically from public/prompt/blogCreate.md
+    const generated = await executeAiArticleGeneration({
+      topic: dynamicTopic.topic,
+      category: targetCategory.name,
+      keywords: dynamicTopic.keywords,
+      tone: "authoritative, technical, and educational",
+      sourceAttribution: settings.source_attribution,
     })
 
-    if (!aiRes.ok) {
-      const errText = await aiRes.text()
-      throw new Error(`OpenAI API error (${aiRes.status}): ${errText}`)
-    }
-
-    const aiData = await aiRes.json()
-    const contentText = aiData.choices?.[0]?.message?.content
-    if (!contentText) {
-      throw new Error("No content received from AI generator")
-    }
-
-    const generated = JSON.parse(contentText)
-
-    // Ensure slug uniqueness by appending short timestamp if needed
+    // Ensure unique slug by appending short timestamp if needed
     const cleanSlug = `${generated.slug.replace(/[^a-z0-9-]/g, "")}-${Date.now().toString().slice(-4)}`
 
-    // 5. Select high-resolution cover photo from Pexels
+    // 6. Select high-resolution cover photo from Pexels with attribution
     let coverImage =
       "https://images.pexels.com/photos/1181263/pexels-photo-1181263.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
     let coverAlt = generated.title
@@ -237,7 +135,7 @@ Source Attribution: ${settings.source_attribution ? "Include comprehensive offic
       }
     }
 
-    // 6. Create post in database
+    // 7. Create post in Neon Postgres 3NF tables
     const newPost = await createPostAdmin({
       title: generated.title,
       slug: cleanSlug,
@@ -252,13 +150,13 @@ Source Attribution: ${settings.source_attribution ? "Include comprehensive offic
       reading_time_minutes: generated.reading_time_minutes || 6,
       seo_title: generated.seo_title || generated.title,
       seo_description: generated.seo_description || generated.excerpt,
-      seo_keywords: generated.seo_keywords || topicIdea.keywords,
+      seo_keywords: generated.seo_keywords || dynamicTopic.keywords,
     })
 
-    // 7. Calculate next run time
+    // 8. Calculate next run interval
     const nextRunDate = calculateNextRunDate(settings.cron_interval || "24h")
 
-    // 8. Update settings with success
+    // 9. Update settings with success telemetry
     await updateBlogSettings({
       auto_publish_status: "success",
       last_run_at: new Date().toISOString(),
