@@ -111,9 +111,10 @@ export function HeroSection() {
               {/* Portrait Cutout with crisp grounding */}
               <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)]">
                 <Image
-                  src="/images/main/profile.png"
+                  src="/images/main/pp.gif"
                   alt="Prasanga Raman Pokharel portrait"
                   fill
+                  unoptimized
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 580px"
                   className="object-contain object-bottom drop-shadow-2xl"
                   priority
