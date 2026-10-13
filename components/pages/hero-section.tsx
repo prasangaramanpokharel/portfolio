@@ -1,9 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, Sparkles, ChevronRight, Briefcase } from "lucide-react"
+import { ArrowUpRight, ChevronRight, Briefcase } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TextAnimate } from "@/components/ui/text-animate"
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
+import { NepalFlag } from "@/components/ui/icons"
 import { HeroDock } from "@/components/pages/hero-dock"
 import { cn } from "@/lib/utils"
 
@@ -28,7 +29,7 @@ export function HeroSection() {
         {/* Softening & Grading Overlays for contrast */}
         <div className="absolute inset-0 bg-background/55 dark:bg-black/65 backdrop-blur-[1px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background" />
-        <div className="absolute inset-0 bg-gradient-to-r from-background/70 via-background/25 to-transparent" />
+
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -50,7 +51,7 @@ export function HeroSection() {
                   WebkitClipPath: "padding-box",
                 }}
               />
-              <Sparkles className="size-3 text-primary shrink-0 relative z-10" />
+              <NepalFlag className="w-3.5 h-4 shrink-0 relative z-10" />
               <hr className="mx-2 h-3.5 w-px shrink-0 bg-border/80 border-none relative z-10" />
               <AnimatedGradientText className="text-xs sm:text-sm font-medium tracking-wide relative z-10">
                 Full Stack Developer • Go, Next.js & AI

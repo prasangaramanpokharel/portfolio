@@ -156,3 +156,58 @@ export function DevIcon({
     />
   )
 }
+
+/**
+ * Official Flag of Nepal (SVG).
+ * Uses the authentic constitutional double-pennant geometry, crimson red field, deep blue border, white moon & sun.
+ */
+export function NepalFlag({ className, ...props }: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="-18 -5 72 88"
+      className={cn("inline-block shrink-0 drop-shadow-xs", className)}
+      {...props}
+    >
+      <defs>
+        <path id="nepal-flag-shape" d="M -15,37.5735931288 h 60 L -15,0 v 80 h 60 L -15,20 z" />
+        <path id="nepal-moon-ray" d="M 0.195090322016,-0.980785280403 L 0,-1.388784109750 L -0.195090322016,-0.980785280403" transform="rotate(11.25)" />
+        <path id="nepal-sun-ray" d="M 0.258819045103,0.965925826289 L 0,1.576749285537 L -0.258819045103,0.965925826289" />
+      </defs>
+      {/* Blue Border */}
+      <use href="#nepal-flag-shape" stroke="#003893" strokeWidth="5.165" />
+      {/* Crimson Red Field */}
+      <use href="#nepal-flag-shape" fill="#DC143C" />
+      {/* White Moon and Sun Emblems */}
+      <g fill="#ffffff">
+        {/* Crescent Moon */}
+        <path d="M -11.9502769431,23.4834957055 A 12.8400974233,12.8400974233 0 0,0 11.9502769431,23.4834957055 A 11.9502769431 11.9502769431 0 0,1 -11.9502769431,23.4834957055" />
+        <g transform="translate(0 29.045) scale(5.56106)">
+          <circle r="1" />
+          <g id="nepal-moon-rays-right">
+            <g id="nepal-moon-rays-quarter">
+              <use href="#nepal-moon-ray" />
+              <use href="#nepal-moon-ray" transform="rotate(11.25)" />
+              <use href="#nepal-moon-ray" transform="rotate(33.75)" />
+            </g>
+            <use href="#nepal-moon-rays-quarter" transform="rotate(45)" />
+          </g>
+          <use href="#nepal-moon-rays-right" transform="scale(-1 1)" />
+        </g>
+        {/* 12-Rayed Sun */}
+        <g transform="matrix(8.1434 0 0 8.1434 0 58.787)">
+          <circle r="1" />
+          <g id="nepal-sun-triad">
+            <g id="nepal-sun-pair">
+              <use href="#nepal-sun-ray" />
+              <use href="#nepal-sun-ray" transform="rotate(180)" />
+            </g>
+            <use href="#nepal-sun-pair" transform="rotate(90)" />
+          </g>
+          <use href="#nepal-sun-triad" transform="rotate(30)" />
+          <use href="#nepal-sun-triad" transform="rotate(60)" />
+        </g>
+      </g>
+    </svg>
+  )
+}
