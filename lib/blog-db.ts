@@ -121,6 +121,26 @@ export interface AnalyticsSummary {
   recentViews: PostView[]
 }
 
+export interface BlogSettings {
+  id: number
+  auto_mode: boolean
+  cron_interval: string // '6h' | '12h' | '24h' | '48h' | '7d'
+  last_run_at: string | null
+  next_run_at: string | null
+  target_category_id: number | null
+  source_attribution: boolean
+  auto_publish_status: "idle" | "running" | "success" | "error"
+  last_error_message: string | null
+  last_post_id: number | null
+  total_auto_published: number
+  created_at: string
+  updated_at: string
+  // Joins
+  target_category_name?: string
+  last_post_title?: string
+  last_post_slug?: string
+}
+
 let isSchemaEnsured = false
 
 /**
@@ -228,6 +248,30 @@ export async function ensureBlogSchema() {
       referrer TEXT,
       viewed_at TIMESTAMPTZ DEFAULT NOW()
     );
+  `
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS blog_settings (
+      id SERIAL PRIMARY KEY,
+      auto_mode BOOLEAN DEFAULT false,
+      cron_interval VARCHAR(50) DEFAULT '24h',
+      last_run_at TIMESTAMPTZ,
+      next_run_at TIMESTAMPTZ,
+      target_category_id INT REFERENCES categories(id) ON DELETE SET NULL,
+      source_attribution BOOLEAN DEFAULT true,
+      auto_publish_status VARCHAR(50) DEFAULT 'idle',
+      last_error_message TEXT,
+      last_post_id INT REFERENCES posts(id) ON DELETE SET NULL,
+      total_auto_published INT DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `
+
+  await sql`
+    INSERT INTO blog_settings (id, auto_mode, cron_interval, auto_publish_status)
+    VALUES (1, false, '24h', 'idle')
+    ON CONFLICT (id) DO NOTHING;
   `
 
   // Indexes for query performance & scalability
@@ -728,6 +772,79 @@ export async function getBlogAnalytics(params?: {
     topPosts: topPostRows as any[],
     recentViews: logRows as PostView[],
   }
+}
+
+/**
+ * Retrieves the current Blog Settings (Auto-Pilot status, interval, countdown).
+ */
+export async function getBlogSettings(): Promise<BlogSettings> {
+  await ensureBlogSchema()
+  const rows = await sql`
+    SELECT 
+      bs.*,
+      c.name as target_category_name,
+      p.title as last_post_title,
+      p.slug as last_post_slug
+    FROM blog_settings bs
+    LEFT JOIN categories c ON bs.target_category_id = c.id
+    LEFT JOIN posts p ON bs.last_post_id = p.id
+    WHERE bs.id = 1
+    LIMIT 1;
+  `
+  if (!rows || rows.length === 0) {
+    // If somehow missing, re-seed
+    await sql`
+      INSERT INTO blog_settings (id, auto_mode, cron_interval, auto_publish_status)
+      VALUES (1, false, '24h', 'idle')
+      ON CONFLICT (id) DO NOTHING;
+    `
+    const defaultRow = await sql`SELECT * FROM blog_settings WHERE id = 1 LIMIT 1;`
+    return defaultRow[0] as BlogSettings
+  }
+  return rows[0] as BlogSettings
+}
+
+/**
+ * Updates Blog Settings (toggle auto_mode, change interval, update timestamps).
+ */
+export async function updateBlogSettings(
+  data: Partial<{
+    auto_mode: boolean
+    cron_interval: string
+    last_run_at: string | null
+    next_run_at: string | null
+    target_category_id: number | null
+    source_attribution: boolean
+    auto_publish_status: "idle" | "running" | "success" | "error"
+    last_error_message: string | null
+    last_post_id: number | null
+    total_auto_published: number
+  }>
+): Promise<BlogSettings> {
+  await ensureBlogSchema()
+
+  // Calculate next_run_at if auto_mode is being turned on and next_run_at is empty or past
+  let calculatedNextRun = data.next_run_at
+
+  const rows = await sql`
+    UPDATE blog_settings
+    SET
+      auto_mode = COALESCE(${data.auto_mode ?? null}, auto_mode),
+      cron_interval = COALESCE(${data.cron_interval ?? null}, cron_interval),
+      last_run_at = COALESCE(${data.last_run_at ?? null}, last_run_at),
+      next_run_at = COALESCE(${calculatedNextRun ?? null}, next_run_at),
+      target_category_id = CASE WHEN ${data.target_category_id !== undefined} THEN ${data.target_category_id} ELSE target_category_id END,
+      source_attribution = COALESCE(${data.source_attribution ?? null}, source_attribution),
+      auto_publish_status = COALESCE(${data.auto_publish_status ?? null}, auto_publish_status),
+      last_error_message = CASE WHEN ${data.last_error_message !== undefined} THEN ${data.last_error_message} ELSE last_error_message END,
+      last_post_id = CASE WHEN ${data.last_post_id !== undefined} THEN ${data.last_post_id} ELSE last_post_id END,
+      total_auto_published = COALESCE(${data.total_auto_published ?? null}, total_auto_published),
+      updated_at = NOW()
+    WHERE id = 1
+    RETURNING *;
+  `
+
+  return getBlogSettings()
 }
 
 /**

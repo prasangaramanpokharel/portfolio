@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import useSWR from "swr"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { AutoPilotHeaderControl } from "@/components/admin/auto-pilot-header-control"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -169,6 +170,9 @@ export default function AdminBlogAnalyticsPage() {
             </Button>
           </div>
         </div>
+
+        {/* Auto-Pilot 24h AI Engine Control */}
+        <AutoPilotHeaderControl />
 
         {/* Metric Cards Row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">

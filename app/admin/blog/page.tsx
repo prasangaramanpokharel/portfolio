@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import type { Post, Category } from "@/lib/blog-db"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { AutoPilotHeaderControl } from "@/components/admin/auto-pilot-header-control"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -144,6 +145,9 @@ export default function AdminBlogPage() {
             </Button>
           </div>
         </div>
+
+        {/* Auto-Pilot 24h AI Engine Control */}
+        <AutoPilotHeaderControl />
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
