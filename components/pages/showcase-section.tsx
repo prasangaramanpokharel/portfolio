@@ -6,7 +6,7 @@ import { ThreeDPhotoCarousel } from "@/components/ui/three-d-carousel"
 
 export function ShowcaseSection() {
   return (
-    <section id="showcase" className="py-20 md:py-28 border-t border-border/40 relative overflow-hidden">
+    <section id="showcase" className="py-20 md:py-28 border-t border-border/40 relative overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -23,13 +23,9 @@ export function ShowcaseSection() {
           </div>
         </div>
 
-        {/* 3D Photo Carousel Showcase (Replaces previous Tabs) */}
-        <div className="w-full max-w-5xl mx-auto">
-          <div className="flex min-h-[500px] flex-col justify-center space-y-4 rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm p-2 sm:p-6 shadow-xl">
-            <div className="p-2">
-              <ThreeDPhotoCarousel />
-            </div>
-          </div>
+        {/* 3D Photo Carousel Showcase (Seamless / Matching Background, No Card Container, No Outer Border) */}
+        <div className="w-full max-w-6xl mx-auto">
+          <ThreeDPhotoCarousel />
         </div>
       </div>
     </section>

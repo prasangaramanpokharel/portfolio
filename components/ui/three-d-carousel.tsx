@@ -416,7 +416,7 @@ export function ThreeDPhotoCarousel({ cards }: ThreeDPhotoCarouselProps) {
       </div>
 
       {/* Interactive Controls & Hint */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 px-2 border-t border-border/40">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 px-2">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
           <span className="size-2 rounded-full bg-primary animate-pulse" />
           <span>Drag cylinder horizontally to spin • Click any screen to zoom</span>
