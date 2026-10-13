@@ -1,0 +1,94 @@
+import { NextRequest, NextResponse } from "next/server"
+import {
+  getPostByIdAdmin,
+  updatePostAdmin,
+  deletePostAdmin,
+  togglePublishPostAdmin,
+} from "@/lib/blog-db"
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const postId = parseInt(id, 10)
+    if (isNaN(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 })
+    }
+
+    const post = await getPostByIdAdmin(postId)
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({ post })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const postId = parseInt(id, 10)
+    if (isNaN(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 })
+    }
+
+    const body = await req.json()
+    const updated = await updatePostAdmin(postId, body)
+    if (!updated) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({ post: updated, message: "Post updated successfully" })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const postId = parseInt(id, 10)
+    if (isNaN(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 })
+    }
+
+    const body = await req.json()
+    if (body.action === "toggle-publish") {
+      const updated = await togglePublishPostAdmin(postId)
+      return NextResponse.json({ post: updated, message: "Status updated" })
+    }
+
+    const updated = await updatePostAdmin(postId, body)
+    return NextResponse.json({ post: updated })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    const postId = parseInt(id, 10)
+    if (isNaN(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 })
+    }
+
+    await deletePostAdmin(postId)
+    return NextResponse.json({ success: true, message: "Post deleted" })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+}

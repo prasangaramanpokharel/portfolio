@@ -35,6 +35,7 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import type { Inquiry } from "@/lib/db"
+import { AdminNav } from "@/components/admin/admin-nav"
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean | null>(null)
@@ -316,7 +317,9 @@ export default function AdminPage() {
 
   // DASHBOARD VIEW
   return (
-    <div className="pt-12 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      <AdminNav />
+      <div className="flex-1 p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl">
       {/* Top Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border/50">
         <div className="space-y-1">
@@ -673,6 +676,7 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }
