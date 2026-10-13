@@ -48,8 +48,26 @@ function formatDate(dateString: string | null): string {
 
 export function BlogPostView({ post }: BlogPostViewProps) {
   const [likes, setLikes] = React.useState(post.likes_count || 0)
+  const [views, setViews] = React.useState(post.views_count || 0)
   const [hasLiked, setHasLiked] = React.useState(false)
   const [copiedLink, setCopiedLink] = React.useState(false)
+
+  // Track unique view in background with 24h deduplication and geolocation
+  React.useEffect(() => {
+    const referrer = typeof document !== "undefined" ? document.referrer : ""
+    fetch("/api/blog/track-view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ postId: post.id, referrer }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && typeof data.viewsCount === "number") {
+          setViews(data.viewsCount)
+        }
+      })
+      .catch(() => {})
+  }, [post.id])
 
   // Sync likes with localStorage on mount
   React.useEffect(() => {
@@ -279,7 +297,7 @@ export function BlogPostView({ post }: BlogPostViewProps) {
             </div>
 
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{post.views_count || 0} views</span>
+              <span>{views} views</span>
               <span>•</span>
               <span>{comments.length} comments</span>
             </div>

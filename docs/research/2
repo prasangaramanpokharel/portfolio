@@ -1,0 +1,335 @@
+# Blogging strategy: What to write, how to earn, and how to grow
+
+Since you are a software developer working with Go, FastAPI, Next.js, Motoko, and the Internet Computer Protocol (ICP), I recommend starting a technical blog focused on software engineering, practical tutorials, and your own projects.
+
+You already have something valuable to write about: the problems you solve while building software. You do not need to become a full-time writer or publish every day. You need useful articles that solve real problems and attract readers through Google, developer communities, and social media.
+
+## 1. What type of blog should you start?
+
+[Close up of Go programming language source code displayed on dark screen with Hello World example in code editor. Software development, backend engineering, coding technology and developer workspace concept.](https://images.openai.com/static-rsc-4/z-Ko2knf5zuM9iCKE7UGArtDY1-pHIbJ3ootCp0_vQG9FTuJVC_D_jAZSszYnj5hSNZM6UTbjdIAi15idV_Ns0oDBhej2Icdo0ext6FDtRTxWSKvi2c8HFff-UjqT-NnusfJS-cHHbNaS8JvZE_wlOHQhTwplpalFuNCBDiTMFXDPrKSfRZDYjrtNSxYnums?purpose=inline)
+
+1\. Software engineering tutorials
+
+Best starting point
+
+Write practical guides about Go APIs, Next.js, FastAPI, authentication, database design, API security, and debugging.
+
+Audience: developers, students, engineers
+
+[$ICP's Victory in Changing the Blockchain Paradigm, Here's the Explanation! – Bittime](https://images.openai.com/static-rsc-4/N-JYDCGPoNoZYIpiw9HzJ2DlEJEFauZkB9olsZfeoYpBXDdzqeOBey6eXIVPQjYjfeLMSrUQ10PnbXWXprgoW8ccRyzRUOgtM5ToUg0l1HeftHv0F3OIK1diP021FWkClu0HBOFBspPjzyS0N2DmSLk0JCsGI3bN5rBIJX4hE1Q?purpose=inline)
+
+2\. ICP and Web3 development
+
+Cover Motoko, canisters, decentralized storage, on-chain applications, wallet integrations, and deployment guides.
+
+Audience: ICP developers and Web3 builders
+
+[| UTEC](https://images.openai.com/static-rsc-4/ERoZ9Z8cIb_rcUsqVWJzcArULA3ckjTpwC31LHDgNP1T2VF7lB5xGka4ssJ4vnP8VavOnDBMwcqeDw7zdOTwe420ZoxZrAkkYxtZ8t23qX8PD34_HElWZXeHx09LmIJec5MZ_DHIFeEXvxX9Tylm7-L4sTOA3KcWIFvCvMYG3Xg?purpose=inline)
+
+3\. AI engineering and datasets
+
+Explain retrieval-augmented generation (RAG), dataset preparation, model evaluation, Nepali-language AI, and building local AI tools.
+
+Audience: AI engineers, researchers, developers
+
+[How to build the ultimate SaaS tech stack - elevatezenith](https://images.openai.com/static-rsc-4/QtLU0yndqHlJSc8MXFUcPSwQxg18LcE2BTSsk5JIw0R9rXb-T1F50kNZvU7JoKZsHCgI2RucCJ7wMLhD-_GFcuwSxl7vQQBqQr6-8HcfjnhbkkdxQ7jP9jZbuWshrbCXCFU30Zi4STJNVLMG7Si_Os-_hz2q2nyoGQRhxoMweco?purpose=inline)
+
+4\. Building products in public
+
+Document how you build and improve ICPay and ICBucket, including architecture decisions, performance problems, security, costs, and lessons learned.
+
+Audience: potential users, customers, developers, founders
+
+My recommendation: combine these into one technical publication, with software engineering as the main category, ICP development as your differentiator, and AI engineering as a third category. Keep your writing focused on real implementation rather than publishing unrelated topics just to increase article count.
+
+## 2. What blog articles should you publish first?
+
+Start with articles that solve a specific problem. Here are 15 ideas suited to your technical background.
+
+CATEGORY 1 — BACKEND & DATABASES
+
+1\. How to Build a REST API in Go With Clean Architecture
+
+2\. PostgreSQL vs SQLite: Which Database Should You Choose?
+
+3\. How to Implement RBAC With Users, Roles, and Role Assignments
+
+4\. API Rate Limiting and Idempotency: A Practical Guide
+
+CATEGORY 2 — NEXT.JS & FULL-STACK
+
+5\. How to Build a Secure Authentication System in Next.js
+
+6\. Next.js With a Go Backend: A Production-Ready Project Structure
+
+7\. How to Design a Scalable E-commerce Database
+
+8\. How to Debug API Errors Without Wasting Hours
+
+CATEGORY 3 — ICP & DECENTRALIZED STORAGE
+
+9\. What Is the Internet Computer Protocol? A Developer's Guide
+
+10\. How to Build and Deploy a Motoko Canister
+
+11\. How Decentralized Object Storage Works on ICP
+
+12\. Building a CDN for Decentralized Applications: Architecture and Trade-offs
+
+CATEGORY 4 — AI ENGINEERING
+
+13\. How to Build a Local Documentation Search Engine
+
+14\. How to Create a High-Quality JSONL Dataset for AI Training
+
+15\. How to Evaluate a Nepali-Language AI Model
+
+These are starting topics, not guarantees of search traffic. Before writing each article, check what people are searching for and whether existing results adequately answer the question.
+
+## 3. How do you earn money from blogging?
+
+There are five main revenue channels. You can combine them rather than relying entirely on advertising.
+
+1\. Display advertisements
+
+Google AdSense and other ad networks pay publishers for ad impressions and, depending on the arrangement, user interactions. Revenue depends on visitor location, content category, ad demand, and page views.
+
+2\. Affiliate marketing
+
+Recommend developer hosting, cloud platforms, database tools, APIs, or software subscriptions through approved affiliate programs. You earn a commission when readers complete qualifying actions.
+
+3\. Sponsorships
+
+Software companies pay to reach your audience through sponsored tutorials, product comparisons, or clearly disclosed sponsored placements. A focused developer audience can be more valuable than a much larger general audience.
+
+4\. Your own products
+
+Sell developer templates, starter kits, API integrations, technical ebooks, or paid tools. This lets you earn from readers without depending entirely on ad impressions.
+
+5\. Leads for your services and products
+
+Tutorials can bring users to your software, generate consulting opportunities, and attract customers to your developer products. For a software engineer, this can be more valuable than ads alone.
+
+My recommendation is to start with SEO traffic + affiliate links + your own products or services. Add display advertising when you have a steady audience and the revenue justifies the space it takes up.
+
+Google explains its AdSense revenue-share structure here: [Official AdSense revenue-share documentation](https://support.google.com/adsense/answer/180195?hl=en). For content quality and search visibility, follow [Google's people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://support.google.com\&sz=32)
+
+Google AdSense Help
+
++1
+
+
+
+## 4. What is CPM, and how much can you earn?
+
+CPM means cost per mille — the cost an advertiser pays for 1,000 ad impressions. Publisher revenue is not necessarily equal to advertiser CPM because the advertising platform takes fees and the actual payment model varies.
+
+For website owners, page RPM is usually more useful:
+
+\\[ \text{Page RPM}=\frac{\text{Estimated earnings}}{\text{Page views}}\times1000 \\]
+
+For example, if your blog generates $30 from 10,000 page views, your page RPM is $3.
+
+### Estimate your potential blog revenue
+
+Use the calculator below to test different scenarios. The RPM values are illustrative assumptions, not guaranteed market rates.
+
+## Blog earnings calculator
+
+Monthly page views
+
+### 10,000
+
+1K
+
+100K
+
+500K
+
+Estimated page RPM (USD)
+
+### $3.00
+
+$0.50
+
+$10
+
+$20
+
+Estimated monthly advertising revenue
+
+# $30.00
+
+Annualized: $360.00, assuming traffic and RPM remain constant.
+
+Before taxes and operating expenses. Actual earnings may be lower, higher, or zero.
+
+### What affects CPM and RPM?
+
+- Audience country: Advertiser demand and rates differ substantially between countries. US, UK, Canadian, and Australian traffic can attract different bids from Nepal-based traffic.
+- Topic: Business software, cloud infrastructure, and commercial developer tools can attract valuable advertisers, but the rates vary by audience and season.
+- Traffic quality: Relevant readers who engage with useful content are more valuable than low-quality or artificial visits.
+- Page design: Ad placement, page speed, mobile experience, and the number of ad impressions can affect earnings.
+- Monetization eligibility: Your site must meet the relevant network's policies and approval requirements.
+
+There is no reliable universal CPM for a technical blog, and no fixed rate just because an article is about programming. Measure actual page RPM after your site starts earning.
+
+## 5. Where should you publish your blog?
+
+Because you already work on software products, I would avoid starting with a completely separate generic blogging website unless your goal is to build a personal developer brand.
+
+[Postdrop Blog — HTML Email Development Guides](https://images.openai.com/static-rsc-4/x9ovM4eI7ahOjMV0MZ33Zgf93Sb0-T_ktFcO4vbaz_YeaX3cO2Nki1429GXzYIb_1IKpCEF3dow2D-lor5pmvAC4adGau1-8pxb3naBxYu8ey5SZFsPrJc4GxzzgvN-XidYrPoq0uCY0aLXmzRgLHtkVwMLGAb2m0aQqxLo6loY?purpose=inline)
+
+Option A: Publish on your existing product website
+
+For example, publish ICP-related tutorials on `icpay.app/blog/` if they are relevant to your product and audience.
+
+Best for product discovery, customer acquisition, and trust.
+
+[Rebuilding Website... | Intuitive Engineering](https://images.openai.com/static-rsc-4/SsxbZfYEJ3nXVL3xmnD5sSK4DUI4Mmz79gyaC1Mg8XYYkhbZHdiZQHkWYSxoCGjFAdle9HHPFwEgLuc6cTGTEo65-DPpUTimE28P2eD7Fw4Y1Ddor2788i6gXr-hk0gvmVoSbHOpREcaTDESjjpmz18gkEnKXSaChXB6MQz3B80?purpose=inline)
+
+Option B: Build a personal developer blog
+
+Use a personal domain for Go, Next.js, AI, open-source work, career development, and engineering case studies.
+
+Best for your personal reputation, job opportunities, and a broad developer audience.
+
+[Free Astro Themes | Astro Themes & Templates](https://images.openai.com/static-rsc-4/IJNRiB5-Iex_OFjiospceDqZGNSJUwrtzsoFd1Le8CCFAS5GaIJkyq9JUmyHYgrt05gwYxXK7u4icPA_JXdUXPsvmr3tpBRKFz58WyvmfWgxCPkzWhxVUxEEi8kk_4QeRJSRtQOo-aQcUVw1tE8cKdoPvTru_oxdYYeZKq1nwc8?purpose=inline)
+
+Option C: Publish on an established platform
+
+Start with Hashnode or DEV Community to publish technical articles without building the entire publishing system first.
+
+Best for validating topics and reaching existing developer communities.
+
+Best approach: publish original articles on your own website as the canonical source, then share summaries and links on developer communities. Avoid reposting identical full articles everywhere without checking each platform's canonical URL and syndication options.
+
+## 6. How to start: a practical 90-day plan
+
+### Days 1–7
+
+Set up your publication
+
+- Choose a focused name and domain or blog path.
+- Set up categories, author information, sitemap, and mobile-friendly article pages.
+- Configure Google Search Console and analytics.
+- Prepare three strong articles.
+
+### Days 8–30
+
+Publish and validate
+
+- Publish one or two useful articles each week.
+- Include working code, screenshots, benchmarks, and sources where appropriate.
+- Share each article with relevant developer communities.
+- Track indexing, impressions, clicks, and reader engagement.
+
+### Days 31–60
+
+Build topic authority
+
+- Publish related articles that link to one another.
+- Improve articles receiving search impressions but few clicks.
+- Add relevant tool recommendations and properly disclosed affiliate links.
+- Create one useful free resource, such as a Go API starter template.
+
+### Days 61–90
+
+Optimize monetization
+
+- Identify articles that attract relevant traffic.
+- Improve internal links and calls to action.
+- Evaluate advertising eligibility and actual traffic quality.
+- Test whether affiliate offers, product sign-ups, or advertisements provide the best return.
+
+Search results can take time to develop. Treat the first 90 days as a validation period, not a promise of ranking or income. Google's own [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) provides the technical fundamentals.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developers.google.cn\&sz=32)
+
+Google for Developers
+
++1
+
+
+
+## 7. Use this structure for every technical article
+
+A consistent structure makes your content easier to read and maintain.
+
+### Example article template
+
+Title: How to Implement Rate Limiting in Go
+
+1. Problem: Explain the API problem and why rate limiting matters.
+2. Prerequisites: Specify Go version, packages, and required knowledge.
+3. Architecture: Explain the middleware and rate-limiting algorithm.
+4. Implementation: Provide complete, runnable code.
+5. Testing: Demonstrate successful requests, rejected requests, and edge cases.
+6. Production considerations: Cover distributed deployments, storage, concurrency, and monitoring.
+7. Conclusion: Summarize trade-offs and link to related articles or a relevant product.
+
+Use AI to help with outlining, editing, and code review, but verify every technical claim and example. Google specifically recommends original, helpful content instead of mass-producing low-value pages for search traffic.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developers.google.cn\&sz=32)
+
+Google for Developers
+
+
+
+## My final recommendation
+
+Start with a technical publication and prioritize three content pillars:
+
+1. Go, Next.js, backend architecture, and database engineering — broad developer demand.
+2. ICP, Motoko, and decentralized storage — a more specialized audience that aligns with your products.
+3. AI engineering and Nepali AI development — original project experience and potential differentiation.
+
+Publish approximately 8–12 high-quality articles in your first two months. Measure search visibility and engagement, then expand the topics that demonstrate demand.
+
+Do not optimize exclusively for CPM. One reader who adopts your software or purchases a relevant product can generate more value than thousands of low-monetization page views.
+
+## Real-World Scenario
+
+Suppose you publish an article titled How to Build a CDN for Decentralized Storage on the Internet Computer.
+
+- A developer finds the article through Google.
+- The article explains the architecture, caching, deployment, and limitations using real examples.
+- The developer follows a link to your ICBucket documentation.
+- They try the SDK, create an account, and eventually become a customer.
+- Meanwhile, advertising and relevant affiliate links may generate additional revenue if enabled and approved.
+
+In this scenario, your blog becomes both a source of advertising income and a way to acquire users for your software.
+
+One question to help me tailor the strategy: What is your main goal for blogging?
+
+1\. Primary goal
+
+Earn mainly from Google AdSense and CPM
+
+Get users and customers for my software products
+
+Earn from ads and grow my software business
+
+Build my personal brand and career
+
+2\. Where will you publish?
+
+My existing ICPay website
+
+A separate personal developer blog
+
+A new standalone technical publication
+
+Not decided yet
+
+3\. Writing language
+
+English — global developer audience
+
+Nepali — local developer audience
+
+Both English and Nepali
+
+Build my personalized blog plan

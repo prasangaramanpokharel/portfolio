@@ -11,6 +11,7 @@ import {
   Sparkles,
   ArrowLeft,
   ExternalLink,
+  BarChart3,
   Shield,
   Layers,
 } from "lucide-react"
@@ -30,6 +31,12 @@ export function AdminNav() {
       href: "/admin/blog",
       icon: FileText,
       active: pathname === "/admin/blog",
+    },
+    {
+      name: "Analytics",
+      href: "/admin/blog/analytics",
+      icon: BarChart3,
+      active: pathname === "/admin/blog/analytics",
     },
     {
       name: "New Article",

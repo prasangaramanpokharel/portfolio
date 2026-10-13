@@ -1,0 +1,561 @@
+For your fully Next.js-based AI blog, I recommend building a lightweight, automated SEO pipeline rather than installing a large SEO framework.
+
+Your goal is that an author enters only a title, and AI generates the complete article, metadata, SEO fields, social sharing images, and structured data. Your blog page then renders everything correctly for Google, social platforms, and readers.
+
+The key principle is: use Next.js native metadata APIs for SEO rendering, a small number of specialized packages for validation and content processing, and server-side generation for social images.
+
+## 1. Recommended lightweight SEO stack
+
+For a modern Next.js App Router project, use these packages and built-in capabilities.
+
+1\. Next.js Metadata API — required, no extra package
+
+Core choice
+
+Dynamic titles, descriptions, canonical URLs, Open Graph, Twitter/X cards, robots directives, and metadata generation through `generateMetadata`.
+
+Docs: [Next.js metadata and OG images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images)
+
+2\. `schema-dts` — structured data types
+
+Install: `pnpm add -D schema-dts`
+
+Provides TypeScript types for JSON-LD, helping you define article, author, organization, and breadcrumb schemas accurately. It is a development dependency, not a runtime SEO engine.
+
+Docs: [schema-dts on GitHub](https://github.com/google/schema-dts)
+
+3\. `next/og` — automatic social images
+
+Install: nothing extra for a supported modern Next.js App Router setup.
+
+Use `ImageResponse` to generate branded Open Graph images from the article title, category, and author. Next.js supports generated social images through its metadata conventions.
+
+Docs: [ImageResponse API](https://nextjs.org/docs/app/api-reference/functions/image-response)
+
+4\. Zod — validate AI-generated article data
+
+Install: `pnpm add zod`
+
+Enforce a strict schema for title, slug, description, article content, tags, social metadata, and SEO fields before publishing. It is useful for reliability, although it does not directly improve search rankings.
+
+Do you need `next-seo`? Not necessarily. It can be useful for reusable structured-data components, but the Next.js App Router already handles page metadata natively. I would not add it just to set titles, descriptions, or Open Graph tags.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://nextjs.org\&sz=32)
+
+Next.js
+
++2
+
+
+
+For a lightweight implementation, begin with Next.js native metadata, `zod`, and optionally `schema-dts`. Add other dependencies only when a concrete requirement calls for them.
+
+## 2. Complete SEO checklist for your blog article page
+
+Every published article should have a single source of truth in your database. Your article page should read that record and generate the correct HTML metadata automatically.
+
+Use this checklist to design your blog's article model and page.
+
+## SEO implementation checklist
+
+### 0/51
+
+A. Article content
+
+Title / H1
+
+URL slug
+
+Article body rendered as semantic HTML
+
+Short introduction and clear answer to the topic
+
+Logical H2 and H3 headings
+
+Author name and author profile
+
+Published date and last-modified date
+
+Category and relevant tags
+
+Table of contents for long articles
+
+Relevant internal links
+
+Useful external references
+
+Code blocks with readable formatting
+
+Image alt text and captions where useful
+
+B. Search engine metadata
+
+Unique SEO title
+
+Meta description
+
+Canonical URL
+
+Index / noindex policy
+
+Follow / nofollow policy where appropriate
+
+XML sitemap inclusion
+
+Robots.txt configuration
+
+Open Graph title, description, URL and image
+
+Twitter/X card title, description, image and card type
+
+Favicon and site identity
+
+Language and locale metadata where relevant
+
+C. Structured data
+
+BlogPosting or Article JSON-LD
+
+Headline matching the article
+
+Author linked to a real author profile
+
+Publisher / Organization identity
+
+Date published and date modified
+
+Representative article image
+
+Canonical mainEntityOfPage URL
+
+BreadcrumbList JSON-LD when breadcrumbs are visible
+
+D. Technical SEO
+
+Server-rendered or prerendered article HTML
+
+Stable, descriptive URLs
+
+Fast server response and optimized images
+
+Mobile-friendly responsive layout
+
+Correct HTTP status codes
+
+404 for genuinely missing articles
+
+Redirects for changed slugs
+
+No accidental duplicate metadata
+
+No broken internal links
+
+No orphaned published articles
+
+Pagination and crawlable category links where relevant
+
+E. Content quality and trust
+
+Accurate, original and useful article
+
+Code examples tested against the stated versions
+
+Claims supported by reliable sources
+
+No fabricated citations, benchmarks or author credentials
+
+AI-generated content reviewed before publishing
+
+No keyword stuffing or repetitive filler
+
+Clear editorial and author information
+
+Last-reviewed date updated only after a real review
+
+Copy checklistReset
+
+Not every item is a direct ranking factor. The purpose is to cover discoverability, rendering, social previews, accessibility, correctness, and user experience without adding unnecessary tags.
+
+## 3. What your AI should generate from just a title
+
+Your AI writing workflow should generate a structured article object, not just a long string of Markdown.
+
+For example, the author enters:
+
+AUTHOR INPUT
+
+How to Build a REST API in Go
+
+Your AI then produces a record like this:
+
+## Generated article fields
+
+CONTENT
+
+Title, slug, introduction, summary, full article, H2/H3 outline, code examples, FAQ when useful, conclusion, sources, related articles.
+
+SEO
+
+SEO title, meta description, canonical URL, category, tags, indexability, author, published and updated dates.
+
+SOCIAL SHARING
+
+Open Graph title and description, OG image, Twitter/X card metadata, share image alt text.
+
+STRUCTURED DATA
+
+Article JSON-LD and breadcrumbs, derived from verified article and author records.
+
+Some fields should be generated by your application rather than trusted to AI. Your code should set canonical URLs from your configured site domain, assign publication timestamps, derive social image URLs, and determine whether an article is published or draft. AI should never invent sources, dates, authors, or performance results.
+
+## 4. Open Graph and Twitter/X images
+
+Use a single branded image design for both platforms unless you have a specific reason to create separate designs.
+
+[Build a Complete REST API in Go — From Zero to CRUD in 20 Minutes | by Braham Garg | DevOps | Golang | Python | AWS | K8s | Golang in Plain English | Feb, 2026 | Medium](https://images.openai.com/static-rsc-4/5wvKpooGFzaKk741tYpcjCIcwE50P8lV0fp31Wy7dj3d5GKItYJuZya1-S8n0gjLhy-zgODInBoKvm58yuqozsaXpEibIayBRJMwt6z2sDH8V9IAKODsrzEcsofm9BZ2e0T3z7mubQP7Nm8eauOcHAjpnX3T7vmBijCNk9JUcK4?purpose=inline)
+
+Open Graph image
+
+Recommended: 1200 × 630 px
+
+Used by many link previews, including Facebook, LinkedIn, and other Open Graph consumers.
+
+[Complete Go REST API Guide - JWT Auth, CRUD & PostgreSQL – JB](https://images.openai.com/static-rsc-4/ggOtF-neWJFX8Fw1jUJy3J2CFKaGQAADTnZyYFhNP9vETRzUk7Ex8nKRjqIrHDhjHaiuy-KU2YfSa1yG9JzdwMvXizoQkhZS7rSkuu6GnRCf8_wKJbF-SxFgthzry00A7qgHqmCAhdpFFMFh3GdQs55gwN1w4dL8ixwFomk4tN4?purpose=inline)
+
+Twitter/X card
+
+Recommended: 1200 × 630 px for a large summary card
+
+Uses Twitter card metadata and can reuse the same OG image URL.
+
+These are visual examples, not generated assets for your actual blog. Your production system can create the images dynamically.
+
+### How I would implement the image generation
+
+Use Next.js `ImageResponse` through `next/og`:
+
+- Create a branded template with your logo, category, article title, and domain.
+- Generate the image using the saved article record.
+- Use a stable public URL, such as `/blog/how-to-build-a-rest-api-in-go/opengraph-image`.
+- Reuse that image URL for `openGraph.images` and `twitter.images`.
+- Keep the image readable at mobile preview sizes and avoid excessive text.
+- Cache the generated result so every social preview does not trigger unnecessary image rendering.
+
+Next.js supports special metadata image files and automatic metadata generation. See the [official image and metadata documentation](https://nextjs.org/docs/app/getting-started/metadata-and-og-images).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://nextjs.org\&sz=32)
+
+Next.js
+
++1
+
+
+
+## 5. Recommended Next.js project structure
+
+Keep the SEO system reusable rather than putting all the logic in each article page.
+
+```
+frontend/
+├── app/
+│   ├── (marketing)/
+│   │   └── blog/
+│   │       ├── page.tsx
+│   │       ├── [slug]/
+│   │       │   ├── page.tsx
+│   │       │   ├── opengraph-image.tsx
+│   │       │   └── twitter-image.tsx
+│   │       └── category/
+│   │           └── [slug]/
+│   │               └── page.tsx
+│   ├── robots.ts
+│   ├── sitemap.ts
+│   └── layout.tsx
+├── components/
+│   └── blog/
+│       ├── article-header.tsx
+│       ├── article-content.tsx
+│       ├── table-of-contents.tsx
+│       ├── author-card.tsx
+│       ├── related-articles.tsx
+│       └── breadcrumbs.tsx
+├── lib/
+│   ├── seo/
+│   │   ├── metadata.ts
+│   │   ├── structured-data.ts
+│   │   ├── canonical.ts
+│   │   └── social-image.tsx
+│   └── validation/
+│       └── article-schema.ts
+└── types/
+    └── blog.ts
+```
+
+Adapt this to your existing project rather than duplicating routes or components. If your current architecture separates frontend and backend, keep AI generation, publication authorization, and database operations in their designated server layer.
+
+## 6. Implement dynamic article metadata
+
+Your article page can fetch the article by slug and generate the metadata from the saved record.
+
+```
+// app/(marketing)/blog/[slug]/page.tsx
+
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getPublishedArticle } from "@/lib/blog";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata(
+  { params }: Props
+): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await getPublishedArticle(slug);
+
+  if (!article) {
+    return { title: "Article not found" };
+  }
+
+  const canonical =
+    `https://example.com/blog/${article.slug}`;
+
+  const image = `${canonical}/opengraph-image`;
+
+  return {
+    title: article.seoTitle,
+    description: article.metaDescription,
+    alternates: {
+      canonical,
+    },
+    robots: {
+      index: article.indexable,
+      follow: true,
+    },
+    openGraph: {
+      type: "article",
+      url: canonical,
+      title: article.seoTitle,
+      description: article.metaDescription,
+      publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt,
+      authors: [article.author.profileUrl],
+      images: [{ url: image, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.seoTitle,
+      description: article.metaDescription,
+      images: [image],
+    },
+  };
+}
+
+export default async function BlogArticlePage(
+  { params }: Props
+) {
+  const { slug } = await params;
+  const article = await getPublishedArticle(slug);
+
+  if (!article) notFound();
+
+  return (
+    <main>
+      {/* Render breadcrumbs, H1, author and dates */}
+      {/* Render sanitized article content */}
+      {/* Render related articles and author profile */}
+    </main>
+  );
+}
+```
+
+This is a starter example; replace the example domain and data-access function with your actual implementation. Ensure the article query returns published content only, and handle missing publication dates or author URLs safely. The metadata API is documented in the [Next.js ](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)[`generateMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)[ reference](https://nextjs.org/docs/app/api-reference/functions/generate-metadata).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://nextjs.org\&sz=32)
+
+Next.js
+
+
+
+## 7. Generate the SEO images automatically
+
+For the App Router, a route-specific image file can use the article slug to load the article title and render a branded card.
+
+```
+// app/(marketing)/blog/[slug]/opengraph-image.tsx
+
+import { ImageResponse } from "next/og";
+import { getPublishedArticle } from "@/lib/blog";
+
+export const alt = "Article preview";
+export const size = {
+  width: 1200,
+  height: 630,
+};
+export const contentType = "image/png";
+
+export default async function OpenGraphImage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const article = await getPublishedArticle(slug);
+
+  if (!article) {
+    return new ImageResponse(
+      <div style={{ display: "flex", padding: 60 }}>
+        Article not found
+      </div>,
+      size
+    );
+  }
+
+  return new ImageResponse(
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        width: "100%",
+        height: "100%",
+        padding: 72,
+        background: "#101827",
+        color: "#ffffff",
+      }}
+    >
+      <div style={{ fontSize: 28 }}>
+        YOUR BRAND / {article.category}
+      </div>
+      <div
+        style={{
+          fontSize: 64,
+          fontWeight: 700,
+          lineHeight: 1.15,
+        }}
+      >
+        {article.title}
+      </div>
+      <div style={{ fontSize: 24 }}>
+        example.com
+      </div>
+    </div>,
+    size
+  );
+}
+```
+
+For a real implementation, add proper font handling, title-length limits, a logo, contrast checks, and error handling. The `twitter-image.tsx` file can reuse the same visual component. If you do not need different images, avoid maintaining two separate rendering implementations.
+
+## 8. Add JSON-LD structured data
+
+Structured data helps search engines understand the article. It does not guarantee rich results or higher rankings.
+
+Use `BlogPosting` or `Article` for the article, and `BreadcrumbList` when the page visibly includes breadcrumbs.
+
+```
+// lib/seo/structured-data.ts
+
+import type { BlogPosting, WithContext } from "schema-dts";
+
+export function createArticleJsonLd(article: {
+  title: string;
+  description: string;
+  url: string;
+  image: string;
+  authorName: string;
+  authorUrl: string;
+  publishedAt: string;
+  updatedAt: string;
+}): WithContext<BlogPosting> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.description,
+    mainEntityOfPage: article.url,
+    image: [article.image],
+    author: {
+      "@type": "Person",
+      name: article.authorName,
+      url: article.authorUrl,
+    },
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+  };
+}
+```
+
+Render the resulting object in a server component:
+
+```
+<script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{
+    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+  }}
+/>
+```
+
+Build `jsonLd` using verified database values. Do not accept arbitrary JSON-LD from AI or render untrusted HTML without sanitization. See [Next.js JSON-LD guidance](https://nextjs.org/docs/app/guides/json-ld).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://nextjs.org\&sz=32)
+
+Next.js
+
+
+
+## 9. Other SEO essentials you should not miss
+
+| Feature                 | Next.js implementation                                           |
+| ----------------------- | ---------------------------------------------------------------- |
+| Sitemap                 | `app/sitemap.ts`                                                 |
+| Robots rules            | `app/robots.ts`                                                  |
+| Canonical URL           | `alternates.canonical`                                           |
+| Open Graph image        | `opengraph-image.tsx`                                            |
+| Twitter/X image         | `twitter-image.tsx` or shared image                              |
+| Article schema          | JSON-LD in a server component                                    |
+| Breadcrumbs             | Visible component plus `BreadcrumbList`                          |
+| Missing article         | `notFound()` and a real 404 response                             |
+| Search monitoring       | Google Search Console                                            |
+| Structured data testing | [Rich Results Test](https://search.google.com/test/rich-results) |
+| Search performance      | [PageSpeed Insights](https://pagespeed.web.dev/)                 |
+
+One important point for an AI-powered blog: do not automatically include every generated draft in the sitemap. Include only canonical, published, indexable articles. Keep drafts and low-quality pages out of search until they are ready.
+
+## 10. The most important design decision
+
+Make the entire article system data-driven. Your database should be the source of truth for the article, and SEO metadata, social images, and JSON-LD should be derived from that record.
+
+Your AI can generate these fields:
+
+```
+type GeneratedArticle = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  seoTitle: string;
+  metaDescription: string;
+  keywords: string[];
+  category: string;
+  tags: string[];
+  faq: Array<{
+    question: string;
+    answer: string;
+  }>;
+  sources: Array<{
+    title: string;
+    url: string;
+  }>;
+};
+```
+
+Your application should manage publication status, author identity, canonical URL, timestamps, social image URLs, and `indexable` status. Validate the generated fields using Zod, and review the article before publication. In particular, title-only generation must not lead to fabricated references or untested code.
+
+### Real-World Scenario
+
+You enter `How to Implement RBAC in Go` into your blog dashboard. The AI creates the article and metadata. Your application validates the result, generates a slug, renders the article server-side, produces an OG image, adds JSON-LD, and includes the published URL in the sitemap. When someone shares the article on X, the card shows the title and image. When Google crawls it, it receives the canonical URL and article content in the rendered HTML.
+
+That is the setup I would choose: native Next.js SEO, Zod validation, `schema-dts` for structured data, and `next/og` for automatic social images. It is lightweight, maintainable, and sufficient for a highly optimized technical blog without adding an unnecessary SEO framework.

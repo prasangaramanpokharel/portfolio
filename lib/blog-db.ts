@@ -77,6 +77,50 @@ export interface Comment {
   post_slug?: string
 }
 
+export interface PostView {
+  id: number
+  post_id: number
+  ip_address: string
+  country: string | null
+  country_code: string | null
+  city: string | null
+  region: string | null
+  latitude: number | null
+  longitude: number | null
+  timezone: string | null
+  isp_org: string | null
+  is_mobile: boolean
+  is_vpn: boolean
+  user_agent: string | null
+  referrer: string | null
+  viewed_at: string
+  post_title?: string
+  post_slug?: string
+}
+
+export interface AnalyticsSummary {
+  totalViews: number
+  uniqueVisitors: number
+  mobileViews: number
+  desktopViews: number
+  vpnViews: number
+  topCountries: {
+    country: string
+    country_code: string
+    views: number
+    unique_visitors: number
+    percentage: number
+  }[]
+  topPosts: {
+    id: number
+    title: string
+    slug: string
+    views: number
+    unique_visitors: number
+  }[]
+  recentViews: PostView[]
+}
+
 let isSchemaEnsured = false
 
 /**
@@ -165,6 +209,27 @@ export async function ensureBlogSchema() {
     );
   `
 
+  await sql`
+    CREATE TABLE IF NOT EXISTS post_views (
+      id SERIAL PRIMARY KEY,
+      post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+      ip_address VARCHAR(45) NOT NULL,
+      country VARCHAR(100),
+      country_code VARCHAR(10),
+      city VARCHAR(120),
+      region VARCHAR(120),
+      latitude DOUBLE PRECISION,
+      longitude DOUBLE PRECISION,
+      timezone VARCHAR(100),
+      isp_org VARCHAR(200),
+      is_mobile BOOLEAN DEFAULT false,
+      is_vpn BOOLEAN DEFAULT false,
+      user_agent TEXT,
+      referrer TEXT,
+      viewed_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `
+
   // Indexes for query performance & scalability
   await sql`CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);`
   await sql`CREATE INDEX IF NOT EXISTS idx_posts_category_id ON posts(category_id);`
@@ -172,6 +237,10 @@ export async function ensureBlogSchema() {
   await sql`CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published, published_at DESC);`
   await sql`CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);`
   await sql`CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);`
+  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_post_id ON post_views(post_id);`
+  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_dedup ON post_views(post_id, ip_address, viewed_at DESC);`
+  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_country ON post_views(country_code);`
+  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_time ON post_views(viewed_at DESC);`
   isSchemaEnsured = true
 }
 
@@ -402,9 +471,6 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   `
   if (!rows[0]) return null
 
-  // Increment view counter atomically in background
-  sql`UPDATE posts SET views_count = views_count + 1 WHERE id = ${rows[0].id}`.catch(console.error)
-
   const post = rows[0] as Post
 
   // Fetch tags
@@ -461,6 +527,207 @@ export async function likePost(postId: number): Promise<number> {
     RETURNING likes_count
   `
   return rows[0]?.likes_count || 0
+}
+
+/**
+ * Records an article view with 24-hour IP deduplication.
+ * If the IP has viewed the same post within 24 hours, the session is recorded without incrementing views_count.
+ */
+export async function recordPostView(data: {
+  postId: number
+  ipAddress: string
+  country?: string | null
+  countryCode?: string | null
+  city?: string | null
+  region?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  ispOrg?: string | null
+  isMobile?: boolean
+  isVpn?: boolean
+  userAgent?: string | null
+  referrer?: string | null
+}): Promise<{ isNew: boolean; viewsCount: number }> {
+  await ensureBlogSchema()
+
+  // 1. Check if IP already viewed this post within the last 24 hours
+  const recentView = await sql`
+    SELECT id FROM post_views
+    WHERE post_id = ${data.postId}
+      AND ip_address = ${data.ipAddress}
+      AND viewed_at > NOW() - INTERVAL '24 hours'
+    LIMIT 1;
+  `
+
+  const isNew = recentView.length === 0
+
+  // 2. Insert into 3NF post_views table
+  await sql`
+    INSERT INTO post_views (
+      post_id, ip_address, country, country_code, city, region,
+      latitude, longitude, timezone, isp_org, is_mobile, is_vpn,
+      user_agent, referrer, viewed_at
+    ) VALUES (
+      ${data.postId},
+      ${data.ipAddress},
+      ${data.country || null},
+      ${data.countryCode || null},
+      ${data.city || null},
+      ${data.region || null},
+      ${data.latitude || null},
+      ${data.longitude || null},
+      ${data.timezone || null},
+      ${data.ispOrg || null},
+      ${data.isMobile || false},
+      ${data.isVpn || false},
+      ${data.userAgent || null},
+      ${data.referrer || null},
+      NOW()
+    );
+  `
+
+  // 3. If unique/new view, atomically increment posts.views_count
+  if (isNew) {
+    const updated = await sql`
+      UPDATE posts
+      SET views_count = views_count + 1
+      WHERE id = ${data.postId}
+      RETURNING views_count;
+    `
+    return { isNew: true, viewsCount: updated[0]?.views_count || 1 }
+  }
+
+  // If returning within 24h, fetch current views count
+  const post = await sql`SELECT views_count FROM posts WHERE id = ${data.postId} LIMIT 1`
+  return { isNew: false, viewsCount: post[0]?.views_count || 0 }
+}
+
+/**
+ * Retrieves comprehensive analytics data for Admin Dashboard.
+ */
+export async function getBlogAnalytics(params?: {
+  days?: number
+  postId?: number
+  limit?: number
+  offset?: number
+}): Promise<AnalyticsSummary> {
+  await ensureBlogSchema()
+  const { days = 30, postId, limit = 50, offset = 0 } = params || {}
+
+  // Total views and Unique visitors
+  const summaryResult = postId
+    ? await sql`
+        SELECT 
+          COUNT(*)::int as total_views,
+          COUNT(DISTINCT ip_address)::int as unique_visitors,
+          COUNT(CASE WHEN is_mobile = true THEN 1 END)::int as mobile_views,
+          COUNT(CASE WHEN is_mobile = false THEN 1 END)::int as desktop_views,
+          COUNT(CASE WHEN is_vpn = true THEN 1 END)::int as vpn_views
+        FROM post_views
+        WHERE post_id = ${postId} AND viewed_at > NOW() - (${days} || ' days')::interval;
+      `
+    : await sql`
+        SELECT 
+          COUNT(*)::int as total_views,
+          COUNT(DISTINCT ip_address)::int as unique_visitors,
+          COUNT(CASE WHEN is_mobile = true THEN 1 END)::int as mobile_views,
+          COUNT(CASE WHEN is_mobile = false THEN 1 END)::int as desktop_views,
+          COUNT(CASE WHEN is_vpn = true THEN 1 END)::int as vpn_views
+        FROM post_views
+        WHERE viewed_at > NOW() - (${days} || ' days')::interval;
+      `
+
+  const totalViews = summaryResult[0]?.total_views || 0
+  const uniqueVisitors = summaryResult[0]?.unique_visitors || 0
+  const mobileViews = summaryResult[0]?.mobile_views || 0
+  const desktopViews = summaryResult[0]?.desktop_views || 0
+  const vpnViews = summaryResult[0]?.vpn_views || 0
+
+  // Top Countries
+  const countryRows = postId
+    ? await sql`
+        SELECT 
+          COALESCE(country, 'Unknown') as country,
+          COALESCE(country_code, 'UN') as country_code,
+          COUNT(*)::int as views,
+          COUNT(DISTINCT ip_address)::int as unique_visitors
+        FROM post_views
+        WHERE post_id = ${postId} AND viewed_at > NOW() - (${days} || ' days')::interval
+        GROUP BY country, country_code
+        ORDER BY views DESC
+        LIMIT 10;
+      `
+    : await sql`
+        SELECT 
+          COALESCE(country, 'Unknown') as country,
+          COALESCE(country_code, 'UN') as country_code,
+          COUNT(*)::int as views,
+          COUNT(DISTINCT ip_address)::int as unique_visitors
+        FROM post_views
+        WHERE viewed_at > NOW() - (${days} || ' days')::interval
+        GROUP BY country, country_code
+        ORDER BY views DESC
+        LIMIT 10;
+      `
+
+  const topCountries = (countryRows as any[]).map((c) => ({
+    country: c.country,
+    country_code: c.country_code,
+    views: c.views,
+    unique_visitors: c.unique_visitors,
+    percentage: totalViews > 0 ? Math.round((c.views / totalViews) * 100) : 0,
+  }))
+
+  // Top Posts by views in time window
+  const topPostRows = await sql`
+    SELECT 
+      p.id,
+      p.title,
+      p.slug,
+      COUNT(pv.id)::int as views,
+      COUNT(DISTINCT pv.ip_address)::int as unique_visitors
+    FROM posts p
+    LEFT JOIN post_views pv ON pv.post_id = p.id AND pv.viewed_at > NOW() - (${days} || ' days')::interval
+    GROUP BY p.id
+    ORDER BY views DESC, p.views_count DESC
+    LIMIT 5;
+  `
+
+  // Recent Views logs
+  const logRows = postId
+    ? await sql`
+        SELECT 
+          pv.*,
+          p.title as post_title,
+          p.slug as post_slug
+        FROM post_views pv
+        JOIN posts p ON pv.post_id = p.id
+        WHERE pv.post_id = ${postId}
+        ORDER BY pv.viewed_at DESC
+        LIMIT ${limit} OFFSET ${offset};
+      `
+    : await sql`
+        SELECT 
+          pv.*,
+          p.title as post_title,
+          p.slug as post_slug
+        FROM post_views pv
+        JOIN posts p ON pv.post_id = p.id
+        ORDER BY pv.viewed_at DESC
+        LIMIT ${limit} OFFSET ${offset};
+      `
+
+  return {
+    totalViews,
+    uniqueVisitors,
+    mobileViews,
+    desktopViews,
+    vpnViews,
+    topCountries,
+    topPosts: topPostRows as any[],
+    recentViews: logRows as PostView[],
+  }
 }
 
 /**

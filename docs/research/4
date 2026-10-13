@@ -1,0 +1,353 @@
+You already have the AI blog generator and publishing functionality. What you need now is an automated daily trending-news pipeline that discovers current topics, selects one worthwhile topic, generates a high-quality article using your existing AI system, validates it, and publishes it.
+
+For your Next.js blog, I recommend running this as a scheduled server-side job, not as a browser automation script.
+
+The most important rule is that the system must not simply publish whatever is trending. It should verify the news, assess whether it is relevant to your technical audience, and avoid publishing inaccurate or repetitive articles.
+
+## 1. Recommended automation workflow
+
+Daily scheduler
+
+Run once per day at a configured time
+
+Discover trending technology news
+
+Official announcements, RSS feeds, search trends, security advisories
+
+Verify, rank and deduplicate
+
+Freshness, source quality, relevance, evidence and previous articles
+
+Generate the article with your existing AI
+
+Original analysis, citations, SEO fields and social image
+
+Quality and factual checks
+
+Verify claims, links, metadata, duplication and content quality
+
+Publish one article
+
+Only if all mandatory checks pass; otherwise skip and report
+
+This design reuses your current generator and publishing code. You only need to build the research, scheduling, validation, and orchestration layer around it.
+
+## 2. Which news sources should your AI monitor?
+
+For your developer-focused blog, start with these sources. Prefer primary sources for facts and use news aggregators to discover topics.
+
+[Next.js Logo Vector - Free Download](https://images.openai.com/static-rsc-4/a667tSbjNodvVwFZ85RoO22tN4iSYbCgLPJCHoiCNfx39y1gkO2XTBbQRC8owkqsQN_WIl0L1MCBLIcnALJtOuki5U5A_8rHK9UaY6RoRm2KMtWlypi5xrCC7Hb3HmjR1vHBUq-1bbnNBDMt9jgQkkMJsbnbfmMlkCLclzMOgNY?purpose=inline)
+
+Web development
+
+- [Next.js announcements](https://nextjs.org/blog)
+- [GitHub news](https://github.blog/)
+- [Chrome developer updates](https://developer.chrome.com/blog/)
+- [Hacker News](https://news.ycombinator.com/) for discovering emerging discussions.
+
+[OpenAI | MusicTech](https://images.openai.com/static-rsc-4/Ni3TYzC7RFVuRxNle0Qwr7zy6vJsbLk2WbRjYqeZT3Rbvz1QJe6q6ftPiFdc0Z2O_85u9d5WhAJXpRZtoNTrB_Pfdvx-GDyO6wNekawxENxVlzbb2ajcEe0xWNkxSGtBWcggRpTMuzS9VYes923gxhSWndi_n_BkhXWQGe-k9RI?purpose=inline)
+
+AI and machine learning
+
+- [OpenAI news](https://openai.com/news/)
+- [Hugging Face blog](https://huggingface.co/blog)
+- [Google AI news](https://blog.google/technology/ai/)
+- [Recent AI research papers on arXiv](https://arxiv.org/list/cs.AI/recent).
+
+[Internet Computer (ICP) Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/Vc3o2ig06_eR9E6ywhSK-ZYoJXdt7pFh4XfaabK98DdjoEkwpyuz77qgnr3kYzF8zmVpEGiGuplQc8HAqM_n0lXTwg1iRKMcAvKqsN_qGBbOFxQPb_pOB-ewl5DzzyMeF2_ERWfWQSZ6nBBjbQ-rm3lvEORcDf4WsVQa0pPM3_Y?purpose=inline)
+
+Blockchain and ICP
+
+- [Internet Computer official blog](https://internetcomputer.org/blog/)
+- [DFINITY developer forum](https://forum.dfinity.org/) for discussions and emerging issues.
+
+[Setting Up An Internal GitHub Actions Marketplace | Xebia](https://images.openai.com/static-rsc-4/7LSdIA9gbNc9laO3gA34wlD_uvRMZRhvmo8MMd498U1zCQnWUWxLw23RmQ9B0Wry5fF4SUK7uHI379m7iiPn9AnReRNQaOskougHF9H5B3mY6KltQckfM0txxFhht4DwUM-YMD3twdHtAf6ByGjyXTOMJjxA0hXPY8wViro0G14?purpose=inline)
+
+Security and infrastructure
+
+- [GitHub Security Advisories](https://github.com/advisories)
+- [CISA cybersecurity advisories](https://www.cisa.gov/news-events/cybersecurity-advisories)
+- [Cloudflare engineering and product news](https://www.cloudflare.com/blog/).
+
+You can collect articles from RSS feeds where available, official APIs, and search APIs. Not every site provides an RSS feed or permits unrestricted scraping, so use the appropriate feed or API instead of assuming every page can be crawled.
+
+## 3. How should the AI decide what is trending?
+
+Do not ask the model to guess what is trending from its training data. Supply current, timestamped evidence from your research pipeline.
+
+Use a ranking system such as this:
+
+| Signal                                    | Weight |
+| ----------------------------------------- | ------ |
+| Recency of the announcement               | 25%    |
+| Independent evidence of rising interest   | 25%    |
+| Relevance to your blog audience           | 20%    |
+| Reliability and authority of sources      | 20%    |
+| Potential for original technical analysis | 10%    |
+
+These are initial engineering weights, not a validated prediction model. Test them against your actual readership and adjust them over time.
+
+Before an article can be published, require:
+
+- At least one authoritative source supporting the main claim.
+- Independent corroboration for major breaking-news claims, where available.
+- Verified publication dates and working source links.
+- A duplicate check against previously published articles.
+- A useful article that adds explanation, testing, context, or original analysis.
+- Valid SEO metadata and an available social image.
+- No unsupported claims, invented quotations, or fabricated benchmark results.
+
+Important: if the system cannot find a sufficiently good topic on a particular day, it should skip publication. One strong article is better than one weak article every day.
+
+## 4. Schedule it to run every day in Next.js
+
+If your blog is deployed on Vercel, Vercel Cron Jobs are a straightforward option. Otherwise, a GitHub Actions scheduled workflow or a server-side scheduler can call the same protected endpoint.
+
+For example, to run at 9:00 AM Nepal time, use 03:15 UTC.
+
+Add a cron entry to your existing `vercel.json` configuration. Merge this into the existing file instead of replacing your current settings:
+
+```
+{
+  "crons": [
+    {
+      "path": "/api/cron/daily-blog",
+      "schedule": "15 3 * * *"
+    }
+  ]
+}
+```
+
+Create a protected route such as `app/api/cron/daily-blog/route.ts`:
+
+```
+import { NextRequest, NextResponse } from "next/server";
+
+export const maxDuration = 300;
+
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const authorization = request.headers.get("authorization");
+
+  if (!secret || authorization !== `Bearer ${secret}`) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    // Reuse your existing AI blog pipeline:
+    // 1. Discover current technology news.
+    // 2. Verify sources and rank topics.
+    // 3. Select a topic not previously published.
+    // 4. Generate and validate the article.
+    // 5. Publish using your existing service.
+    // 6. Record the run result and article ID.
+
+    const result = await runDailyBlogPipeline();
+
+    return NextResponse.json({
+      success: true,
+      result,
+    });
+  } catch (error) {
+    console.error("Daily blog pipeline failed", error);
+
+    return NextResponse.json(
+      { error: "Daily publishing failed" },
+      { status: 500 }
+    );
+  }
+}
+```
+
+`runDailyBlogPipeline()` is a placeholder for your existing or newly implemented orchestration function; it is not a built-in Next.js API.
+
+Set `CRON_SECRET` as a protected deployment environment variable. Also ensure your database operations are idempotent, because scheduled jobs can be retried or invoked more than once.
+
+For deployment-specific details, consult the [Vercel Cron Jobs documentation](https://vercel.com/docs/cron-jobs). Confirm your plan's execution-duration limits and cron availability before choosing the schedule.
+
+## 5. The master prompt for your existing AI blog generator
+
+Use the following as the system instruction for your daily research and writing workflow. Connect it to your existing source retrieval, article generation, validation, and publishing functions.
+
+# Daily Trending Technology Blog Automation
+
+## Role
+
+You are an autonomous technology-news researcher, technical journalist, SEO editor, and fact-checker for a developer-focused publication.
+
+Your task is to discover the most valuable current technology topic, produce a genuinely useful original article, validate it, and submit it to the existing blog publishing system.
+
+## 1. Research current topics
+
+Search current sources for developments published or materially updated within the last 24–72 hours.
+
+Prioritize:
+
+- AI and machine learning
+- Next.js, React, TypeScript, and web development
+- Go, backend engineering, databases, and infrastructure
+- Internet Computer Protocol, Motoko, and decentralized applications
+- Cloud computing, cybersecurity, and developer tooling
+
+Use official announcements, technical documentation, release notes, security advisories, research papers, and reputable reporting.
+
+Record each source's URL, title, publisher, publication time when available, and the claims it supports.
+
+Never describe a topic as trending unless current evidence supports that claim. If reliable trend data is unavailable, describe it as a recent development instead.
+
+## 2. Rank and select one topic
+
+Score candidate topics using:
+
+- Freshness
+- Evidence of rising interest
+- Relevance to the target audience
+- Source reliability
+- Potential for original technical explanation
+
+Compare candidates against existing articles and recent publishing history.
+
+Select no more than one article per daily run. Do not reuse a topic merely to satisfy the publishing schedule.
+
+If no candidate meets the minimum quality threshold, return SKIP_PUBLICATION with the reason.
+
+## 3. Verify the facts
+
+Read the original source material rather than relying solely on headlines or search snippets.
+
+Verify names, dates, product versions, technical capabilities, limitations, and quantitative claims.
+
+Require authoritative evidence for the main announcement. Seek independent corroboration for important breaking-news claims when available.
+
+Do not invent quotations, release dates, benchmark results, pricing, features, or citations. Clearly distinguish confirmed facts from analysis and uncertainty.
+
+## 4. Write an original article
+
+Generate a complete, reader-focused article with:
+
+- A clear and accurate title
+- A concise introduction explaining what happened and why it matters
+- Relevant background and verified facts
+- A detailed technical explanation
+- Practical implications for developers
+- Code examples only when appropriate and technically verified
+- Limitations, trade-offs, and relevant risks
+- Original analysis that adds value beyond the sources
+- A concise conclusion
+- Source links supporting factual claims
+
+Use logical H2 and H3 headings, short paragraphs, readable code blocks, and internal links to relevant existing articles.
+
+Do not rewrite another publisher's article sentence by sentence. Summarize facts in your own words, attribute them appropriately, and contribute original analysis.
+
+Do not add filler or unnecessary sections merely to reach a target word count.
+
+## 5. Generate SEO metadata
+
+Produce:
+
+- SEO title
+- Meta description
+- URL slug
+- Article excerpt
+- Category and relevant tags
+- Suggested internal links
+- Open Graph title and description
+- Social image text and visual instructions
+- Image alt text
+- Relevant FAQ questions, only when useful
+- Source bibliography
+- Article schema input fields
+
+Keep metadata accurate and consistent with the article. Do not promise rankings or keyword performance.
+
+The application, not the model, must assign canonical URLs, trusted author identities, publication timestamps, indexability, and actual social image URLs.
+
+## 6. Quality assurance
+
+Before publishing:
+
+- Verify all important factual claims against sources.
+- Confirm all cited URLs are relevant and accessible.
+- Check for duplication against existing published content.
+- Check for plagiarism-like copying, fabricated citations, and unsupported assertions.
+- Validate the generated article against the application's content schema.
+- Check the article's title, description, slug, links, code, and metadata.
+- Confirm the social image can render successfully.
+- Confirm that the article provides sufficient original value.
+
+If a mandatory check fails, do not publish. Record the failure and return a useful diagnostic.
+
+## 7. Publish through the existing system
+
+Use the existing authorized publishing service. Do not create a second publishing implementation or bypass the application's validation and authorization rules.
+
+Publish at most one article per scheduled run.
+
+Use an idempotency key or unique topic identifier to prevent duplicate publication. Save the selected topic, source references, content hash, article ID, publication time, validation results, and job status.
+
+After publishing, verify that the article is accessible and that its metadata and social image are available.
+
+If publishing fails, record the failure and alert the operator. Do not create multiple articles as automatic retries.
+
+## 8. Return a run report
+
+Return structured results containing:
+
+- Run status: PUBLISHED, SKIPPED, or FAILED
+- Selected topic and selection rationale
+- Source references
+- Quality-check results
+- Published article ID and URL, if successful
+- SEO validation status
+- Social image validation status
+- Error details, if applicable
+
+Never report successful publication unless the publishing system confirms it.
+
+## 6. Production safeguards you should implement
+
+Before enabling fully automatic publication, make sure your existing system supports these controls.
+
+| Control                         | Why it matters                                                          |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Daily run lock                  | Prevents overlapping jobs from creating multiple articles.              |
+| Unique topic fingerprint        | Prevents republishing the same announcement under a different title.    |
+| Source verification             | Reduces misinformation and fabricated citations.                        |
+| Content quality threshold       | Allows the system to skip weak topics.                                  |
+| Draft or emergency pause switch | Lets you stop automatic publication immediately.                        |
+| Retry limits                    | Prevents failed AI calls from generating repeated content.              |
+| Run logs and alerts             | Shows whether the job succeeded, skipped, or failed.                    |
+| Post-publication verification   | Confirms the page, canonical URL, metadata, and social image work.      |
+| Search Console monitoring       | Tracks impressions, clicks, indexing, and search performance over time. |
+
+I would start with automatic publishing enabled only after the pipeline passes several test runs. Keep a manual emergency stop available even after deployment.
+
+## 7. Final architecture
+
+Scheduler
+
+Daily
+
+News research and topic scoring
+
+Your existing AI article generator
+
+Fact-checking, SEO validation and duplicate prevention
+
+Existing database and publishing service
+
+Published article, social preview and execution report
+
+You do not need to replace your current AI model or rebuild your blog. The main work is integrating reliable news sources, scheduling the pipeline, enforcing quality checks, and safely calling your existing publishing service.
+
+### Real-World Scenario
+
+At 9:00 AM Nepal time, the job discovers a new Next.js release announcement. It checks the official release notes, verifies the release date and features, compares the topic against previous articles, and asks your AI to write an original technical analysis. Your application validates the citations and metadata, generates the social image, and publishes the article. You receive a report containing the article URL and validation results.
+
+If no worthwhile news exists that day, the system skips publication and reports why.
+
+One implementation detail will determine the best setup: is your existing AI blog generator and publishing system deployed on Vercel, or does it run on your own VPS/server?
