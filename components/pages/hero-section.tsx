@@ -14,19 +14,8 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Top Status & Role Badges */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Available for hire pulse pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold shadow-xs">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <span>Available for hire</span>
-              </div>
-
-              {/* Animated Gradient Border Eyebrow Badge */}
-              <div className="group relative inline-flex items-center rounded-full bg-card/60 backdrop-blur-md px-3.5 py-1 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f]">
+            {/* Animated Gradient Border Eyebrow Badge */}
+            <div className="group relative inline-flex items-center rounded-full bg-card/60 backdrop-blur-md px-3.5 py-1.5 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f]">
                 <span
                   className={cn(
                     "animate-gradient absolute inset-0 block h-full w-full rounded-[inherit] bg-gradient-to-r from-[#ffaa40]/50 via-[#9c40ff]/50 to-[#ffaa40]/50 bg-[length:300%_100%] p-[1px]"
@@ -47,7 +36,6 @@ export function HeroSection() {
                 </AnimatedGradientText>
                 <ChevronRight className="ml-1 size-3 text-muted-foreground transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 shrink-0 relative z-10" />
               </div>
-            </div>
 
             {/* Crisp, High-Contrast Animated Headline */}
             <TextAnimate
