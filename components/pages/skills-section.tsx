@@ -1,41 +1,52 @@
-import { Code, Layers, Cpu, Database, Sparkles, Terminal } from "lucide-react"
+import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
-const skillCategories = [
+interface SkillCategory {
+  title: string
+  iconSrc: string
+  iconClassName?: string
+  description: string
+  skills: string[]
+}
+
+const skillCategories: SkillCategory[] = [
   {
     title: "Core Languages",
-    icon: Code,
+    iconSrc: "/icon/language.png",
     description: "Type-safe, concurrent, and high-throughput systems programming",
     skills: ["Go", "TypeScript", "Python", "Rust", "SQL", "Motoko", "HTML5/CSS3"],
   },
   {
     title: "Frameworks & Runtimes",
-    icon: Layers,
+    iconSrc: "/icon/framework.png",
+    iconClassName: "dark:invert",
     description: "Modern production web and high-performance API frameworks",
     skills: ["Next.js (App Router)", "React 19", "FastAPI", "Gin Framework", "Django", "Tailwind CSS v4", "Node.js"],
   },
   {
     title: "AI & Distributed Systems",
-    icon: Sparkles,
+    iconSrc: "/icon/ai.png",
     description: "Applied generative AI, persistent embeddings, and real-time streams",
     skills: ["RAG Pipelines", "LLM Orchestration", "Vector Databases", "OpenAI & Together AI", "WebSockets", "SSE", "Background Workers"],
   },
   {
     title: "Databases & Storage",
-    icon: Database,
+    iconSrc: "/icon/database.png",
     description: "Relational, in-memory, and serverless distributed data storage",
     skills: ["PostgreSQL", "Redis", "Upstash", "Supabase", "MySQL", "Prisma / Drizzle", "Object Storage"],
   },
   {
     title: "Blockchain & Web3",
-    icon: Cpu,
+    iconSrc: "/icon/blockchain.png",
+    iconClassName: "dark:invert",
     description: "Decentralized applications and smart canister infrastructure",
     skills: ["Internet Computer (ICP)", "Motoko Canisters", "Internet Identity", "Solana RPCs", "Smart Contracts", "Web3 Wallets"],
   },
   {
     title: "Cloud & Developer Tooling",
-    icon: Terminal,
+    iconSrc: "/icon/cloud.png",
     description: "Deployment, automation, containerization, and workflows",
     skills: ["Linux / POSIX", "Docker", "Git / GitLab CI", "Google Cloud", "Stripe & PayPal", "eSewa & Khalti", "Vercel"],
   },
@@ -58,20 +69,25 @@ export function SkillsSection() {
           </p>
         </div>
 
-        {/* Categories Grid with inline icon & title */}
+        {/* Categories Grid with Custom PNG Icons */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {skillCategories.map((category) => {
-            const Icon = category.icon
             return (
               <Card
                 key={category.title}
                 className="flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 group"
               >
                 <CardHeader className="space-y-2.5 pb-0">
-                  {/* Inline Icon & Title on the same line */}
+                  {/* Inline PNG Icon & Title */}
                   <div className="flex items-center gap-3">
-                    <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
-                      <Icon className="size-4.5" />
+                    <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform overflow-hidden p-1.5 shadow-xs">
+                      <Image
+                        src={category.iconSrc}
+                        alt={category.title}
+                        width={24}
+                        height={24}
+                        className={cn("size-5 object-contain", category.iconClassName)}
+                      />
                     </div>
                     <CardTitle className="text-lg font-bold tracking-tight text-foreground">
                       {category.title}
