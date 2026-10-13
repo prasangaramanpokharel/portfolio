@@ -4,6 +4,7 @@ import { SkillsSection } from "@/components/pages/skills-section"
 import { ProjectsSection } from "@/components/pages/projects-section"
 import { PackagesSection } from "@/components/pages/packages-section"
 import { ShowcaseSection } from "@/components/pages/showcase-section"
+import { ContentMadeSection } from "@/components/pages/content-made-section"
 import { CertificationsSection } from "@/components/pages/certifications-section"
 import { ContactSection } from "@/components/pages/contact-section"
 
@@ -16,6 +17,7 @@ export default function HomePage() {
       <ProjectsSection />
       <PackagesSection />
       <ShowcaseSection />
+      <ContentMadeSection />
       <CertificationsSection />
       <ContactSection />
     </div>

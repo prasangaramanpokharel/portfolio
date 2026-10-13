@@ -11,6 +11,7 @@ const navItems = [
   { name: "Projects", href: "/#projects" },
   { name: "Open Source", href: "/#packages" },
   { name: "Showcase", href: "/#showcase" },
+  { name: "Content", href: "/#content-made" },
   { name: "Certificates", href: "/#certifications" },
   { name: "Resume", href: "/resume" },
 ]

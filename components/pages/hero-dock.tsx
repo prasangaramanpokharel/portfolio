@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { FileText, Mail } from "lucide-react"
 import { Dock, DockIcon } from "@/components/ui/dock"
-import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
+import { GitLabIcon, LinkedInIcon, TelegramIcon, TikTokIcon } from "@/components/ui/icons"
 
 export function HeroDock() {
   return (
@@ -25,6 +25,20 @@ export function HeroDock() {
             className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
           >
             <GitLabIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+          </a>
+        </DockIcon>
+
+        {/* TikTok */}
+        <DockIcon className="hover:bg-primary/10 transition-colors group">
+          <a
+            href="https://www.tiktok.com/@prasangapokharel"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok Profile"
+            title="TikTok (@prasangapokharel)"
+            className="flex items-center justify-center size-full text-foreground/75 group-hover:text-foreground transition-colors"
+          >
+            <TikTokIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           </a>
         </DockIcon>
 
