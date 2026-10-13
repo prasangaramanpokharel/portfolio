@@ -55,13 +55,13 @@ export function BlogIndexClient({
 
   return (
     <div className="pt-12 sm:pt-16 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Blog Hero Header - Matching Magic UI Blog Screenshot */}
+      {/* Blog Hero Header */}
       <div className="space-y-4 mb-8">
         <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
-          Magic UI Blog
+          Blog by Prasanga
         </h1>
         <p className="text-muted-foreground text-sm sm:text-base max-w-2xl">
-          Latest news, architectural deep dives, and component patterns from Magic UI.
+          Latest engineering insights, architectural deep dives, and modern system patterns by Prasanga Pokharel.
         </p>
       </div>
 

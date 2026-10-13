@@ -24,9 +24,13 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 
+import useSWR from "swr"
+
 interface BlogPostViewProps {
   post: Post
 }
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 function formatDate(dateString: string | null): string {
   if (!dateString) return "Recently published"
@@ -47,9 +51,23 @@ export function BlogPostView({ post }: BlogPostViewProps) {
   const [hasLiked, setHasLiked] = React.useState(false)
   const [copiedLink, setCopiedLink] = React.useState(false)
 
-  // Comments state
-  const [comments, setComments] = React.useState<Comment[]>([])
-  const [isLoadingComments, setIsLoadingComments] = React.useState(true)
+  // Sync likes with localStorage on mount
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(`blog_liked_${post.id}`)
+      if (stored) setHasLiked(true)
+    }
+  }, [post.id])
+
+  // SWR for automatic deduping, background caching and revalidation
+  const { data: commentsData, mutate: mutateComments, isLoading: isLoadingComments } = useSWR(
+    `/api/blog/comments?postId=${post.id}`,
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 15000 }
+  )
+  const comments: Comment[] = commentsData?.comments || []
+
+  // Comment Form state
   const [commentName, setCommentName] = React.useState("")
   const [commentEmail, setCommentEmail] = React.useState("")
   const [commentText, setCommentText] = React.useState("")
@@ -62,43 +80,30 @@ export function BlogPostView({ post }: BlogPostViewProps) {
     return extractTocFromMarkdown(post.content)
   }, [post.content])
 
-  // Fetch comments
-  const fetchComments = React.useCallback(async () => {
-    try {
-      const res = await fetch(`/api/blog/comments?postId=${post.id}`)
-      if (res.ok) {
-        const data = await res.json()
-        setComments(data.comments || [])
-      }
-    } catch (err) {
-      console.error("Error fetching comments:", err)
-    } finally {
-      setIsLoadingComments(false)
-    }
-  }, [post.id])
-
-  React.useEffect(() => {
-    fetchComments()
-  }, [fetchComments])
-
-  // Like handler
-  const handleLike = async () => {
+  // Completely Non-blocking & Optimistic Like Handler
+  const handleLike = () => {
     if (hasLiked) return
     setHasLiked(true)
     setLikes((prev) => prev + 1)
-    try {
-      const res = await fetch("/api/blog/like", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ postId: post.id }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        if (data.likes_count) setLikes(data.likes_count)
-      }
-    } catch {
-      // ignore
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`blog_liked_${post.id}`, "true")
     }
+
+    // Fire non-blocking async network request in background
+    void fetch("/api/blog/like", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ postId: post.id }),
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = await res.json()
+          if (data.likes_count) setLikes(data.likes_count)
+        }
+      })
+      .catch(() => {
+        // Soft fail gracefully without resetting UI
+      })
   }
 
   // Copy link handler
@@ -110,7 +115,7 @@ export function BlogPostView({ post }: BlogPostViewProps) {
     }
   }
 
-  // Submit comment handler
+  // Submit comment handler with SWR optimistic update
   const handleSubmitComment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!commentName.trim() || !commentEmail.trim() || !commentText.trim()) {
@@ -120,6 +125,23 @@ export function BlogPostView({ post }: BlogPostViewProps) {
 
     setSubmittingComment(true)
     setCommentError("")
+
+    const newCommentPayload = {
+      id: Date.now(),
+      post_id: post.id,
+      author_name: commentName.trim(),
+      author_email: commentEmail.trim(),
+      content: commentText.trim(),
+      is_approved: true,
+      created_at: new Date().toISOString(),
+    }
+
+    // Optimistic UI update via SWR
+    mutateComments(
+      { comments: [newCommentPayload, ...comments] },
+      false
+    )
+
     try {
       const res = await fetch("/api/blog/comments", {
         method: "POST",
@@ -135,14 +157,16 @@ export function BlogPostView({ post }: BlogPostViewProps) {
       if (res.ok) {
         setCommentSuccess(true)
         setCommentText("")
-        fetchComments()
+        mutateComments() // Revalidate with server
         setTimeout(() => setCommentSuccess(false), 4000)
       } else {
         const err = await res.json()
         setCommentError(err.error || "Failed to submit comment")
+        mutateComments() // Rollback
       }
     } catch {
       setCommentError("Failed to submit comment. Please try again.")
+      mutateComments()
     } finally {
       setSubmittingComment(false)
     }

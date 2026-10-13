@@ -3,18 +3,18 @@ import { getPublishedPosts, getCategoriesWithCounts } from "@/lib/blog-db"
 import { BlogIndexClient } from "@/components/blog/blog-index-client"
 
 export const metadata: Metadata = {
-  title: "Magic UI Blog | Engineering, Architecture & UI Design",
+  title: "Blog by Prasanga | Engineering, Architecture & UI Design",
   description:
-    "Explore in-depth engineering deep dives, React component patterns, Next.js optimization guides, and AI agent architectures by Prasanga Pokharel.",
+    "Engineering insights, React patterns, Next.js optimization guides, and AI agent architectures by Prasanga Pokharel.",
   openGraph: {
-    title: "Magic UI Blog | Engineering, Architecture & UI Design",
+    title: "Blog by Prasanga | Engineering, Architecture & UI Design",
     description:
-      "Explore in-depth engineering deep dives, React component patterns, Next.js optimization guides, and AI agent architectures.",
+      "Engineering insights, React patterns, Next.js optimization guides, and AI agent architectures by Prasanga Pokharel.",
     type: "website",
   },
 }
 
-export const dynamic = "force-dynamic"
+export const revalidate = 30
 
 export default async function BlogPage() {
   const [postsData, categories] = await Promise.all([

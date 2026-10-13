@@ -302,8 +302,8 @@ export default function AdminBlogCreatePage() {
               <Sparkles className="size-5" />
               <span>AI Technical Article Generator (OpenAI & Pexels)</span>
             </div>
-            <Badge variant="outline" className="text-[10px] border-primary/30 text-primary">
-              gpt-4o-mini
+            <Badge variant="outline" className="text-[10px] border-primary/30 text-primary font-mono font-semibold">
+              GPT-6 Luna
             </Badge>
           </div>
 

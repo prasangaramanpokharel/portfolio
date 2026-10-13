@@ -26,29 +26,24 @@ import {
 } from "@/components/ui/table"
 import type { Comment } from "@/lib/blog-db"
 
+import useSWR from "swr"
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
+
 export default function AdminBlogCommentsPage() {
-  const [comments, setComments] = React.useState<Comment[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
   const [search, setSearch] = React.useState("")
 
-  const fetchComments = React.useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const res = await fetch("/api/blog/comments?admin=true")
-      if (res.ok) {
-        const data = await res.json()
-        setComments(data.comments || [])
-      }
-    } catch (err) {
-      console.error("Error fetching comments:", err)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
+  const { data, isLoading, mutate } = useSWR(
+    "/api/blog/comments?admin=true",
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 10000 }
+  )
 
-  React.useEffect(() => {
-    fetchComments()
-  }, [fetchComments])
+  const comments: Comment[] = data?.comments || []
+
+  const fetchComments = () => {
+    mutate()
+  }
 
   const handleToggleApproval = async (id: number) => {
     try {

@@ -31,32 +31,26 @@ import {
   TableCell,
 } from "@/components/ui/table"
 
+import useSWR from "swr"
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
+
 export default function AdminBlogPage() {
-  const [posts, setPosts] = React.useState<Post[]>([])
-  const [categories, setCategories] = React.useState<Category[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
   const [search, setSearch] = React.useState("")
   const [categoryFilter, setCategoryFilter] = React.useState("all")
 
-  const fetchPosts = React.useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const res = await fetch("/api/blog/posts?admin=true")
-      if (res.ok) {
-        const data = await res.json()
-        setPosts(data.posts || [])
-        setCategories(data.categories || [])
-      }
-    } catch (err) {
-      console.error("Error fetching posts:", err)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
+  const { data, error, isLoading, mutate } = useSWR(
+    "/api/blog/posts?admin=true",
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 10000 }
+  )
 
-  React.useEffect(() => {
-    fetchPosts()
-  }, [fetchPosts])
+  const posts: Post[] = data?.posts || []
+  const categories: Category[] = data?.categories || []
+
+  const fetchPosts = () => {
+    mutate()
+  }
 
   // Toggle publish
   const handleTogglePublish = async (id: number) => {

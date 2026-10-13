@@ -77,10 +77,13 @@ export interface Comment {
   post_slug?: string
 }
 
+let isSchemaEnsured = false
+
 /**
  * Ensures all 3NF relational tables and foreign keys are created in Neon Postgres.
  */
 export async function ensureBlogSchema() {
+  if (isSchemaEnsured) return
   await sql`
     CREATE TABLE IF NOT EXISTS authors (
       id SERIAL PRIMARY KEY,
@@ -169,6 +172,7 @@ export async function ensureBlogSchema() {
   await sql`CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published, published_at DESC);`
   await sql`CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);`
   await sql`CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);`
+  isSchemaEnsured = true
 }
 
 /**
@@ -230,7 +234,23 @@ export async function getPublishedPosts(params?: {
   if (categorySlug && categorySlug !== "all") {
     const rows = await sql`
       SELECT 
-        p.*,
+        p.id,
+        p.title,
+        p.slug,
+        p.excerpt,
+        p.cover_image,
+        p.cover_image_alt,
+        p.cover_image_credit,
+        p.author_id,
+        p.category_id,
+        p.published,
+        p.featured,
+        p.reading_time_minutes,
+        p.views_count,
+        p.likes_count,
+        p.published_at,
+        p.created_at,
+        p.updated_at,
         a.name as author_name,
         a.avatar_url as author_avatar,
         a.role as author_role,
@@ -259,7 +279,23 @@ export async function getPublishedPosts(params?: {
     const term = `%${search.trim()}%`
     const rows = await sql`
       SELECT 
-        p.*,
+        p.id,
+        p.title,
+        p.slug,
+        p.excerpt,
+        p.cover_image,
+        p.cover_image_alt,
+        p.cover_image_credit,
+        p.author_id,
+        p.category_id,
+        p.published,
+        p.featured,
+        p.reading_time_minutes,
+        p.views_count,
+        p.likes_count,
+        p.published_at,
+        p.created_at,
+        p.updated_at,
         a.name as author_name,
         a.avatar_url as author_avatar,
         a.role as author_role,
@@ -285,7 +321,23 @@ export async function getPublishedPosts(params?: {
 
   const rows = await sql`
     SELECT 
-      p.*,
+      p.id,
+      p.title,
+      p.slug,
+      p.excerpt,
+      p.cover_image,
+      p.cover_image_alt,
+      p.cover_image_credit,
+      p.author_id,
+      p.category_id,
+      p.published,
+      p.featured,
+      p.reading_time_minutes,
+      p.views_count,
+      p.likes_count,
+      p.published_at,
+      p.created_at,
+      p.updated_at,
       a.name as author_name,
       a.avatar_url as author_avatar,
       a.role as author_role,

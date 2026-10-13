@@ -45,7 +45,7 @@ Tone: ${tone}`
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-6-luna",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
