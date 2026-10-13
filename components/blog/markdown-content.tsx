@@ -51,6 +51,14 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
   const blocks = React.useMemo(() => {
     const lines = content.split("\n")
     const result: React.ReactNode[] = []
+    const headingCounts = new Map<string, number>()
+    const getUniqueId = (rawText: string) => {
+      const clean = rawText.replace(/\*\*(.*?)\*\*/g, "$1").replace(/`(.*?)`/g, "$1")
+      const base = slugifyHeading(clean)
+      const count = headingCounts.get(base) || 0
+      headingCounts.set(base, count + 1)
+      return count === 0 ? base : `${base}-${count}`
+    }
     let i = 0
 
     while (i < lines.length) {
@@ -79,7 +87,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       // H1 Heading
       if (line.startsWith("# ")) {
         const text = line.slice(2).trim()
-        const id = slugifyHeading(text)
+        const id = getUniqueId(text)
         result.push(
           <h1
             key={`h1-${i}`}
@@ -96,7 +104,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       // H2 Heading
       if (line.startsWith("## ")) {
         const text = line.slice(3).trim()
-        const id = slugifyHeading(text)
+        const id = getUniqueId(text)
         result.push(
           <h2
             key={`h2-${i}`}
@@ -113,7 +121,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       // H3 Heading
       if (line.startsWith("### ")) {
         const text = line.slice(4).trim()
-        const id = slugifyHeading(text)
+        const id = getUniqueId(text)
         result.push(
           <h3
             key={`h3-${i}`}

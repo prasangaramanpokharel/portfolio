@@ -449,9 +449,9 @@ export function BlogPostView({ post }: BlogPostViewProps) {
                   On this page
                 </h4>
                 <nav className="flex flex-col space-y-1.5 text-xs">
-                  {toc.map((item) => (
+                  {toc.map((item, idx) => (
                     <a
-                      key={item.id}
+                      key={`${item.id}-${idx}`}
                       href={`#${item.id}`}
                       className={`hover:text-primary transition-colors leading-relaxed ${
                         item.level === 3 ? "pl-3 text-muted-foreground/80" : "text-muted-foreground font-medium"
