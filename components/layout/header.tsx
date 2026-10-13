@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Menu, X, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { cn } from "@/lib/utils"
 
 const navItems = [
   { name: "Skills", href: "/#skills" },
@@ -29,7 +30,14 @@ export function Header() {
   }, [])
 
   return (
-    <header className="sticky top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur-xl shadow-xs py-3.5 transition-colors">
+    <header
+      className={cn(
+        "sticky top-0 left-0 right-0 z-50 py-3.5 transition-all duration-300",
+        scrolled
+          ? "border-b border-border/40 bg-background/85 backdrop-blur-xl shadow-xs"
+          : "border-b border-white/10 dark:border-white/5 bg-transparent backdrop-blur-xs"
+      )}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand */}
         <Link
