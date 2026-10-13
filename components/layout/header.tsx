@@ -42,9 +42,8 @@ export function Header() {
         {/* Brand */}
         <Link
           href="/"
-          className="group flex items-center gap-2 font-semibold text-lg tracking-tight hover:opacity-90 transition-opacity"
+          className="group flex items-center font-semibold text-lg tracking-tight hover:opacity-90 transition-opacity"
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary/20 group-hover:scale-125 transition-transform" />
           <span className="font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">
             Prasanga Pokharel
           </span>
