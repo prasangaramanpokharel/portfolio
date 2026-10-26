@@ -21,6 +21,7 @@ import type { BlogSettings } from "@/lib/blog-db"
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
 const INTERVAL_OPTIONS = [
+  { value: "3h", label: "Every 3 Hours (Fast Growth)" },
   { value: "6h", label: "Every 6 Hours" },
   { value: "12h", label: "Every 12 Hours" },
   { value: "24h", label: "Every 24 Hours (Default)" },

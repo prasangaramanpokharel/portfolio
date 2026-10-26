@@ -124,7 +124,7 @@ export interface AnalyticsSummary {
 export interface BlogSettings {
   id: number
   auto_mode: boolean
-  cron_interval: string // '6h' | '12h' | '24h' | '48h' | '7d'
+  cron_interval: string // '3h' | '6h' | '12h' | '24h' | '48h' | '7d'
   last_run_at: string | null
   next_run_at: string | null
   target_category_id: number | null

@@ -15,6 +15,8 @@ import { notifyGoogleIndex } from "@/lib/google-indexing"
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
   switch (interval) {
+    case "3h":
+      return new Date(now.getTime() + 3 * 60 * 60 * 1000)
     case "6h":
       return new Date(now.getTime() + 6 * 60 * 60 * 1000)
     case "12h":
