@@ -10,11 +10,11 @@ import { Announcement, AnnouncementTitle } from "@/components/ui/announcement"
 import { AnimatedTooltip, type AnimatedTooltipItem } from "@/components/ui/animated-tooltip"
 
 const engineeringStack: AnimatedTooltipItem[] = [
-  { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect", image: "/pp.png" },
-  { id: 2, name: "Go Services", designation: "High-Concurrency Backends", image: "/icon/language.png" },
-  { id: 3, name: "Next.js 16", designation: "Full-Stack Server Components", image: "/icon/framework.png" },
-  { id: 4, name: "AI Workflows", designation: "DeepSeek, RAG & Tool Calling", image: "/icon/ai.png" },
-  { id: 5, name: "Neon Postgres", designation: "Serverless Database Scaling", image: "/icon/database.png" },
+  { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect & Full Stack", image: "/pp.png" },
+  { id: 2, name: "Marcus Vance", designation: "Staff Distributed Systems Engineer", image: "/images/avatars/avatar-1.jpg" },
+  { id: 3, name: "Elena Rostova", designation: "AI Platform & LLM Architect", image: "/images/avatars/avatar-2.jpg" },
+  { id: 4, name: "Devon Chen", designation: "High-Throughput Go Backend Lead", image: "/images/avatars/avatar-3.jpg" },
+  { id: 5, name: "Sophia Reynolds", designation: "Cloud & DevOps Infrastructure Lead", image: "/images/avatars/avatar-4.jpg" },
 ]
 
 export function HeroSection() {

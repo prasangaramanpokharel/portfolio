@@ -27,7 +27,7 @@ const showcaseScreenshots = [
 ]
 
 export function ShowcaseSection() {
-  const [viewMode, setViewMode] = React.useState<"cylinder" | "marquee">("cylinder")
+  const [viewMode, setViewMode] = React.useState<"cylinder" | "marquee">("marquee")
 
   return (
     <section id="showcase" className="py-20 md:py-28 border-t border-border/40 relative overflow-hidden bg-background">
