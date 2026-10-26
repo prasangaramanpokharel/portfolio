@@ -5,6 +5,7 @@ import {
   deletePostAdmin,
   togglePublishPostAdmin,
 } from "@/lib/blog-db"
+import { notifyGoogleIndex } from "@/lib/google-indexing"
 
 export async function GET(
   req: NextRequest,
@@ -45,6 +46,12 @@ export async function PUT(
       return NextResponse.json({ error: "Post not found" }, { status: 404 })
     }
 
+    if (updated.published) {
+      notifyGoogleIndex(`https://prasangapokharel.com.np/blog/${updated.slug}`, "URL_UPDATED").catch((e) =>
+        console.warn("[Google Indexing] Update notify error:", e)
+      )
+    }
+
     return NextResponse.json({ post: updated, message: "Post updated successfully" })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -65,6 +72,12 @@ export async function PATCH(
     const body = await req.json()
     if (body.action === "toggle-publish") {
       const updated = await togglePublishPostAdmin(postId)
+      if (updated) {
+        notifyGoogleIndex(
+          `https://prasangapokharel.com.np/blog/${updated.slug}`,
+          updated.published ? "URL_UPDATED" : "URL_DELETED"
+        ).catch((e) => console.warn("[Google Indexing] Toggle notify error:", e))
+      }
       return NextResponse.json({ post: updated, message: "Status updated" })
     }
 
@@ -84,6 +97,13 @@ export async function DELETE(
     const postId = parseInt(id, 10)
     if (isNaN(postId)) {
       return NextResponse.json({ error: "Invalid post ID" }, { status: 400 })
+    }
+
+    const existing = await getPostByIdAdmin(postId)
+    if (existing) {
+      notifyGoogleIndex(`https://prasangapokharel.com.np/blog/${existing.slug}`, "URL_DELETED").catch((e) =>
+        console.warn("[Google Indexing] Delete notify error:", e)
+      )
     }
 
     await deletePostAdmin(postId)

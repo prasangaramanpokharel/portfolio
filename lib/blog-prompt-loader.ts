@@ -89,13 +89,14 @@ export async function buildPrompts(params: {
 }
 
 /**
- * Dynamically picks an intelligent, novel topic avoiding past duplicate posts.
+ * Dynamically picks an intelligent, novel, high-CPM trending topic avoiding past duplicate posts.
+ * Combines curated high-intent registry with autonomous DeepSeek real-time topic ideation.
  */
 export async function getDynamicTopicForCategory(categorySlug: string): Promise<{
   topic: string
   keywords: string
 }> {
-  // Query existing post titles from database to avoid repeating
+  // 1. Query existing post titles from database to avoid repeating
   const existingRows = await sql`
     SELECT title FROM posts ORDER BY id DESC LIMIT 50;
   `
@@ -117,6 +118,10 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
         topic: "Designing Zero-Downtime Database Migrations in Distributed Production Environments",
         keywords: "database migrations, zero downtime, schema evolution, backwards compatibility",
       },
+      {
+        topic: "Postgres Egress Cost Optimization: Cutting Network Bandwidth by 70% in High-Throughput APIs",
+        keywords: "postgres egress optimization, neon database cost, query overfetching, data transfer cost",
+      },
     ],
     nextjs: [
       {
@@ -126,6 +131,10 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
       {
         topic: "Mastering Incremental Static Regeneration and Stale-While-Revalidate in Next.js",
         keywords: "nextjs isr, stale while revalidate, caching strategies, cdn edge caching",
+      },
+      {
+        topic: "Next.js 16 Partial Prerendering (PPR) vs Traditional SSR: Latency and Edge Benchmarks",
+        keywords: "nextjs partial prerendering, ppr benchmarks, edge middleware, nextjs 16 performance",
       },
     ],
     react: [
@@ -137,8 +146,16 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
         topic: "Advanced State Management in 2026: Balancing Signals, Server State, and React Context",
         keywords: "react state management, signals, server state, react context performance",
       },
+      {
+        topic: "Zero-Bundle-Size React Server Components: Architecture, Streaming, and Hydration Pitfalls",
+        keywords: "react server components, rsc architecture, streaming hydration, bundle size optimization",
+      },
     ],
     "ai-agents": [
+      {
+        topic: "MCP vs OpenAPI Tool Calling: Benchmarking Latency, Token Cost, and Reliability in Production AI Agents",
+        keywords: "model context protocol, mcp servers, ai agent architecture, llm tool calling, token cost reduction",
+      },
       {
         topic: "Autonomous AI Agent Workflows: Building Multi-Step Reasoning Engines with Structured Outputs",
         keywords: "ai agents, llm orchestration, structured outputs, prompt engineering, agentic workflows",
@@ -182,6 +199,7 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
     ],
   }
 
+  // 2. Try unused curated topic first
   const list = TOPIC_REGISTRY[categorySlug] || TOPIC_REGISTRY["system-architecture"]
   for (const item of list) {
     if (!existingTitles.has(item.topic.toLowerCase().trim())) {
@@ -189,10 +207,60 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
     }
   }
 
-  // Fallback dynamic topic if all registry items used
+  // 3. Autonomous Real-time DeepSeek Topic Generation (Infinite High-CPM Ideation)
+  const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim()
+  if (deepseekKey && deepseekKey.length > 0) {
+    try {
+      const response = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${deepseekKey}`,
+        },
+        body: JSON.stringify({
+          model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an elite developer advocate and SEO strategist specializing in high-CPM technical content ($20-$50 RPM on developer ad networks). Return strictly valid JSON.",
+            },
+            {
+              role: "user",
+              content: `Generate a novel, high-converting, trending technical blog topic for category: "${categorySlug}".
+Focus on high commercial intent: enterprise architectures, cost reduction, benchmarks, latency optimization, or architecture comparisons.
+Do NOT duplicate or closely rephrase any of these existing post titles: ${JSON.stringify(
+                Array.from(existingTitles).slice(0, 20)
+              )}.
+Return JSON matching: { "topic": "Compelling Title", "keywords": "comma, separated, high, cpm, keywords" }`,
+            },
+          ],
+          response_format: { type: "json_object" },
+        }),
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        const rawContent = data.choices?.[0]?.message?.content
+        if (rawContent) {
+          const parsed = JSON.parse(rawContent)
+          if (parsed.topic && parsed.keywords) {
+            return {
+              topic: String(parsed.topic).trim(),
+              keywords: String(parsed.keywords).trim(),
+            }
+          }
+        }
+      }
+    } catch (ideationErr) {
+      console.warn("[Topic Ideation] Dynamic DeepSeek ideation fallback:", ideationErr)
+    }
+  }
+
+  // 4. Fallback dynamic topic if offline
   const timestamp = new Date().getFullYear()
   return {
-    topic: `Modern Engineering Strategies for High-Scale Applications in ${timestamp}`,
+    topic: `Enterprise Architecture Patterns for High-Scale Applications in ${timestamp}`,
     keywords: "distributed systems, cloud architecture, performance optimization, best practices",
   }
 }

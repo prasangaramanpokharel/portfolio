@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Clock,
   Sparkles,
+  Globe,
 } from "lucide-react"
 import type { Post, Category } from "@/lib/blog-db"
 import { AdminNav } from "@/components/admin/admin-nav"
@@ -39,6 +40,31 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json())
 export default function AdminBlogPage() {
   const [search, setSearch] = React.useState("")
   const [categoryFilter, setCategoryFilter] = React.useState("all")
+  const [isIndexing, setIsIndexing] = React.useState(false)
+  const [indexSuccess, setIndexSuccess] = React.useState<string | null>(null)
+
+  const handleBatchGoogleIndex = async () => {
+    setIsIndexing(true)
+    setIndexSuccess(null)
+    try {
+      const res = await fetch("/api/blog/indexing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batchAll: true }),
+      })
+      const json = await res.json()
+      if (json.success) {
+        setIndexSuccess(`Successfully submitted ${json.count} pages to Google Indexing API!`)
+        setTimeout(() => setIndexSuccess(null), 7000)
+      } else {
+        alert(json.error || "Failed to index")
+      }
+    } catch (err: any) {
+      alert("Error: " + err.message)
+    } finally {
+      setIsIndexing(false)
+    }
+  }
 
   const { data, error, isLoading, mutate } = useSWR(
     "/api/blog/posts?admin=true",
@@ -125,7 +151,19 @@ export default function AdminBlogPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleBatchGoogleIndex}
+              disabled={isIndexing}
+              className="border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 font-semibold"
+              title="Ping Google Search Console Indexing API for all published posts"
+            >
+              <Globe className={`size-3.5 mr-1.5 ${isIndexing ? "animate-spin text-primary" : "text-primary"}`} />
+              <span>{isIndexing ? "Indexing..." : "Google Index Sync"}</span>
+            </Button>
+
             <Button
               variant="outline"
               size="sm"
@@ -145,6 +183,21 @@ export default function AdminBlogPage() {
             </Button>
           </div>
         </div>
+
+        {indexSuccess && (
+          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Globe className="size-4 shrink-0 text-emerald-500" />
+              <span>{indexSuccess}</span>
+            </div>
+            <button
+              onClick={() => setIndexSuccess(null)}
+              className="text-muted-foreground hover:text-foreground text-xs"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* Auto-Pilot 24h AI Engine Control */}
         <AutoPilotHeaderControl />

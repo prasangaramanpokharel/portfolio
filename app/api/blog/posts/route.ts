@@ -5,6 +5,7 @@ import {
   createPostAdmin,
   getAllCategoriesAdmin,
 } from "@/lib/blog-db"
+import { notifyGoogleIndex } from "@/lib/google-indexing"
 
 export async function GET(req: NextRequest) {
   try {
@@ -78,6 +79,13 @@ export async function POST(req: NextRequest) {
       seo_description: seo_description || excerpt,
       seo_keywords: seo_keywords || undefined,
     })
+
+    // If published, notify Google Indexing API immediately
+    if (Boolean(published)) {
+      notifyGoogleIndex(`https://prasangapokharel.com.np/blog/${slug}`).catch((e) =>
+        console.warn("[Blog Posts API] Google Indexing notification error:", e)
+      )
+    }
 
     return NextResponse.json({ post, message: "Post created successfully" }, { status: 201 })
   } catch (error: any) {

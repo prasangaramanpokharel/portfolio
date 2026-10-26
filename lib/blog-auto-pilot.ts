@@ -10,6 +10,7 @@ import {
   getDynamicTopicForCategory,
   executeAiArticleGeneration,
 } from "@/lib/blog-prompt-loader"
+import { notifyGoogleIndex } from "@/lib/google-indexing"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -152,6 +153,12 @@ export async function executeAutoPilotPublish(
       seo_description: generated.seo_description || generated.excerpt,
       seo_keywords: generated.seo_keywords || dynamicTopic.keywords,
     })
+
+    // Instant Google Search Console Indexing Ping
+    const postUrl = `https://prasangapokharel.com.np/blog/${cleanSlug}`
+    notifyGoogleIndex(postUrl).catch((indexErr) =>
+      console.warn("[Auto-Pilot] Google Indexing notification error:", indexErr)
+    )
 
     // 8. Calculate next run interval
     const nextRunDate = calculateNextRunDate(settings.cron_interval || "24h")
