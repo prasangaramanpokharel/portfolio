@@ -1,13 +1,13 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, Briefcase } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { TextAnimate } from "@/components/ui/text-animate"
-import { NepalFlag } from "@/components/ui/icons"
 import { HeroDock } from "@/components/pages/hero-dock"
 import { Announcement, AnnouncementTitle } from "@/components/ui/announcement"
 import { AnimatedTooltip, type AnimatedTooltipItem } from "@/components/ui/animated-tooltip"
+import { PortfolioDynamicIsland } from "@/components/pages/portfolio-dynamic-island"
+import { ColorPanelsVisual, ColorPanelsMobileVisual } from "@/components/ui/color-panels-visual"
 
 const engineeringStack: AnimatedTooltipItem[] = [
   { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect & Full Stack", image: "/pp.png" },
@@ -17,21 +17,36 @@ const engineeringStack: AnimatedTooltipItem[] = [
   { id: 5, name: "Sophia Reynolds", designation: "Cloud & DevOps Infrastructure Lead", image: "/images/avatars/avatar-4.jpg" },
 ]
 
+const heroTechStack = [
+  { name: "Next.js", version: "v16" },
+  { name: "AI SDK", version: "v6" },
+  { name: "Go", version: "v1.24" },
+  { name: "Tailwind", version: "v4" },
+]
+
 export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative pt-8 sm:pt-12 md:pt-16 pb-12 md:pb-16 overflow-hidden select-none"
+      className="relative pt-6 sm:pt-10 md:pt-14 pb-12 md:pb-16 overflow-hidden select-none"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        {/* Top Interactive Dynamic Island */}
+        <div className="flex justify-center mb-6 sm:mb-8">
+          <PortfolioDynamicIsland />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Interactive Announcement Pill */}
+            {/* Interactive Announcement Pill (Nepal flag removed, emerald pulse badge) */}
             <div>
               <Announcement className="cursor-pointer">
                 <Badge variant="secondary" className="gap-1.5 font-normal bg-background/80 border-border/60">
-                  <NepalFlag className="w-3.5 h-4 shrink-0" />
+                  <span className="relative flex size-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+                  </span>
                   <span>Available for Work</span>
                 </Badge>
                 <AnnouncementTitle className="text-xs sm:text-sm">
@@ -51,7 +66,7 @@ export function HeroSection() {
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-700 dark:from-white dark:via-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent drop-shadow-sm"
               segmentClassName="bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-700 dark:from-white dark:via-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent"
             >
-              Architecting scalable software with clarity & speed
+              Architecting scalable software with clarity &amp; speed
             </TextAnimate>
 
             {/* High-Contrast Body Copy */}
@@ -77,6 +92,20 @@ export function HeroSection() {
               </Button>
             </div>
 
+            {/* Tech Stack Badges (Hero Color Panels format) */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {heroTechStack.map((tech) => (
+                <Badge
+                  key={tech.name}
+                  variant="outline"
+                  className="px-3 py-1 font-medium transition-all duration-150 border-border/60 bg-card/60 backdrop-blur-xs text-card-foreground shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:-translate-y-px"
+                >
+                  <span className="font-semibold tracking-tight text-xs">{tech.name}</span>
+                  <span className="font-mono text-[11px] opacity-60 ml-1.5">{tech.version}</span>
+                </Badge>
+              ))}
+            </div>
+
             {/* Interactive Quick Dock */}
             <div className="pt-2">
               <HeroDock />
@@ -92,34 +121,15 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Side: Scaled-Up Studio Portrait with Ambient Radial Glow */}
-          <div className="lg:col-span-5 relative flex items-center justify-center lg:justify-center lg:-ml-4">
-            {/* Soft Ambient Radial Glow behind portrait */}
-            <div className="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none">
-              <div className="w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-gradient-to-tr from-primary/25 via-sky-500/15 to-purple-500/20 blur-3xl opacity-80" />
-            </div>
-
-            {/* Scaled-up Portrait Container */}
-            <div className="relative w-full max-w-[480px] sm:max-w-[540px] lg:max-w-[580px] aspect-[4/5] rounded-3xl overflow-hidden p-2 flex items-end justify-center scale-105 lg:scale-110 transition-transform duration-300">
-              {/* Portrait Cutout with crisp grounding */}
-              <div className="relative w-full h-full flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_90%,transparent_100%)]">
-                <Image
-                  src="/images/main/pp.gif"
-                  alt="Prasanga Raman Pokharel portrait"
-                  fill
-                  unoptimized
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 580px"
-                  className="object-contain object-bottom drop-shadow-2xl"
-                  priority
-                />
-              </div>
-
-              {/* Grounding subtle bottom shadow */}
-              <div className="absolute inset-x-4 bottom-0 h-8 bg-gradient-to-t from-background/80 to-transparent pointer-events-none" />
-            </div>
+          {/* Right Side: Cult UI ColorPanels WebGL Shader Visual */}
+          <div className="lg:col-span-5 relative flex items-center justify-center">
+            <ColorPanelsVisual />
           </div>
         </div>
       </div>
+
+      {/* Mobile Ambient ColorPanels Shader Flow */}
+      <ColorPanelsMobileVisual />
     </section>
   )
 }
