@@ -255,6 +255,9 @@ export async function executeAiArticleGeneration(params: {
     )
   }
 
+  // Use model eligible for complimentary daily tokens (e.g. gpt-4o-mini with up to 2.5M free tokens/day or gpt-4o with up to 250k free tokens/day)
+  const model = process.env.OPENAI_MODEL || "gpt-4o-mini"
+
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -262,7 +265,7 @@ export async function executeAiArticleGeneration(params: {
       Authorization: `Bearer ${apiKey.trim()}`,
     },
     body: JSON.stringify({
-      model: "gpt-6-luna",
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
