@@ -247,22 +247,34 @@ export async function executeAiArticleGeneration(params: {
     }
   }
 
-  // 2. Standard OpenAI execution (Environment Variable strictly enforced, no hardcoding)
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey || apiKey.trim().length === 0) {
+  // 2. Direct LLM Execution (DeepSeek or OpenAI)
+  const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim()
+  const openaiKey = process.env.OPENAI_API_KEY?.trim()
+
+  const useDeepSeek = Boolean(deepseekKey && deepseekKey.length > 0)
+  const apiKey = useDeepSeek ? deepseekKey : openaiKey
+
+  if (!apiKey || apiKey.length === 0) {
     throw new Error(
-      "OPENAI_API_KEY environment variable is not configured in .env. Please set OPENAI_API_KEY to generate articles."
+      "Neither DEEPSEEK_API_KEY nor OPENAI_API_KEY is configured in .env. Please set one of them to generate articles."
     )
   }
 
-  // Use model eligible for complimentary daily tokens (e.g. gpt-4o-mini with up to 2.5M free tokens/day or gpt-4o with up to 250k free tokens/day)
-  const model = process.env.OPENAI_MODEL || "gpt-4o-mini"
+  const endpoint = useDeepSeek
+    ? "https://api.deepseek.com/chat/completions"
+    : "https://api.openai.com/v1/chat/completions"
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const model = useDeepSeek
+    ? (process.env.DEEPSEEK_MODEL || "deepseek-chat")
+    : (process.env.OPENAI_MODEL || "gpt-4o-mini")
+
+  const providerName = useDeepSeek ? "DeepSeek" : "OpenAI"
+
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey.trim()}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model,
@@ -276,13 +288,13 @@ export async function executeAiArticleGeneration(params: {
 
   if (!response.ok) {
     const errText = await response.text()
-    throw new Error(`OpenAI API returned status ${response.status}: ${errText}`)
+    throw new Error(`${providerName} API returned status ${response.status}: ${errText}`)
   }
 
   const data = await response.json()
   const content = data.choices?.[0]?.message?.content
   if (!content) {
-    throw new Error("No content received from OpenAI completion")
+    throw new Error(`No content received from ${providerName} completion`)
   }
 
   const parsed = JSON.parse(content)

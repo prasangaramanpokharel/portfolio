@@ -300,10 +300,10 @@ export default function AdminBlogCreatePage() {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2 text-primary font-bold text-sm sm:text-base">
               <Sparkles className="size-5" />
-              <span>AI Technical Article Generator (OpenAI & Pexels)</span>
+              <span>AI Technical Article Generator (DeepSeek & Pexels)</span>
             </div>
             <Badge variant="outline" className="text-[10px] border-primary/30 text-primary font-mono font-semibold">
-              GPT-4o Mini
+              DeepSeek-V3
             </Badge>
           </div>
 
