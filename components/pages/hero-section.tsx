@@ -6,7 +6,6 @@ import { TextAnimate } from "@/components/ui/text-animate"
 import { HeroDock } from "@/components/pages/hero-dock"
 import { Announcement, AnnouncementTitle } from "@/components/ui/announcement"
 import { AnimatedTooltip, type AnimatedTooltipItem } from "@/components/ui/animated-tooltip"
-import { PortfolioDynamicIsland } from "@/components/pages/portfolio-dynamic-island"
 import { ColorPanelsVisual, ColorPanelsMobileVisual } from "@/components/ui/color-panels-visual"
 
 const engineeringStack: AnimatedTooltipItem[] = [
@@ -31,33 +30,24 @@ export function HeroSection() {
       className="relative pt-6 sm:pt-10 md:pt-14 pb-12 md:pb-16 overflow-hidden select-none"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Interactive Dynamic Island */}
-        <div className="flex justify-center mb-6 sm:mb-8">
-          <PortfolioDynamicIsland />
+        {/* Centered Top Announcement Badge - Clean text, no dots/icons */}
+        <div className="flex justify-center mb-8 sm:mb-10">
+          <Announcement className="cursor-pointer">
+            <Badge variant="secondary" className="font-normal bg-background/80 border-border/60">
+              Available for Work
+            </Badge>
+            <AnnouncementTitle className="text-xs sm:text-sm">
+              Full Stack Developer • Go, Next.js &amp; AI
+            </AnnouncementTitle>
+            <Link href="/blog" className="inline-flex items-center text-primary ml-0.5 hover:underline" title="Explore technical articles">
+              <ArrowUpRight className="size-3 text-muted-foreground group-hover/announcement:text-primary transition-colors" />
+            </Link>
+          </Announcement>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Interactive Announcement Pill (Nepal flag removed, emerald pulse badge) */}
-            <div>
-              <Announcement className="cursor-pointer">
-                <Badge variant="secondary" className="gap-1.5 font-normal bg-background/80 border-border/60">
-                  <span className="relative flex size-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
-                  </span>
-                  <span>Available for Work</span>
-                </Badge>
-                <AnnouncementTitle className="text-xs sm:text-sm">
-                  Full Stack Developer • Go, Next.js &amp; AI
-                </AnnouncementTitle>
-                <Link href="/blog" className="inline-flex items-center text-primary ml-0.5 hover:underline" title="Explore technical articles">
-                  <ArrowUpRight className="size-3 text-muted-foreground group-hover/announcement:text-primary transition-colors" />
-                </Link>
-              </Announcement>
-            </div>
-
             {/* Crisp, High-Contrast Animated Headline */}
             <TextAnimate
               as="h1"
