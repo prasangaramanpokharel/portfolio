@@ -178,7 +178,7 @@ export function AutoPilotHeaderControl() {
   const isAutoModeOn = settings?.auto_mode ?? false
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-card/90 via-card/60 to-primary/5 p-4 shadow-sm backdrop-blur-md">
+    <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-r from-card/90 via-card/60 to-primary/5 p-4 shadow-sm backdrop-blur-md z-20">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Left: Brand + Toggle Switch */}
         <div className="flex items-center gap-3.5">

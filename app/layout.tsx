@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: "Prasanga Pokharel | Full Stack Developer (Go, Next.js, AI, Blockchain)",
   description:
     "Prasanga Raman Pokharel - Full Stack Software Developer building scalable backends, real-time apps, AI workflows, and Web3 infrastructure with Go, Next.js, FastAPI, and Internet Computer.",
-  metadataBase: new URL("https://www.prasangapokharel.com.np"),
+  metadataBase: new URL("https://prasangapokharel.com.np"),
   keywords: [
     "Prasanga Pokharel",
     "Full Stack Developer",
