@@ -122,14 +122,14 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Adcash Publisher Integration (Zone: xvjhi49ffl) */}
+        {/* Adcash Publisher Integration (Zone: a6t7t600fk) */}
         <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js" />
         <script
           type="text/javascript"
           dangerouslySetInnerHTML={{
             __html: `
               aclib.runAutoTag({
-                zoneId: 'xvjhi49ffl',
+                zoneId: 'a6t7t600fk',
               });
             `,
           }}
