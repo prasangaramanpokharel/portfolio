@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getPostBySlug } from "@/lib/blog-db"
+import { getPostBySlug, getRelatedPosts } from "@/lib/blog-db"
 import { BlogPostView } from "@/components/blog/blog-post-view"
 
 export const dynamic = "force-dynamic"
@@ -90,6 +90,8 @@ export default async function BlogPostPage({
     notFound()
   }
 
+  const relatedPosts = await getRelatedPosts(post.id, 3)
+
   const wordCount = post.content ? post.content.trim().split(/\s+/).length : 850
 
   const articleJsonLd = {
@@ -160,7 +162,7 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <BlogPostView post={post} />
+      <BlogPostView post={post} relatedPosts={relatedPosts} />
     </>
   )
 }

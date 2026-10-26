@@ -15,7 +15,7 @@ import {
   Sparkles,
   ArrowUpRight,
 } from "lucide-react"
-import { FaGithub } from "react-icons/fa6"
+import { FaGithub, FaXTwitter, FaLinkedin } from "react-icons/fa6"
 import type { Post, Comment } from "@/lib/blog-db"
 import { MarkdownContent } from "@/components/blog/markdown-content"
 import { extractTocFromMarkdown } from "@/lib/markdown-utils"
@@ -28,6 +28,7 @@ import useSWR from "swr"
 
 interface BlogPostViewProps {
   post: Post
+  relatedPosts?: Post[]
 }
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
@@ -46,7 +47,7 @@ function formatDate(dateString: string | null): string {
   }
 }
 
-export function BlogPostView({ post }: BlogPostViewProps) {
+export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
   const [likes, setLikes] = React.useState(post.likes_count || 0)
   const [views, setViews] = React.useState(post.views_count || 0)
   const [hasLiked, setHasLiked] = React.useState(false)
@@ -290,9 +291,51 @@ export function BlogPostView({ post }: BlogPostViewProps) {
                 ) : (
                   <>
                     <Share2 className="size-3.5" />
-                    <span>Share</span>
+                    <span>Copy Link</span>
                   </>
                 )}
+              </Button>
+
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-full px-2.5"
+              >
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
+                    post.title
+                  )}&url=${encodeURIComponent(
+                    `https://prasangapokharel.com.np/blog/${post.slug}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground"
+                  title="Share on X (Twitter)"
+                >
+                  <FaXTwitter className="size-3.5" />
+                  <span className="hidden sm:inline">Post</span>
+                </a>
+              </Button>
+
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-full px-2.5"
+              >
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                    `https://prasangapokharel.com.np/blog/${post.slug}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground"
+                  title="Share on LinkedIn"
+                >
+                  <FaLinkedin className="size-3.5 text-[#0A66C2]" />
+                  <span className="hidden sm:inline">Share</span>
+                </a>
               </Button>
             </div>
 
@@ -501,6 +544,64 @@ export function BlogPostView({ post }: BlogPostViewProps) {
           </div>
         </aside>
       </div>
+
+      {/* Related Technical Articles Section */}
+      {relatedPosts && relatedPosts.length > 0 && (
+        <section className="mt-16 pt-12 border-t border-border/60 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">
+                Continue Reading
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                More production-grade engineering deep dives and architectural guides
+              </p>
+            </div>
+            <Link
+              href="/blog"
+              className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <span>Explore all articles</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {relatedPosts.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/blog/${rel.slug}`}
+                className="group flex flex-col rounded-2xl border border-border/70 bg-card/60 hover:bg-card hover:border-primary/40 transition-all overflow-hidden p-4 space-y-3 shadow-xs"
+              >
+                {rel.cover_image && (
+                  <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-muted">
+                    <img
+                      src={rel.cover_image}
+                      alt={rel.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                )}
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {rel.category_name && (
+                    <span className="font-medium text-foreground/80">
+                      {rel.category_name}
+                    </span>
+                  )}
+                  <span>•</span>
+                  <span>{rel.reading_time_minutes || 5} min read</span>
+                </div>
+                <h3 className="font-bold text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug">
+                  {rel.title}
+                </h3>
+                <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  {rel.excerpt}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

@@ -24,6 +24,11 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm">
               <li>
+                <Link href="/blog" className="text-muted-foreground hover:text-foreground transition-colors font-medium text-primary/90">
+                  Technical Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/#skills" className="text-muted-foreground hover:text-foreground transition-colors">
                   Core Skills
                 </Link>
@@ -99,11 +104,28 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar */}
+        {/* Bottom Bar & Legal Compliance */}
         <div className="pt-8 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Prasanga Raman Pokharel. Built with Next.js, shadcn/ui & Tailwind.</p>
-          <p className="flex items-center gap-1">
-            Engineered for performance, clarity, and speed
+          <p>© {new Date().getFullYear()} Prasanga Raman Pokharel. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link href="/privacy" className="hover:text-foreground transition-colors underline-offset-4 hover:underline">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-foreground transition-colors underline-offset-4 hover:underline">
+              Terms of Service
+            </Link>
+            <span>•</span>
+            <Link href="/admin" className="text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+              Admin
+            </Link>
+          </div>
+        </div>
+
+        {/* Ad & Affiliate Disclosure */}
+        <div className="pt-4 text-center sm:text-left text-[11px] text-muted-foreground/60">
+          <p>
+            Disclosure: This website displays programmatic advertisements via verified advertising partners (Adcash) and may contain technical affiliate references to support server infrastructure.
           </p>
         </div>
       </div>

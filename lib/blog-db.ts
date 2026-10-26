@@ -529,6 +529,36 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 }
 
 /**
+ * Get related or recent published posts for recommendation cards.
+ */
+export async function getRelatedPosts(
+  currentPostId: number,
+  limit: number = 3
+): Promise<Post[]> {
+  await ensureBlogSchema()
+  const rows = await sql`
+    SELECT 
+      p.id,
+      p.title,
+      p.slug,
+      p.excerpt,
+      p.cover_image,
+      p.cover_image_alt,
+      p.reading_time_minutes,
+      p.published_at,
+      p.created_at,
+      c.name as category_name,
+      c.slug as category_slug
+    FROM posts p
+    LEFT JOIN categories c ON c.id = p.category_id
+    WHERE p.published = true AND p.id != ${currentPostId}
+    ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+    LIMIT ${limit};
+  `
+  return rows as unknown as Post[]
+}
+
+/**
  * Get comments for a post.
  */
 export async function getPostComments(postId: number): Promise<Comment[]> {
