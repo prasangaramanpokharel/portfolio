@@ -42,6 +42,23 @@ export function AutoPilotHeaderControl() {
   const [showIntervalMenu, setShowIntervalMenu] = React.useState(false)
   const [feedbackMsg, setFeedbackMsg] = React.useState<{ text: string; type: "success" | "error" } | null>(null)
 
+  const intervalMenuRef = React.useRef<HTMLDivElement>(null)
+
+  // Close interval menu when clicking outside
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (intervalMenuRef.current && !intervalMenuRef.current.contains(event.target as Node)) {
+        setShowIntervalMenu(false)
+      }
+    }
+    if (showIntervalMenu) {
+      document.addEventListener("mousedown", handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [showIntervalMenu])
+
   // Live countdown timer ticking every second
   React.useEffect(() => {
     const updateCountdown = () => {
@@ -50,13 +67,8 @@ export function AutoPilotHeaderControl() {
         return
       }
 
-      if (settings.auto_publish_status === "running") {
-        setCountdown("Generating post...")
-        return
-      }
-
       if (!settings.next_run_at) {
-        setCountdown("Scheduled soon")
+        setCountdown("Ready to publish")
         return
       }
 
@@ -83,7 +95,7 @@ export function AutoPilotHeaderControl() {
     updateCountdown()
     const timer = setInterval(updateCountdown, 1000)
     return () => clearInterval(timer)
-  }, [settings?.auto_mode, settings?.next_run_at, settings?.auto_publish_status])
+  }, [settings?.auto_mode, settings?.next_run_at])
 
   // Handle Toggle Switch
   const handleToggle = async () => {
@@ -100,7 +112,7 @@ export function AutoPilotHeaderControl() {
       if (result.success) {
         mutate({ settings: result.settings }, false)
         setFeedbackMsg({
-          text: newAutoMode ? "Auto-Pilot enabled (24h loop active)" : "Auto-Pilot paused",
+          text: newAutoMode ? "Auto-Pilot enabled (24h publishing active)" : "Auto-Pilot paused",
           type: "success",
         })
       } else {
@@ -136,9 +148,9 @@ export function AutoPilotHeaderControl() {
     }
   }
 
-  // Handle Manual "Run Now"
+  // Handle Manual "Run Now" (forces immediate publish)
   const handleRunNow = async () => {
-    if (isTriggering || settings?.auto_publish_status === "running") return
+    if (isTriggering) return
     setIsTriggering(true)
     setFeedbackMsg({ text: "AI is researching, writing, and selecting Pexels image...", type: "success" })
     try {
@@ -163,7 +175,6 @@ export function AutoPilotHeaderControl() {
     }
   }
 
-  const isRunning = isTriggering || settings?.auto_publish_status === "running"
   const isAutoModeOn = settings?.auto_mode ?? false
 
   return (
@@ -227,12 +238,12 @@ export function AutoPilotHeaderControl() {
         {/* Right: Interval dropdown, Countdown timer, and Run Now button */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {/* Interval Selector */}
-          <div className="relative">
+          <div className="relative" ref={intervalMenuRef}>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowIntervalMenu(!showIntervalMenu)}
-              className="h-8.5 text-xs gap-1.5 bg-background/50 border-border/60 font-medium"
+              className="h-8.5 text-xs gap-1.5 bg-background/50 border-border/60 font-medium cursor-pointer"
             >
               <Clock className="size-3.5 text-muted-foreground" />
               <span>Interval: {settings?.cron_interval || "24h"}</span>
@@ -240,13 +251,13 @@ export function AutoPilotHeaderControl() {
             </Button>
 
             {showIntervalMenu && (
-              <div className="absolute right-0 top-full mt-1.5 z-50 w-48 rounded-xl border border-border bg-popover p-1 shadow-lg backdrop-blur-md">
+              <div className="absolute right-0 top-full mt-2 z-50 w-52 rounded-xl border border-border/80 bg-popover/95 p-1.5 shadow-xl backdrop-blur-md">
                 {INTERVAL_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => handleIntervalChange(opt.value)}
-                    className={`flex w-full items-center justify-between px-3 py-1.5 text-xs rounded-lg transition-colors text-left ${
+                    className={`flex w-full items-center justify-between px-3 py-1.5 text-xs rounded-lg transition-colors text-left cursor-pointer ${
                       (settings?.cron_interval || "24h") === opt.value
                         ? "bg-primary text-primary-foreground font-semibold"
                         : "text-foreground hover:bg-muted"
@@ -280,10 +291,10 @@ export function AutoPilotHeaderControl() {
           <Button
             size="sm"
             onClick={handleRunNow}
-            disabled={isRunning || isLoading}
+            disabled={isTriggering || isLoading}
             className="h-8.5 gap-1.5 font-semibold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer"
           >
-            {isRunning ? (
+            {isTriggering ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" />
                 <span>Writing Post...</span>

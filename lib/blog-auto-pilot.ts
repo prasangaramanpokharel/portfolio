@@ -48,8 +48,13 @@ export async function executeAutoPilotPublish(
     return { success: false, error: "Auto-Pilot mode is currently disabled in settings" }
   }
 
+  // Auto-recover stale running lock (older than 3 minutes)
   if (settings.auto_publish_status === "running") {
-    return { success: false, error: "An Auto-Pilot generation task is already actively running" }
+    const lastUpdated = settings.updated_at ? new Date(settings.updated_at).getTime() : 0
+    const isStale = Date.now() - lastUpdated > 3 * 60 * 1000
+    if (!isStale && !force) {
+      return { success: false, error: "An Auto-Pilot generation task is already actively running" }
+    }
   }
 
   if (!force && settings.next_run_at) {

@@ -6,6 +6,17 @@ export async function GET(req: NextRequest) {
   try {
     const settings = await getBlogSettings()
 
+    // Auto-recover stale 'running' status (older than 3 minutes)
+    if (settings.auto_publish_status === "running") {
+      const lastUpdated = settings.updated_at ? new Date(settings.updated_at).getTime() : 0
+      if (Date.now() - lastUpdated > 3 * 60 * 1000) {
+        await updateBlogSettings({
+          auto_publish_status: "idle",
+        })
+        settings.auto_publish_status = "idle"
+      }
+    }
+
     // Autonomous opportunistic trigger:
     // If auto_mode is ON and the next_run_at has arrived or passed, trigger an autonomous publish cycle
     if (
