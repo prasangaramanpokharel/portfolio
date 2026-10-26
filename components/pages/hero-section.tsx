@@ -1,63 +1,30 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight, ChevronRight, Briefcase } from "lucide-react"
+import { ArrowUpRight, Briefcase } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { TextAnimate } from "@/components/ui/text-animate"
-import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
 import { NepalFlag } from "@/components/ui/icons"
 import { HeroDock } from "@/components/pages/hero-dock"
-import { cn } from "@/lib/utils"
 
 export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative -mt-[69px] pt-[80px] sm:pt-[95px] md:pt-[110px] pb-12 md:pb-16 overflow-hidden select-none"
+      className="relative pt-8 sm:pt-12 md:pt-16 pb-12 md:pb-16 overflow-hidden select-none"
     >
-      {/* Video Background Covering Header & Hero Area */}
-      <div className="absolute inset-0 size-full overflow-hidden pointer-events-none -z-10">
-        <video
-          src="/videos/hero-bg.mp4"
-          poster="/videos/hero-bg-poster.jpg"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="size-full object-cover object-center"
-        />
-        {/* Softening & Grading Overlays for contrast */}
-        <div className="absolute inset-0 bg-background/55 dark:bg-black/65 backdrop-blur-[1px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background" />
-
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Animated Gradient Border Eyebrow Badge */}
-            <div className="group relative inline-flex items-center rounded-full bg-card/70 backdrop-blur-md px-3.5 py-1.5 shadow-[inset_0_-8px_10px_#8fdfff1f] transition-shadow duration-500 ease-out hover:shadow-[inset_0_-5px_10px_#8fdfff3f] border border-border/50">
-              <span
-                className={cn(
-                  "animate-gradient absolute inset-0 block h-full w-full rounded-[inherit] bg-gradient-to-r from-[#ffaa40]/50 via-[#9c40ff]/50 to-[#ffaa40]/50 bg-[length:300%_100%] p-[1px]"
-                )}
-                style={{
-                  WebkitMask:
-                    "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  WebkitMaskComposite: "destination-out",
-                  mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  maskComposite: "subtract",
-                  WebkitClipPath: "padding-box",
-                }}
-              />
-              <NepalFlag className="w-3.5 h-4 shrink-0 relative z-10" />
-              <hr className="mx-2 h-3.5 w-px shrink-0 bg-border/80 border-none relative z-10" />
-              <AnimatedGradientText className="text-xs sm:text-sm font-medium tracking-wide relative z-10">
-                Full Stack Developer • Go, Next.js & AI
-              </AnimatedGradientText>
-              <ChevronRight className="ml-1 size-3 text-muted-foreground transition-transform duration-300 ease-in-out group-hover:translate-x-0.5 shrink-0 relative z-10" />
-            </div>
+            {/* Formal Clean Eyebrow Badge */}
+            <Badge
+              variant="secondary"
+              className="px-3 py-1 text-xs sm:text-sm font-medium gap-2 h-auto border border-border/60 bg-secondary/80 text-secondary-foreground shadow-xs"
+            >
+              <NepalFlag className="w-3.5 h-4 shrink-0" />
+              <span>Full Stack Developer • Go, Next.js & AI</span>
+            </Badge>
 
             {/* Crisp, High-Contrast Animated Headline */}
             <TextAnimate
@@ -78,14 +45,14 @@ export function HeroSection() {
 
             {/* 2 Focused Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 h-11 px-6 font-semibold">
+              <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 h-11 px-6 font-semibold cursor-pointer">
                 <Link href="/project">
                   Start a Project
                   <ArrowUpRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>
 
-              <Button asChild variant="outline" size="lg" className="h-11 px-5 border-border/80 bg-background/50 backdrop-blur-sm hover:bg-accent/60 font-semibold">
+              <Button asChild variant="outline" size="lg" className="h-11 px-5 border-border/80 bg-background/50 backdrop-blur-sm hover:bg-accent/60 font-semibold cursor-pointer">
                 <Link href="#projects" className="flex items-center gap-2">
                   <Briefcase className="w-4 h-4 text-foreground/80" />
                   <span>Explore Work</span>
