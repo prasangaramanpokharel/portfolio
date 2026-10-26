@@ -6,6 +6,16 @@ import { Badge } from "@/components/ui/badge"
 import { TextAnimate } from "@/components/ui/text-animate"
 import { NepalFlag } from "@/components/ui/icons"
 import { HeroDock } from "@/components/pages/hero-dock"
+import { Announcement, AnnouncementTitle } from "@/components/ui/announcement"
+import { AnimatedTooltip, type AnimatedTooltipItem } from "@/components/ui/animated-tooltip"
+
+const engineeringStack: AnimatedTooltipItem[] = [
+  { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect", image: "/pp.png" },
+  { id: 2, name: "Go Services", designation: "High-Concurrency Backends", image: "/icon/language.png" },
+  { id: 3, name: "Next.js 16", designation: "Full-Stack Server Components", image: "/icon/framework.png" },
+  { id: 4, name: "AI Workflows", designation: "DeepSeek, RAG & Tool Calling", image: "/icon/ai.png" },
+  { id: 5, name: "Neon Postgres", designation: "Serverless Database Scaling", image: "/icon/database.png" },
+]
 
 export function HeroSection() {
   return (
@@ -17,14 +27,21 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Main Hero Copy (Left Column) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Formal Clean Eyebrow Badge */}
-            <Badge
-              variant="secondary"
-              className="px-3 py-1 text-xs sm:text-sm font-medium gap-2 h-auto border border-border/60 bg-secondary/80 text-secondary-foreground shadow-xs"
-            >
-              <NepalFlag className="w-3.5 h-4 shrink-0" />
-              <span>Full Stack Developer • Go, Next.js & AI</span>
-            </Badge>
+            {/* Interactive Announcement Pill */}
+            <div>
+              <Announcement className="cursor-pointer">
+                <Badge variant="secondary" className="gap-1.5 font-normal bg-background/80 border-border/60">
+                  <NepalFlag className="w-3.5 h-4 shrink-0" />
+                  <span>Available for Work</span>
+                </Badge>
+                <AnnouncementTitle className="text-xs sm:text-sm">
+                  Full Stack Developer • Go, Next.js &amp; AI
+                </AnnouncementTitle>
+                <Link href="/blog" className="inline-flex items-center text-primary ml-0.5 hover:underline" title="Explore technical articles">
+                  <ArrowUpRight className="size-3 text-muted-foreground group-hover/announcement:text-primary transition-colors" />
+                </Link>
+              </Announcement>
+            </div>
 
             {/* Crisp, High-Contrast Animated Headline */}
             <TextAnimate
@@ -63,6 +80,15 @@ export function HeroSection() {
             {/* Interactive Quick Dock */}
             <div className="pt-2">
               <HeroDock />
+            </div>
+
+            {/* Verified Stack with Animated Tooltips */}
+            <div className="pt-2 flex items-center gap-3.5 border-t border-border/40">
+              <AnimatedTooltip items={engineeringStack} />
+              <div className="text-xs text-muted-foreground leading-tight">
+                <span className="font-semibold text-foreground block">Verified Technical Architect</span>
+                <span className="text-[11px] text-muted-foreground/80">Hover tools to inspect roles</span>
+              </div>
             </div>
           </div>
 

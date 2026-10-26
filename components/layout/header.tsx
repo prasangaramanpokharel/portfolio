@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Menu, X, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
 import { cn } from "@/lib/utils"
 
 const navItems = [
@@ -50,17 +51,24 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1 rounded-full border border-border/40 bg-background/60 backdrop-blur-md px-3 py-1.5 shadow-sm">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="text-xs lg:text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 px-3 py-1.5 rounded-full transition-all"
-            >
-              {item.name}
-            </Link>
-          ))}
+        {/* Desktop Nav with Smooth Motion Highlight */}
+        <nav className="hidden md:flex items-center rounded-full border border-border/40 bg-background/60 backdrop-blur-md p-1 shadow-sm">
+          <MotionHighlight
+            hover
+            className="flex items-center gap-0.5"
+            highlightClassName="rounded-full bg-accent/70"
+          >
+            {navItems.map((item) => (
+              <MotionHighlightItem key={item.name} value={item.name} asChild>
+                <Link
+                  href={item.href}
+                  className="text-xs lg:text-sm font-medium text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-full transition-colors"
+                >
+                  {item.name}
+                </Link>
+              </MotionHighlightItem>
+            ))}
+          </MotionHighlight>
         </nav>
 
         {/* Action CTAs */}

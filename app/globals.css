@@ -111,7 +111,26 @@
       background-position: calc(100% + var(--shiny-width)) 0;
     }
   }
-}
+
+  --animate-marquee-3d: marquee-3d var(--marquee-3d-duration, 20s) linear infinite
+;
+  @keyframes marquee-3d {
+  from {
+    transform: translateY(calc(100% / 6));}
+  to {
+    transform: translateY(calc(100% / -6));}}
+  --animate-pin-3d-ring: pin-3d-ring 6s linear infinite;
+  @keyframes pin-3d-ring {
+  0% {
+    opacity: 0;
+    scale: 0;}
+  33% {
+    opacity: 1;}
+  66% {
+    opacity: 0.5;}
+  100% {
+    opacity: 0;
+    scale: 1;}}}
 
 :root {
   --background: oklch(1 0 0);
@@ -146,6 +165,13 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --destructive-foreground: var(--color-red-700);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
 }
 
 .dark {
@@ -180,6 +206,13 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --destructive-foreground: var(--color-red-400);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-400);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-400);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-400);
 }
 
 @layer base {
