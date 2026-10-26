@@ -303,7 +303,7 @@ export default function AdminBlogCreatePage() {
               <span>AI Technical Article Generator (DeepSeek & Pexels)</span>
             </div>
             <Badge variant="outline" className="text-[10px] border-primary/30 text-primary font-mono font-semibold">
-              DeepSeek-V3
+              DeepSeek V4.1 Flash
             </Badge>
           </div>
 

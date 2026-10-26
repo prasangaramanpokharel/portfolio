@@ -265,7 +265,7 @@ export async function executeAiArticleGeneration(params: {
     : "https://api.openai.com/v1/chat/completions"
 
   const model = useDeepSeek
-    ? (process.env.DEEPSEEK_MODEL || "deepseek-chat")
+    ? (process.env.DEEPSEEK_MODEL || "deepseek-flash")
     : (process.env.OPENAI_MODEL || "gpt-4o-mini")
 
   const providerName = useDeepSeek ? "DeepSeek" : "OpenAI"
