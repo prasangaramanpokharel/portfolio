@@ -6,6 +6,8 @@ import { PackagesSection } from "@/components/pages/packages-section"
 import { ShowcaseSection } from "@/components/pages/showcase-section"
 import { ContentMadeSection } from "@/components/pages/content-made-section"
 import { CertificationsSection } from "@/components/pages/certifications-section"
+import { BlogSection } from "@/components/pages/blog-section"
+import { NewsletterSection } from "@/components/pages/newsletter-section"
 import { ContactSection } from "@/components/pages/contact-section"
 
 export default function HomePage() {
@@ -19,6 +21,8 @@ export default function HomePage() {
       <ShowcaseSection />
       <ContentMadeSection />
       <CertificationsSection />
+      <BlogSection />
+      <NewsletterSection />
       <ContactSection />
     </div>
   )
