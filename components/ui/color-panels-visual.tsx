@@ -8,9 +8,7 @@ const ColorPanelsShader = dynamic(
   () => import("@paper-design/shaders-react").then((mod) => mod.ColorPanels),
   {
     ssr: false,
-    loading: () => (
-      <div className="w-[280px] h-[280px] sm:w-[360px] sm:h-[360px] lg:w-[420px] lg:h-[420px] xl:w-[440px] xl:h-[440px] aspect-square rounded-full bg-muted/20 animate-pulse border border-border/30" />
-    ),
+    loading: () => <div className="w-full h-full bg-transparent" />,
   }
 )
 
@@ -26,27 +24,27 @@ export function ColorPanelsVisual({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center py-4",
+        "relative w-full max-w-[620px] h-[320px] sm:h-[380px] lg:h-[440px] flex items-center justify-center bg-transparent select-none",
         className
       )}
       data-slot="hero-colorpanels-visual"
     >
-      {/* Soft ambient back-glow matching the shader circle */}
+      {/* Soft ambient back-glow blending seamlessly into page background */}
       <div className="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none">
-        <div className="w-[300px] sm:w-[380px] lg:w-[440px] xl:w-[460px] aspect-square rounded-full bg-gradient-to-tr from-[#ed40b3]/25 via-[#6ef7cc]/15 to-[#adfa1e]/20 blur-3xl opacity-75" />
+        <div className="w-3/4 h-3/4 rounded-full bg-gradient-to-tr from-[#ed40b3]/15 via-[#6ef7cc]/10 to-[#adfa1e]/15 blur-3xl opacity-50" />
       </div>
 
-      {/* True Circular Lens Container matching image 1 */}
+      {/* 100% Transparent Container - No circle, no border, pure blending with site bg */}
       <div
         className={cn(
-          "relative w-[280px] h-[280px] sm:w-[360px] sm:h-[360px] lg:w-[420px] lg:h-[420px] xl:w-[440px] xl:h-[440px] aspect-square flex items-center justify-center overflow-hidden rounded-full border border-border/60 bg-black/90 shadow-2xl backdrop-blur-sm ring-1 ring-white/10",
+          "relative w-full h-full flex items-center justify-center bg-transparent",
           desktopClassName
         )}
         data-slot="hero-colorpanels-desktop"
       >
         <ColorPanelsShader
-          width={1000}
-          height={1000}
+          width={1280}
+          height={720}
           colors={["#ed40b3", "#6ef7cc", "#adfa1e", "#b054de"]}
           colorBack="#00000000"
           density={5.03}
@@ -61,6 +59,7 @@ export function ColorPanelsVisual({
           speed={4}
           scale={0.96}
           rotation={180}
+          style={{ width: "100%", height: "100%", background: "transparent" }}
         />
       </div>
     </div>
@@ -71,7 +70,7 @@ export function ColorPanelsMobileVisual({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "pointer-events-none absolute inset-x-0 -bottom-16 -z-10 h-[280px] overflow-hidden lg:hidden opacity-30",
+        "pointer-events-none absolute inset-x-0 -bottom-16 -z-10 h-[280px] overflow-hidden lg:hidden opacity-30 bg-transparent",
         className
       )}
       data-slot="hero-colorpanels-mobile"
@@ -94,6 +93,7 @@ export function ColorPanelsMobileVisual({ className }: { className?: string }) {
         speed={4}
         scale={0.96}
         rotation={180}
+        style={{ width: "100%", height: "100%", background: "transparent" }}
       />
     </div>
   )
