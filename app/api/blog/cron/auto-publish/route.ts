@@ -66,7 +66,9 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const result = await executeAutoPilotPublish(force)
+    // If verified via QStash signature or admin secret, allow scheduled execution
+    const shouldForce = force || isAuthorized
+    const result = await executeAutoPilotPublish(shouldForce)
 
     if (!result.success) {
       return NextResponse.json(

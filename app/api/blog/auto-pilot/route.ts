@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBlogSettings, updateBlogSettings } from "@/lib/blog-db"
 import { executeAutoPilotPublish, calculateNextRunDate } from "@/lib/blog-auto-pilot"
+import { syncQStashSchedule, getQStashScheduleStatus } from "@/lib/upstash-scheduler"
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,21 +18,22 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Autonomous opportunistic trigger:
-    // If auto_mode is ON and the next_run_at has arrived or passed, trigger an autonomous publish cycle
+    // Opportunistic fallback trigger in case an external webhook failed
     if (
       settings.auto_mode &&
       settings.next_run_at &&
       new Date(settings.next_run_at).getTime() <= Date.now() &&
       settings.auto_publish_status !== "running"
     ) {
-      // Fire-and-forget in background so GET response returns immediately
       executeAutoPilotPublish(false).catch((err) =>
         console.error("Opportunistic auto-publish error:", err)
       )
     }
 
-    return NextResponse.json({ settings })
+    // Live Upstash QStash Schedule check
+    const qstashStatus = await getQStashScheduleStatus()
+
+    return NextResponse.json({ settings, qstashStatus })
   } catch (error: any) {
     console.error("GET /api/blog/auto-pilot error:", error)
     return NextResponse.json(
@@ -47,7 +49,7 @@ export async function PATCH(req: NextRequest) {
     const current = await getBlogSettings()
 
     const autoMode = typeof body.auto_mode === "boolean" ? body.auto_mode : current.auto_mode
-    const cronInterval = body.cron_interval || current.cron_interval || "24h"
+    const cronInterval = body.cron_interval || current.cron_interval || "3h"
     const targetCategoryId =
       body.target_category_id !== undefined ? body.target_category_id : current.target_category_id
     const sourceAttribution =
@@ -63,7 +65,6 @@ export async function PATCH(req: NextRequest) {
         nextRunAt = calculateNextRunDate(cronInterval).toISOString()
       }
     } else {
-      // If turning off, clear running status if it was idle
       if (current.auto_publish_status !== "running") {
         nextRunAt = null
       }
@@ -77,7 +78,14 @@ export async function PATCH(req: NextRequest) {
       source_attribution: sourceAttribution,
     })
 
-    return NextResponse.json({ success: true, settings: updated })
+    // Synchronize Upstash QStash schedule in real time
+    const qstashResult = await syncQStashSchedule(autoMode, cronInterval)
+
+    return NextResponse.json({
+      success: true,
+      settings: updated,
+      qstash: qstashResult,
+    })
   } catch (error: any) {
     console.error("PATCH /api/blog/auto-pilot error:", error)
     return NextResponse.json(

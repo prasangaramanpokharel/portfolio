@@ -62,7 +62,8 @@ export async function executeAutoPilotPublish(
   if (!force && settings.next_run_at) {
     const nextRun = new Date(settings.next_run_at).getTime()
     const now = Date.now()
-    if (nextRun > now) {
+    // 5-minute grace window for clock drift between QStash and database
+    if (nextRun - now > 5 * 60 * 1000) {
       const remainingMinutes = Math.ceil((nextRun - now) / (60 * 1000))
       return {
         success: false,

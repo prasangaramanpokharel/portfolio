@@ -30,7 +30,10 @@ const INTERVAL_OPTIONS = [
 ]
 
 export function AutoPilotHeaderControl() {
-  const { data, mutate, isLoading } = useSWR<{ settings: BlogSettings }>(
+  const { data, mutate, isLoading } = useSWR<{
+    settings: BlogSettings
+    qstashStatus?: { active: boolean; cron?: string; scheduleId?: string }
+  }>(
     "/api/blog/auto-pilot",
     fetcher,
     { refreshInterval: 15000, dedupingInterval: 5000 }
@@ -206,6 +209,15 @@ export function AutoPilotHeaderControl() {
               >
                 {isAutoModeOn ? "Active" : "Disabled"}
               </Badge>
+              {data?.qstashStatus?.active && (
+                <Badge
+                  variant="outline"
+                  className="text-[9px] px-1.5 py-0 h-4 font-mono border-sky-500/30 bg-sky-500/10 text-sky-400"
+                  title={`Upstash QStash schedule armed: ${data.qstashStatus.cron}`}
+                >
+                  QStash Cron
+                </Badge>
+              )}
             </div>
             <p className="text-xs text-muted-foreground">
               Autonomous AI research, Pexels photography, and cited technical publishing
