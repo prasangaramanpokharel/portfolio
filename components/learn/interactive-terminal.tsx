@@ -71,20 +71,7 @@ export function InteractiveTerminal({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
-  const [lines, setLines] = React.useState<TerminalLine[]>([
-    {
-      id: "line-welcome-1",
-      type: "system",
-      text: "DFINITY Canister SDK (dfx) Interactive Terminal Simulator v0.24.3",
-      timestamp: new Date().toLocaleTimeString(),
-    },
-    {
-      id: "line-welcome-2",
-      type: "system",
-      text: "Type 'help' or 'dfx --help' to view available commands. Press TAB for autocomplete.",
-      timestamp: new Date().toLocaleTimeString(),
-    },
-  ]);
+  const [lines, setLines] = React.useState<TerminalLine[]>([]);
 
   // Handle injected command from external button clicks
   React.useEffect(() => {
@@ -592,31 +579,6 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
           <span>Run</span>
         </button>
       </form>
-
-      {/* Quick Command Suggestions Tray */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-muted/20 border-t border-border overflow-x-auto text-[11px] text-muted-foreground">
-        <span className="text-muted-foreground shrink-0 font-medium">Quick run:</span>
-        {[
-          "dfx start --background",
-          "dfx new my_app",
-          "dfx deploy",
-          "dfx identity get-principal",
-          "dfx cycles balance",
-          "clear",
-        ].map((cmd) => (
-          <button
-            key={cmd}
-            type="button"
-            onClick={() => {
-              setInputVal(cmd);
-              executeCommand(cmd);
-            }}
-            className="px-2 py-0.5 rounded bg-muted hover:bg-accent text-foreground border border-border transition-colors shrink-0 cursor-pointer"
-          >
-            {cmd}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
