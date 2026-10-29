@@ -11,10 +11,8 @@ eyebrow: "Command Reference"
 The **`dfx`** CLI provides an extensive toolset for managing every stage of Internet Computer canister development. This reference details all primary commands, global flags, and common usage patterns.
 
 ```bash
-# View all available commands
 dfx --help
 
-# View help for a specific subcommand
 dfx canister --help
 dfx identity --help
 dfx deploy --help
@@ -65,13 +63,10 @@ These options can be passed to almost all `dfx` commands:
 Generates a new project directory pre-configured with Motoko or Rust templates, `dfx.json`, and frontend scaffolding.
 
 ```bash
-# Create a standard project
 dfx new hello_world
 
-# Create with no frontend (backend only)
 dfx new my_backend --no-frontend
 
-# Create using Motoko or Rust
 dfx new my_rust_app --type rust
 ```
 
@@ -79,10 +74,8 @@ dfx new my_rust_app --type rust
 Starts the local Internet Computer replica and web server.
 
 ```bash
-# Run in background with a fresh state (cleans old data)
 dfx start --background --clean
 
-# Run with a custom host port
 dfx start --host 127.0.0.1:8000
 ```
 
@@ -97,10 +90,8 @@ dfx stop
 Compiles source code into `.wasm` binaries and generates Candid interface definitions (`.did`).
 
 ```bash
-# Build all canisters defined in dfx.json
 dfx build
 
-# Build a single canister
 dfx build backend
 ```
 
@@ -108,16 +99,12 @@ dfx build backend
 Combines `canister create`, `build`, and `install` into a single operation.
 
 ```bash
-# Deploy locally
 dfx deploy
 
-# Deploy to mainnet
 dfx deploy --network ic
 
-# Deploy with Candid initialization arguments
 dfx deploy backend --argument '(record { admin = principal "2vxsx-fae"; fee = 10_000 : nat })'
 
-# Upgrade without re-creating canister IDs
 dfx deploy backend --mode upgrade
 ```
 
@@ -129,7 +116,6 @@ Generates TypeScript/JavaScript actor declarations and Candid interface bindings
 
 ```bash
 dfx generate
-# Declarations are output to src/declarations/<canister_name>/
 ```
 
 ---
@@ -160,13 +146,10 @@ Balance: 12_450_892_100_000 Cycles
 Invokes a public method on a deployed canister using Candid text serialization.
 
 ```bash
-# Query call (Read-only, executes in <100ms)
 dfx canister call backend getBalance '(principal "2vxsx-fae")' --query
 
-# Update call (State-modifying, reaches consensus in ~1.5s)
 dfx canister call backend transfer '(record { to = principal "aaaaa-aa"; amount = 100 : nat })'
 
-# Call against Mainnet
 dfx canister --network ic call backend getVersion --query
 ```
 
@@ -181,13 +164,10 @@ dfx canister --network ic info 6vbhm-nqaaa-aaaan-q6muq-cai
 Modifies canister controllers, compute allocations, memory limits, or freezing threshold.
 
 ```bash
-# Add a new controller (e.g. your hardware key or multi-sig)
 dfx canister --network ic update-settings backend --add-controller 2vxsx-fae
 
-# Remove an existing controller
 dfx canister --network ic update-settings backend --remove-controller 2vxsx-fae
 
-# Set freezing threshold (in seconds)
 dfx canister --network ic update-settings backend --freezing-threshold 2592000
 ```
 
@@ -214,7 +194,6 @@ Displays the name of the currently active identity.
 
 ```bash
 dfx identity whoami
-# Output: default
 ```
 
 ### `dfx identity get-principal`
@@ -222,17 +201,14 @@ Displays the active identity's public textual principal.
 
 ```bash
 dfx identity get-principal
-# Output: w3dso-p2iik-2rzkx-45jkm-4s2k...
 ```
 
 ### `dfx identity new`
 Generates a new cryptographic keypair.
 
 ```bash
-# Create standard identity (prompts for passphrase encryption)
 dfx identity new developer
 
-# Create an unencrypted identity (for local scripting)
 dfx identity new test_user --disable-encryption
 ```
 
@@ -247,10 +223,8 @@ dfx identity use developer
 Exports or restores a PEM private key or BIP-39 seed phrase:
 
 ```bash
-# Export unencrypted private key (keep secret!)
 dfx identity export developer > developer.pem
 
-# Import from a private key file
 dfx identity import imported_dev developer.pem
 ```
 
@@ -263,7 +237,6 @@ Prints your account's liquid ICP balance.
 
 ```bash
 dfx ledger balance --network ic
-# Output: 4.82500000 ICP
 ```
 
 ### `dfx ledger account-id`
@@ -271,7 +244,6 @@ Calculates the 32-byte hexadecimal Account Identifier for your active principal.
 
 ```bash
 dfx ledger account-id
-# Output: 5f98a760b263914a82c4488ad7ff6e542efc...
 ```
 
 ### `dfx ledger transfer`
@@ -286,7 +258,6 @@ Checks the cycle balance inside your identity's Cycles Ledger account.
 
 ```bash
 dfx cycles balance --network ic
-# Output: 18.420 TC (Trillion Cycles)
 ```
 
 ### `dfx cycles convert`
@@ -311,10 +282,8 @@ dfx cycles top-up --network ic 2000000000000 6vbhm-nqaaa-aaaan-q6muq-cai
 Pings the target network replica to verify availability, root key, and replica version:
 
 ```bash
-# Ping local replica
 dfx ping
 
-# Ping IC Mainnet
 dfx ping ic
 ```
 

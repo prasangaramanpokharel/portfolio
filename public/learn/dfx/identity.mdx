@@ -33,13 +33,11 @@ On the Internet Computer, all interactions are signed cryptographically. **`dfx 
 ### 1. View Current Identity
 ```bash
 dfx identity whoami
-# Output: default
 ```
 
 ### 2. View Active Principal
 ```bash
 dfx identity get-principal
-# Output: x4z3m-5iaaa-aaaam-qaxka-cai
 ```
 
 ### 3. List All Installed Identities
@@ -59,10 +57,8 @@ The asterisk (`*`) marks the currently active identity.
 ### 4. Create a New Identity
 
 ```bash
-# Password-protected encrypted identity (Recommended for mainnet)
 dfx identity new deployer
 
-# Plaintext unencrypted identity (Useful for automated testing scripts)
 dfx identity new alice --disable-encryption
 ```
 
@@ -83,22 +79,16 @@ dfx identity remove alice
 A common pattern when developing smart contracts is testing role-based permissions (e.g. Admin vs Standard User vs Unauthenticated Anonymous):
 
 ```bash
-# 1. Switch to admin identity
 dfx identity use default
 ADMIN_PRINCIPAL=$(dfx identity get-principal)
 
-# 2. Deploy canister with admin principal
 dfx deploy backend --argument "(record { admin = principal \"$ADMIN_PRINCIPAL\" })"
 
-# 3. Create a standard user identity
 dfx identity new bob --disable-encryption
 dfx identity use bob
 
-# 4. Attempt an admin-only call (should trap / fail)
 dfx canister call backend updateConfig '(100 : nat)'
-# Error: Caller is not the authorized administrator!
 
-# 5. Call public method as Bob
 dfx canister call backend getPublicData --query
 ```
 
@@ -112,7 +102,6 @@ Identities are stored locally on your machine at `~/.config/dfx/identity/<name>/
 To back up an identity or move it to another development machine:
 
 ```bash
-# Export the decrypted PEM private key
 dfx identity export deployer > deployer.pem
 ```
 
@@ -134,13 +123,10 @@ dfx identity use my_backup
 For maximum mainnet security, production canisters can be upgraded without exposing private keys on an internet-connected device:
 
 ```bash
-# 1. Generate an unsigned message on the online machine
 dfx canister --network ic sign backend upgrade --mode upgrade > call.json
 
-# 2. Transfer call.json to your cold / offline machine and sign it
 dfx canister sign --message call.json > signed.json
 
-# 3. Transfer signed.json back to the online machine and broadcast
 dfx canister --network ic send signed.json
 ```
 

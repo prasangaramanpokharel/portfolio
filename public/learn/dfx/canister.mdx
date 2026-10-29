@@ -18,17 +18,13 @@ When calling canister methods via `dfx canister call`, arguments must be provide
 
 ### Primitive Types
 ```bash
-# text (strings)
 dfx canister call my_canister setUsername '("alice_crypto")'
 
-# nat (unsigned natural numbers) & int (signed integers)
 dfx canister call my_canister setAge '(28 : nat)'
 dfx canister call my_canister setTemperature '(-5 : int)'
 
-# bool (true / false)
 dfx canister call my_canister setVerified '(true)'
 
-# principal (Internet Computer address)
 dfx canister call my_canister addAdmin '(principal "2vxsx-fae")'
 ```
 
@@ -45,28 +41,22 @@ dfx canister call my_canister createUser '(record {
 
 #### Variants (Enums / Tagged Unions)
 ```bash
-# Variant without payload
 dfx canister call my_canister setStatus '(variant { Active })'
 
-# Variant with payload
 dfx canister call my_canister logEvent '(variant { UserBanned = record { reason = "spam"; until = 1750000000 : nat64 } })'
 ```
 
 #### Vectors (Arrays / Lists)
 ```bash
-# Vector of text
 dfx canister call my_canister addTags '(vec { "crypto"; "defi"; "storage" })'
 
-# Vector of numbers
 dfx canister call my_canister setPerms '(vec { 1 : nat8; 4 : nat8; 8 : nat8 })'
 ```
 
 #### Options (`null` or `opt value`)
 ```bash
-# None / null
 dfx canister call my_canister updateProfile '(record { bio = null })'
 
-# Some / opt
 dfx canister call my_canister updateProfile '(record { bio = opt "Web3 builder" })'
 ```
 
@@ -118,7 +108,6 @@ dfx deploy backend --network ic --mode upgrade
 
 ### Dangerous Reinstallation (Erases All State)
 ```bash
-# WARNING: This deletes all canister data forever!
 dfx deploy backend --mode reinstall
 ```
 
@@ -129,13 +118,10 @@ dfx deploy backend --mode reinstall
 Controllers hold administrative sovereignty over a canister. You can add hardware devices, automated deployers, or decentralized DAOs:
 
 ```bash
-# Add a second controller
 dfx canister --network ic update-settings backend --add-controller 6vbhm-nqaaa-aaaan-q6muq-cai
 
-# Remove a controller
 dfx canister --network ic update-settings backend --remove-controller <old-principal>
 
-# Set multiple controllers at once
 dfx canister --network ic update-settings backend --set-controller <p1> --set-controller <p2>
 ```
 
@@ -146,13 +132,10 @@ dfx canister --network ic update-settings backend --set-controller <p1> --set-co
 Snapshots let you capture a point-in-time state of a canister's memory before performing major migrations:
 
 ```bash
-# Create a snapshot
 dfx canister --network ic snapshot create backend
 
-# List existing snapshots
 dfx canister --network ic snapshot list backend
 
-# Restore a snapshot (rolls back memory to snapshot state)
 dfx canister --network ic snapshot load backend <snapshot-id>
 ```
 

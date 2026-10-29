@@ -87,19 +87,14 @@ source ~/.bashrc
 Modern installations include **`dfxvm`**, the toolchain manager for `dfx` (similar to `rustup` or `nvm`):
 
 ```bash
-# List all available and installed versions
 dfxvm list
 
-# Install a specific version
 dfxvm install 0.32.0
 
-# Set the global default version
 dfxvm default 0.32.0
 
-# Update to the latest stable version
 dfxvm update
 
-# Uninstall an older version
 dfxvm uninstall 0.24.0
 ```
 
@@ -141,7 +136,6 @@ Depending on the language you choose for your canisters, install these companion
 
 ### 1. Node.js (Frontend & TypeScript Bindings)
 ```bash
-# Verify Node.js (v18 or v20 LTS recommended)
 node --version
 npm --version
 ```
@@ -182,7 +176,6 @@ export DFX_WARNING=-mainnet_plaintext_identity
 If `dfx start` fails with `Address already in use (port 4943)`:
 ```bash
 dfx killall
-# Or cleanly reset
 dfx stop
 ```
 

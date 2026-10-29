@@ -41,12 +41,11 @@ export const DFX_CHALLENGES: DfxChallenge[] = [
     description: 'Start the in-memory Internet Computer consensus network replica in the background with a clean state.',
     expectedCommandPattern: /^dfx\s+start(\s+--background)?(\s+--clean)?$/,
     sampleCommand: 'dfx start --background --clean',
-    hint: 'Use dfx start with --background and --clean to start fresh without blocking your terminal.',
+    hint: 'Execute dfx start with background and clean flags.',
     simulatedOutput: `Running dfx start:
-Using the default configuration for the local network.
+Using default network configuration (127.0.0.1:4943).
 Replica version: 0.18.0
 Starting webserver on 127.0.0.1:4943...
-Binding to 127.0.0.1:4943...
 Network replica initialized and running in background (PID: 84920).
 Dashboard available at: http://127.0.0.1:4943/_/dashboard`,
     xp: 50,
@@ -57,18 +56,17 @@ Dashboard available at: http://127.0.0.1:4943/_/dashboard`,
     order: 2,
     title: 'Scaffold a Canister Project',
     category: 'Lifecycle',
-    description: 'Create a new Internet Computer starter project pre-configured with dfx.json and Motoko or Rust templates.',
+    description: 'Create a new Internet Computer starter project pre-configured with dfx.json and templates.',
     expectedCommandPattern: /^dfx\s+new\s+([a-zA-Z0-9_-]+)/,
     sampleCommand: 'dfx new hello_world',
-    hint: 'Type dfx new followed by a project name like "hello_world" or "my_app".',
+    hint: 'Execute dfx new followed by a project name.',
     simulatedOutput: `Creating new project "hello_world"...
 CREATE hello_world/dfx.json
 CREATE hello_world/package.json
 CREATE hello_world/README.md
 CREATE hello_world/src/hello_world_backend/main.mo
 CREATE hello_world/src/hello_world_frontend/src/index.html
-Project scaffolded successfully!
-Run "cd hello_world && dfx deploy" to launch your canisters.`,
+Project scaffolded successfully.`,
     xp: 75,
     explanation: 'dfx new creates a standard directory structure configured with dfx.json, defining backend and frontend canisters.',
   },
@@ -77,10 +75,10 @@ Run "cd hello_world && dfx deploy" to launch your canisters.`,
     order: 3,
     title: 'Inspect Cryptographic Principal ID',
     category: 'Identity',
-    description: 'Query your active cryptographic identity to retrieve your 27-character public Principal ID address.',
+    description: 'Query active cryptographic identity to retrieve 27-character public Principal ID address.',
     expectedCommandPattern: /^dfx\s+identity\s+get-principal$/,
     sampleCommand: 'dfx identity get-principal',
-    hint: 'Run dfx identity get-principal to display your active address.',
+    hint: 'Execute dfx identity get-principal to display active address.',
     simulatedOutput: `x4z3m-5iaaa-aaaam-qaxka-cai`,
     xp: 60,
     explanation: 'A principal is the public Base32 cryptographic representation of your identity, used for access control and canister ownership.',
@@ -90,17 +88,17 @@ Run "cd hello_world && dfx deploy" to launch your canisters.`,
     order: 4,
     title: 'Compile Canister to WebAssembly',
     category: 'Lifecycle',
-    description: 'Compile your smart contract logic into deterministic WebAssembly bytecode and generate Candid interface definitions.',
+    description: 'Compile smart contract logic into deterministic WebAssembly bytecode and generate Candid interface definitions.',
     expectedCommandPattern: /^dfx\s+build(\s+--all)?(\s+[a-zA-Z0-9_-]+)?$/,
     sampleCommand: 'dfx build',
-    hint: 'Type dfx build to compile all canisters defined in dfx.json.',
+    hint: 'Execute dfx build to compile all canisters defined in dfx.json.',
     simulatedOutput: `Building canisters...
 Compiling canister "hello_world_backend"...
 Generating Candid interface declaration at src/declarations/hello_world_backend/hello_world_backend.did...
 Optimizing WebAssembly module...
 Wasm size: 184.2 KiB
 Building frontend assets...
-Build complete! Output located at .dfx/local/canisters/`,
+Build complete. Output located at .dfx/local/canisters/`,
     xp: 80,
     explanation: 'dfx build compiles source code into .wasm, extracts .did Candid definitions, and runs wasm-opt for bytecode optimization.',
   },
@@ -112,7 +110,7 @@ Build complete! Output located at .dfx/local/canisters/`,
     description: 'Allocate unique canister IDs, install WebAssembly bytecode, and launch Candid web interfaces.',
     expectedCommandPattern: /^dfx\s+deploy(\s+--network\s+[a-zA-Z0-9_-]+)?(\s+[a-zA-Z0-9_-]+)?$/,
     sampleCommand: 'dfx deploy',
-    hint: 'Run dfx deploy to build and install your canisters locally.',
+    hint: 'Execute dfx deploy to build and install canisters locally.',
     simulatedOutput: `Deploying all canisters...
 Creating canister "hello_world_backend"...
 "hello_world_backend" canister created with canister id: bkyz2-fmaaa-aaaaa-qaaaq-cai
@@ -134,7 +132,7 @@ Deployed canisters:
     description: 'Call a public canister function using Candid text format to pass arguments and receive structured data.',
     expectedCommandPattern: /^dfx\s+canister\s+call\s+([a-zA-Z0-9_-]+)\s+([a-zA-Z0-9_-]+)\s+'\((.*?)\)'/,
     sampleCommand: `dfx canister call hello_world_backend greet '("Prasanga")' --query`,
-    hint: 'Use dfx canister call <canister> <method> \'(<args>)\' --query.',
+    hint: 'Execute dfx canister call with canister name, method name, and arguments.',
     simulatedOutput: `("Hello, Prasanga! Welcome to Internet Computer.")`,
     xp: 110,
     explanation: 'Query calls execute across an individual node in ~100ms without modifying state, returning serializable Candid tuples.',
@@ -147,7 +145,7 @@ Deployed canisters:
     description: 'Inspect runtime status, memory consumption, controllers, and remaining cycle reserves for a canister.',
     expectedCommandPattern: /^dfx\s+canister(\s+--network\s+[a-zA-Z0-9_-]+)?\s+status\s+([a-zA-Z0-9_-]+)/,
     sampleCommand: 'dfx canister status hello_world_backend',
-    hint: 'Run dfx canister status followed by your canister name.',
+    hint: 'Execute dfx canister status followed by canister name.',
     simulatedOutput: `Canister status: Running
 Controllers: x4z3m-5iaaa-aaaam-qaxka-cai
 Memory allocation: 0
@@ -155,49 +153,47 @@ Compute allocation: 0
 Freezing threshold: 2_592_000
 Memory size: 2_458_102 Bytes (~2.34 MiB)
 Balance: 3_142_901_234_567 Cycles (~3.14 TC)
-Module hash: 0x9b46df51f98b9...e27b68`,
+Module hash: 0x9b46df51f98b9e27b68a419ef9d592471908d135439a6a8b167098e9b6e8287e`,
     xp: 90,
     explanation: 'dfx canister status queries the management canister to report controller rights, memory size, and burn runway.',
   },
   {
-    id: 'cycles-balance',
+    id: 'create-identity',
     order: 8,
-    title: 'Check Cycles Ledger Balance',
-    category: 'Economics',
-    description: 'Check the balance of your active identity on the official Cycles Ledger (um5iw-rqaaa-aaaaq-qaaba-cai).',
-    expectedCommandPattern: /^dfx\s+cycles(\s+--network\s+[a-zA-Z0-9_-]+)?\s+balance/,
-    sampleCommand: 'dfx cycles balance --network ic',
-    hint: 'Run dfx cycles balance --network ic to check your mainnet cycle reserves.',
-    simulatedOutput: `18.450 TC (trillion cycles)`,
-    xp: 85,
-    explanation: 'The Cycles Ledger allows principals to hold cycles natively without deploying an individual third-party wallet canister.',
+    title: 'Generate New Cryptographic Identity',
+    category: 'Identity',
+    description: 'Create a dedicated signing identity for production deploys or multi-party access control testing.',
+    expectedCommandPattern: /^dfx\s+identity\s+new(\s+--storage-mode\s+[a-zA-Z0-9_-]+)?\s+([a-zA-Z0-9_-]+)/,
+    sampleCommand: 'dfx identity new deployer --storage-mode plaintext',
+    hint: 'Execute dfx identity new with an identity name.',
+    simulatedOutput: `Creating identity: "deployer".
+Created identity: "deployer".
+Use "dfx identity use deployer" to switch active signing context.`,
+    xp: 70,
+    explanation: 'dfx identity new generates a fresh Ed25519 or Secp256k1 keypair stored under ~/.config/dfx/identity/.',
   },
   {
-    id: 'cycles-convert',
+    id: 'cycles-balance',
     order: 9,
-    title: 'Mint Cycles via Cycles Minting Canister',
+    title: 'Query Cycles Ledger Balance',
     category: 'Economics',
-    description: 'Convert liquid ICP tokens into compute cycles using the Cycles Minting Canister (CMC) at current SDR market exchange rates.',
-    expectedCommandPattern: /^dfx\s+cycles(\s+--network\s+[a-zA-Z0-9_-]+)?\s+convert\s+--amount\s+([0-9.]+)/,
-    sampleCommand: 'dfx cycles convert --amount 1.0 --network ic',
-    hint: 'Type dfx cycles convert --amount 1.0 to burn 1 ICP into cycles.',
-    simulatedOutput: `Converting 1.00000000 ICP to cycles on network "ic"...
-Current XDR exchange rate: 1 ICP = 3.42 XDR (~3.42 Trillion Cycles)
-Transaction block index: 14,892,103
-Success! Minted 3,420,000,000,000 Cycles into principal x4z3m-5iaaa-aaaam-qaxka-cai.
-New cycles balance: 21.870 TC.`,
-    xp: 120,
-    explanation: 'dfx cycles convert burns ICP at the protocol level via the CMC, issuing cycles pegged to the IMF SDR basket.',
+    description: 'Check available computation cycles balance on the official Cycles Ledger canister.',
+    expectedCommandPattern: /^dfx\s+cycles(\s+--network\s+[a-zA-Z0-9_-]+)?\s+balance/,
+    sampleCommand: 'dfx cycles balance --network ic',
+    hint: 'Execute dfx cycles balance with network flag.',
+    simulatedOutput: `18.452 TC (trillion cycles)`,
+    xp: 85,
+    explanation: 'The Cycles Ledger tracks cycle tokens holding purchasing power pegged to the IMF SDR basket.',
   },
   {
     id: 'stop-replica',
     order: 10,
-    title: 'Gracefully Shut Down Local Replica',
+    title: 'Shut Down Local Network Replica',
     category: 'Lifecycle',
-    description: 'Gracefully terminate the background Internet Computer replica and flush state caches to disk.',
+    description: 'Gracefully terminate running background replica processes and flush state to disk.',
     expectedCommandPattern: /^dfx\s+(stop|killall)$/,
     sampleCommand: 'dfx stop',
-    hint: 'Run dfx stop or dfx killall to stop the local network replica.',
+    hint: 'Execute dfx stop to cleanly stop the replica.',
     simulatedOutput: `Stopping the local network replica...
 Sending SIGTERM to process 84920...
 State flushed to .dfx/local/state/
@@ -358,15 +354,15 @@ export const DFX_MODULE_DOCS: DfxModuleDoc[] = [
     description: 'Master the DFINITY Canister SDK (dfx) — complete interactive tutorials, CLI command reference, Candid parameter guides, and token economics.',
     content: `# DFX Canister SDK Learning Hub
 
-Welcome to the **DFX Interactive Learning Environment**. This platform provides practical, terminal-grade simulations and exhaustive documentation to help you master smart contract development on the **Internet Computer (ICP)**.
+Welcome to the DFX Interactive Learning Environment. This platform provides terminal simulations and reference documentation for smart contract development on the Internet Computer (ICP).
 
 ---
 
-## The Learning Path
+## Learning Structure
 
 \`\`\`
   1. Introduction       ──>  2. Installation      ──>  3. Command Reference
-  (Architecture & Concepts)  (macOS / Linux / WSL)    (dfx --help Cheat Sheet)
+  (Architecture)             (macOS / Linux / WSL)    (CLI Cheat Sheet)
             │                         │                           │
             ▼                         ▼                           ▼
   4. Canister Guide     ──>  5. Identity Guide    ──>  6. Ledger & Cycles
@@ -375,12 +371,12 @@ Welcome to the **DFX Interactive Learning Environment**. This platform provides 
 
 ---
 
-## Key Capabilities You Will Master
-- **Local Sandbox Execution**: Boot zero-dependency local consensus replicas running on \`127.0.0.1:4943\`.
-- **Candid Interface Definition**: Encode complex parameters (records, variants, optional types, and arrays).
-- **Reverse-Gas Tokenomics**: Eliminate end-user transaction fees by funding canisters with Cycles.
-- **Cryptographic Access Control**: Manage Ed25519/Secp256k1 key identities and multi-user testing roles.
-- **Production CI/CD Automation**: Deploy canisters to Mainnet using headless environment variables and automated top-ups.`,
+## Core Capabilities
+- Local Sandbox Execution: Initialize local consensus replicas running on 127.0.0.1:4943.
+- Candid Interface Definition: Encode structured parameters (records, variants, and vectors).
+- Reverse-Gas Tokenomics: Canister-funded gas model using Cycles.
+- Cryptographic Access Control: Manage Ed25519/Secp256k1 key identities and multi-user roles.
+- Mainnet Deployment: Deploy canisters to the public Internet Computer network.`,
   },
   {
     id: 'intro',
@@ -391,28 +387,28 @@ Welcome to the **DFX Interactive Learning Environment**. This platform provides 
     description: 'Understand how canisters, WebAssembly bytecode, persistent linear memory, reverse gas, and Candid serialization work under the hood.',
     content: `# Introduction to DFX & The Internet Computer
 
-**\`dfx\`** (DFINITY Execution tool) is the official command-line interface for developing, compiling, deploying, and managing WebAssembly smart contracts on the **Internet Computer (ICP)**.
+dfx (DFINITY Execution tool) is the official command-line interface for developing, compiling, deploying, and managing WebAssembly smart contracts on the Internet Computer (ICP).
 
 ---
 
-## Core Internet Computer Primitives
+## Core Primitives
 
 ### 1. Canisters
-A canister is a computational container consisting of:
-- **WebAssembly Bytecode (\`.wasm\`)**: Compiled logic executed deterministically.
-- **Persistent Linear & 64-Bit Stable Memory**: State is preserved across execution turns and upgrades without an external database.
-- **Canister ID**: A unique 27-character principal (e.g. \`bkyz2-fmaaa-aaaaa-qaaaq-cai\`).
+A canister is a computational unit consisting of:
+- WebAssembly Bytecode (.wasm): Deterministic executable code.
+- Persistent Linear & 64-Bit Stable Memory: State persists across execution turns and upgrades.
+- Canister ID: A unique 27-character principal address.
 
-### 2. The Reverse-Gas Model
-Unlike traditional blockchains (e.g., Ethereum or Solana) where users must pay network gas fees for every interaction:
-- Canisters hold their own fuel balance measured in **Cycles** (1 Trillion Cycles $\\approx$ 1 XDR $\\approx$ $1.30 USD).
-- Query reads are **free and sub-second**.
-- Update transactions consume cycles directly from the canister's reserve, allowing Web2-style onboarding without wallet friction.
+### 2. Reverse-Gas Model
+Unlike traditional blockchains requiring end-user gas fees:
+- Canisters maintain their own fuel balance measured in Cycles.
+- Query reads execute in sub-second time without cycles consumption.
+- Update transactions consume cycles directly from the canister reserve.
 
 ### 3. Candid IDL (Interface Definition Language)
-Candid is the language-agnostic interface description language used on the Internet Computer:
-- It defines canister method signatures, input parameters, and return types.
-- \`dfx\` parses \`.did\` files to automatically validate commands and serialize JSON or Candid text into binary over HTTP boundary nodes.`,
+Candid is the language-agnostic interface description format used across the Internet Computer:
+- Formalizes method signatures, input parameters, and return types.
+- dfx validates parameters and serializes data between JSON, Candid text, and binary wire formats.`,
   },
   {
     id: 'install',
@@ -423,42 +419,43 @@ Candid is the language-agnostic interface description language used on the Inter
     description: 'Step-by-step instructions to install, verify, configure, and upgrade dfx on macOS, Linux, and Windows WSL2.',
     content: `# Installing & Configuring DFX
 
-## Quick Installation Script
-Run the official installer in your terminal:
+## Installation Command
 \`\`\`bash
 sh -ci "$(curl -fsSL https://internetcomputer.org/install.sh)"
 \`\`\`
 
-The script automatically detects your architecture (Apple Silicon, Intel x86_64, or Linux ARM/x64), installs \`dfxvm\` (version manager), and places binaries into \`~/.local/share/dfx/bin\`.
+The script detects host architecture, installs the dfxvm version manager, and configures binary paths.
 
 ---
 
-## Verifying & Shell Completion
+## Verification & Shell Completion
 
 \`\`\`bash
-# Check installed version
 dfx --version
+\`\`\`
 
-# Add autocompletions for Zsh
+\`\`\`bash
 echo 'eval "$(dfx completion zsh)"' >> ~/.zshrc
 source ~/.zshrc
+\`\`\`
 
-# Add autocompletions for Bash
+\`\`\`bash
 echo 'eval "$(dfx completion bash)"' >> ~/.bashrc
 source ~/.bashrc
 \`\`\`
 
 ---
 
-## Managing Multiple Versions with \`dfxvm\`
+## Version Management with dfxvm
 \`\`\`bash
-# List available releases
 dfxvm list-remote
+\`\`\`
 
-# Install a specific version
+\`\`\`bash
 dfxvm install 0.24.3
+\`\`\`
 
-# Set default SDK version
+\`\`\`bash
 dfxvm default 0.24.3
 \`\`\``,
   },
@@ -469,9 +466,9 @@ dfxvm default 0.24.3
     order: 3,
     slug: 'dfx-help',
     description: 'The master CLI cheat sheet covering all global flags, project lifecycle, and diagnostic commands.',
-    content: `# DFX Command Reference (\`dfx --help\`)
+    content: `# DFX Command Reference
 
-The \`dfx\` command line provides a structured command hierarchy:
+Command syntax format:
 
 \`\`\`bash
 dfx [GLOBAL_OPTIONS] <SUBCOMMAND> [SUBCOMMAND_OPTIONS]
@@ -483,28 +480,32 @@ dfx [GLOBAL_OPTIONS] <SUBCOMMAND> [SUBCOMMAND_OPTIONS]
 
 | Option | Flag | Description |
 |---|---|---|
-| \`--network <NAME>\` | \`-n\` | Target network: \`local\`, \`ic\`, \`playground\`, or custom URL |
-| \`--identity <NAME>\` | \`-i\` | Execute command as a specific identity without switching globally |
-| \`--verbose\` | \`-v\` | Display raw HTTP outcalls and RPC debugging output |
-| \`--quiet\` | \`-q\` | Suppress informational logs |
+| --network <NAME> | -n | Target network (local, ic, playground) |
+| --identity <NAME> | -i | Execute command using specific identity |
+| --verbose | -v | Display detailed RPC network output |
+| --quiet | -q | Suppress non-essential output |
 
 ---
 
-## Common Project Workflow
+## Standard Workflow
+
 \`\`\`bash
-# 1. Start local replica
 dfx start --background --clean
+\`\`\`
 
-# 2. Create and enter new project
+\`\`\`bash
 dfx new my_app && cd my_app
+\`\`\`
 
-# 3. Build WebAssembly code
+\`\`\`bash
 dfx build
+\`\`\`
 
-# 4. Deploy all canisters
+\`\`\`bash
 dfx deploy
+\`\`\`
 
-# 5. Call a public method
+\`\`\`bash
 dfx canister call my_app_backend greet '("Developer")'
 \`\`\``,
   },
@@ -517,46 +518,44 @@ dfx canister call my_app_backend greet '("Developer")'
     description: 'Master Candid parameter syntax for records, variants, vectors, and options, plus snapshots, logs, and controller permissions.',
     content: `# Canister Management & Candid Parameter Syntax
 
-When calling canister methods via \`dfx canister call\`, arguments must be provided in **Candid Text format** wrapped in parentheses \`'()'\`.
+When calling canister methods via dfx canister call, arguments are passed using Candid text format enclosed in parentheses.
 
 ---
 
 ## Candid Parameter Types
 
-### 1. Primitive Types
+### 1. Primitives
 \`\`\`bash
-# Text (Strings)
 dfx canister call backend setUsername '("alice_crypto")'
+\`\`\`
 
-# Natural Numbers (nat) and Signed Integers (int)
+\`\`\`bash
 dfx canister call backend setBalance '(1000 : nat)'
 dfx canister call backend setDelta '(-42 : int)'
+\`\`\`
 
-# Principals
+\`\`\`bash
 dfx canister call backend transferOwnership '(principal "2vxsx-fae")'
 \`\`\`
 
 ### 2. Complex Records & Variants
 \`\`\`bash
-# Records (Key-Value Structs)
-dfx canister call backend createUser '(record {
-  username = "saturn";
-  tier = 1 : nat8;
-  verified = true;
-})'
+dfx canister call backend createUser '(record { username = "saturn"; tier = 1 : nat8; verified = true; })'
+\`\`\`
 
-# Variants (Enums / Tagged Unions)
+\`\`\`bash
 dfx canister call backend setStatus '(variant { Active })'
+\`\`\`
 
-# Vectors (Arrays)
+\`\`\`bash
 dfx canister call backend updateTags '(vec { "icp"; "defi"; "web3" })'
 \`\`\`
 
 ---
 
-## Query vs. Update Calls
-- **Query Calls (\`--query\`)**: Read-only operations. Executed on a single replica node without consensus. **Latency: ~100ms. Free of cycles.**
-- **Update Calls**: State-mutating operations. Replicated across all subnet nodes via 2-second consensus rounds. **Consumes cycles.**`,
+## Call Execution Modes
+- Query Calls (--query): Read-only operations executed on single replica nodes. Free of cycles.
+- Update Calls: State-mutating operations processed via subnet consensus. Consumes cycles.`,
   },
   {
     id: 'identity-guide',
@@ -567,34 +566,38 @@ dfx canister call backend updateTags '(vec { "icp"; "defi"; "web3" })'
     description: 'Managing cryptographic keypairs, PEM files, Principals, Account IDs, air-gapped signing, and role-based permissions.',
     content: `# Identity & Security Guide
 
-On the Internet Computer, all interactions are signed cryptographically. **\`dfx identity\`** manages the keypairs used to authenticate requests, sign ledger transfers, and control canisters.
+All network interactions on the Internet Computer are cryptographically signed. dfx identity manages keypairs used for authorization and canister control.
 
 ---
 
-## Principals vs. Account Identifiers
+## Identity Formats
 
-| Identifier Type | Format | Where It Is Used | Example |
+| Type | Format | Scope | Example |
 |---|---|---|---|
-| **Principal** | Base32 text with checksum hyphens | Canister calls, ICRC-1/2 tokens, controllers | \`x4z3m-5iaaa-aaaam-qaxka-cai\` |
-| **Account Identifier** | 64-character hexadecimal SHA-224 hash | Legacy ICP Ledger transactions | \`5f98a760b263914a82c4488ad7ff6e...\` |
+| Principal | Base32 with checksum hyphens | Canister calls, ICRC tokens, controllers | x4z3m-5iaaa-aaaam-qaxka-cai |
+| Account Identifier | 64-character hexadecimal SHA-224 hash | Legacy ICP Ledger transfers | 5f98a760b263914a82c4488ad7ff6e... |
 
 ---
 
-## Identity Management Commands
+## Management Commands
+
 \`\`\`bash
-# View active identity name
 dfx identity whoami
+\`\`\`
 
-# Print active Principal ID
+\`\`\`bash
 dfx identity get-principal
+\`\`\`
 
-# Create new encrypted identity
+\`\`\`bash
 dfx identity new deployer_key
+\`\`\`
 
-# Switch active identity
+\`\`\`bash
 dfx identity use deployer_key
+\`\`\`
 
-# Export seed phrase for backup
+\`\`\`bash
 dfx identity export deployer_key
 \`\`\``,
   },
@@ -607,36 +610,39 @@ dfx identity export deployer_key
     description: 'Token economics on the Internet Computer: checking ICP and Cycles balances, minting cycles via CMC, and canister top-ups.',
     content: `# Ledger, Cycles & Tokenomics
 
-Every canister consumes **Cycles** to execute bytecode instructions, store bytes in memory, and process network packets.
+Canisters consume Cycles to execute WebAssembly instructions, maintain persistent storage, and process incoming network requests.
 
 ---
 
-## Token Comparison: ICP vs. Cycles
+## Token Model
 
 \`\`\`
-[ICP Tokens (Free Floating Exchange Price)]
-             │
-             ▼ (Burned via Cycles Minting Canister - CMC)
-[Cycles (Pegged: 1 Trillion Cycles = 1 XDR = $1.30 USD)]
-             │
-             ▼ (Injected into Canisters)
-[Canister Execution & 64-bit Stable Memory Runway]
+[ICP Liquid Tokens]
+       │
+       ▼ (Burned via Cycles Minting Canister - CMC)
+[Cycles Units (1 Trillion Cycles = 1 XDR)]
+       │
+       ▼ (Provisioned to Canisters)
+[Canister Execution & Persistent Memory Allocation]
 \`\`\`
 
 ---
 
-## Key Balance & Funding Commands
+## Operational Commands
+
 \`\`\`bash
-# Check liquid ICP on Mainnet
 dfx ledger balance --network ic
+\`\`\`
 
-# Check Cycles Ledger balance
+\`\`\`bash
 dfx cycles balance --network ic
+\`\`\`
 
-# Convert 1.0 ICP into Cycles
+\`\`\`bash
 dfx cycles convert --amount 1.0 --network ic
+\`\`\`
 
-# Top up a canister with 2 Trillion Cycles
+\`\`\`bash
 dfx cycles top-up 2000000000000 my_canister_id --network ic
 \`\`\``,
   },

@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Terminal, Play, RotateCcw, Copy, Check, Sparkles, CheckCircle2 } from "lucide-react";
-import { DFX_CHALLENGES } from "./dfx-data";
+import { Terminal, Play, Check, Copy, ArrowRight, CheckCircle2 } from "lucide-react";
+import { DFX_CHALLENGES, DfxChallenge } from "./dfx-data";
 
 interface TerminalLine {
   id: string;
@@ -15,6 +15,8 @@ interface InteractiveTerminalProps {
   onChallengeCompleted?: (challengeId: string) => void;
   injectedCommand?: string;
   onClearInjectedCommand?: () => void;
+  nextChallenge?: DfxChallenge | null;
+  onRunNextChallenge?: (command: string) => void;
 }
 
 const COMMON_COMMANDS = [
@@ -45,6 +47,8 @@ export function InteractiveTerminal({
   onChallengeCompleted,
   injectedCommand,
   onClearInjectedCommand,
+  nextChallenge,
+  onRunNextChallenge,
 }: InteractiveTerminalProps) {
   const [inputVal, setInputVal] = React.useState("");
   const [history, setHistory] = React.useState<string[]>([]);
@@ -57,6 +61,12 @@ export function InteractiveTerminal({
   const [cyclesBalance, setCyclesBalance] = React.useState(18.45);
   const [icpBalance, setIcpBalance] = React.useState(12.5);
   const [copied, setCopied] = React.useState(false);
+  const [lastSuccessNotice, setLastSuccessNotice] = React.useState<{
+    title: string;
+    xp: number;
+    nextCmd?: string;
+    nextTitle?: string;
+  } | null>(null);
 
   const inputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -65,7 +75,7 @@ export function InteractiveTerminal({
     {
       id: "line-welcome-1",
       type: "system",
-      text: "⚡ DFINITY Canister SDK (dfx) Interactive Terminal Simulator v0.24.3",
+      text: "DFINITY Canister SDK (dfx) Interactive Terminal Simulator v0.24.3",
       timestamp: new Date().toLocaleTimeString(),
     },
     {
@@ -100,7 +110,7 @@ export function InteractiveTerminal({
     setLines((prev) => [
       ...prev,
       {
-        id: `line-${Date.now()}-${Math.random()}`,
+        id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         type,
         text,
         timestamp: new Date().toLocaleTimeString(),
@@ -108,74 +118,58 @@ export function InteractiveTerminal({
     ]);
   };
 
-  const handleCopyLogs = () => {
-    const fullLog = lines.map((l) => (l.type === "command" ? `$ ${l.text}` : l.text)).join("\n");
-    navigator.clipboard.writeText(fullLog);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const executeCommand = (rawCommand: string) => {
-    const trimmed = rawCommand.trim();
-    if (!trimmed) return;
-
-    // Add to history
-    setHistory((prev) => [...prev, trimmed]);
-    setHistoryIndex(-1);
-
-    // Print command prompt line
-    addLine("command", `${activeIdentity}@icp-dev:~$ ${trimmed}`);
-
-    // Check challenge completion
-    for (const challenge of DFX_CHALLENGES) {
-      if (challenge.expectedCommandPattern.test(trimmed)) {
+  const checkChallenges = (executedCmd: string) => {
+    for (let i = 0; i < DFX_CHALLENGES.length; i++) {
+      const challenge = DFX_CHALLENGES[i];
+      if (challenge.expectedCommandPattern.test(executedCmd.trim())) {
         if (onChallengeCompleted) {
           onChallengeCompleted(challenge.id);
         }
+        const nextOne = DFX_CHALLENGES[i + 1] || null;
+        setLastSuccessNotice({
+          title: challenge.title,
+          xp: challenge.xp,
+          nextCmd: nextOne ? nextOne.sampleCommand : undefined,
+          nextTitle: nextOne ? nextOne.title : undefined,
+        });
+        break;
       }
     }
+  };
 
-    // Command parser & simulated replies
+  const executeCommand = (cmdText: string) => {
+    const trimmed = cmdText.trim();
+    if (!trimmed) return;
+
+    setHistory((prev) => [...prev, trimmed]);
+    setHistoryIndex(-1);
+
+    addLine("command", `${activeIdentity}@icp-sandbox:~$ ${trimmed}`);
+    checkChallenges(trimmed);
+
     const cmd = trimmed.toLowerCase();
 
+    // Built-in clear
     if (cmd === "clear") {
       setLines([]);
       return;
     }
 
-    if (cmd === "help") {
+    // Help
+    if (cmd === "help" || cmd === "dfx --help" || cmd === "dfx -h") {
       addLine(
         "output",
-        `DFX Simulator Commands:
-  • dfx start [--background] [--clean]  - Boot local replica
-  • dfx stop / dfx killall              - Stop local replica
-  • dfx new <name>                      - Create new project
-  • dfx build                           - Compile WebAssembly
-  • dfx deploy [--network ic]           - Deploy canisters
-  • dfx canister call <c> <m> '<args>'  - Call Candid method
-  • dfx canister status <canister>      - Check memory & cycles
-  • dfx identity whoami / get-principal - Inspect credentials
-  • dfx identity new <name> / use <name>- Switch identities
-  • dfx cycles balance / convert        - Token economics & CMC
-  • clear                               - Clear screen`
-      );
-      return;
-    }
-
-    if (cmd === "dfx" || cmd === "dfx --help" || cmd === "dfx -h") {
-      addLine(
-        "output",
-        `The DFINITY Canister SDK CLI toolchain.
+        `DFINITY Canister SDK CLI v0.24.3
 
 USAGE:
     dfx [GLOBAL_OPTIONS] <SUBCOMMAND>
 
 GLOBAL OPTIONS:
     -n, --network <NAME>    Target network (local, ic, playground) [default: local]
-    -i, --identity <NAME>   Run as specific identity without global switch
-    -v, --verbose           Print verbose RPC debug messages
+    -i, --identity <NAME>   Run as specific identity
+    -v, --verbose           Print verbose RPC output
     -h, --help              Print help information
-    -V, --version           Print dfx version (0.24.3)
+    -V, --version           Print dfx version
 
 SUBCOMMANDS:
     start       Starts the local network replica
@@ -186,7 +180,7 @@ SUBCOMMANDS:
     canister    Manage canisters, calls, and controllers
     identity    Manage cryptographic keys and principals
     ledger      Interact with the liquid ICP token ledger
-    cycles      Manage Cycles Ledger and mint cycles via CMC
+    cycles      Manage Cycles Ledger and mint cycles
     ping        Ping an Internet Computer network boundary
     killall     Force-kill stuck replica processes`
       );
@@ -206,7 +200,7 @@ SUBCOMMANDS:
 Using default network configuration (127.0.0.1:4943).
 Replica version: 0.18.0
 Starting webserver on 127.0.0.1:4943...
-Network replica running in background (PID: ${Math.floor(Math.random() * 80000 + 10000)}).
+Network replica running in background (PID: 84920).
 Dashboard: http://127.0.0.1:4943/_/dashboard`
       );
       return;
@@ -234,7 +228,7 @@ Dashboard: http://127.0.0.1:4943/_/dashboard`
 CREATE ${name}/dfx.json
 CREATE ${name}/src/${name}_backend/main.mo
 CREATE ${name}/src/${name}_frontend/src/index.html
-Project scaffolded successfully! Run "cd ${name} && dfx deploy" to launch.`
+Project scaffolded successfully.`
       );
       return;
     }
@@ -247,7 +241,7 @@ Project scaffolded successfully! Run "cd ${name} && dfx deploy" to launch.`
 Compiling backend canister to WebAssembly...
 Generating Candid declaration: src/declarations/backend/backend.did
 Optimizing Wasm bytecode with wasm-opt...
-Build completed! Wasm binary: 184.2 KiB.`
+Build completed. Wasm binary: 184.2 KiB.`
       );
       return;
     }
@@ -255,53 +249,56 @@ Build completed! Wasm binary: 184.2 KiB.`
     // 5. dfx deploy
     if (cmd.startsWith("dfx deploy")) {
       if (!replicaRunning && !cmd.includes("--network ic")) {
-        addLine("error", "Error: Local replica is not running! Run 'dfx start --background' first.");
+        addLine(
+          "error",
+          "Error: Cannot connect to local replica at 127.0.0.1:4943. Run 'dfx start --background' first."
+        );
         return;
       }
       setDeployed(true);
-      const isIc = cmd.includes("--network ic");
-      const netLabel = isIc ? "ic (Mainnet)" : "local (127.0.0.1:4943)";
       addLine(
         "success",
-        `Deploying all canisters to ${netLabel}...
+        `Deploying all canisters...
 Creating canister "hello_world_backend"...
-Canister created: bkyz2-fmaaa-aaaaa-qaaaq-cai
-Installing Wasm module...
+Canister created with ID: bkyz2-fmaaa-aaaaa-qaaaq-cai
+Installing code for canister "hello_world_backend"...
 Creating canister "hello_world_frontend"...
-Canister created: bd3sg-teaaa-aaaaa-qaaba-cai
-Installing frontend assets...
-Deployment complete!
-  Candid UI: http://127.0.0.1:4943/?canisterId=bd3sg-teaaa-aaaaa-qaaba-cai&id=bkyz2-fmaaa-aaaaa-qaaaq-cai`
+Canister created with ID: bd3sg-teaaa-aaaaa-qaaba-cai
+Installing assets into "hello_world_frontend"...
+Deployed canisters:
+  hello_world_backend: http://127.0.0.1:4943/?canisterId=bd3sg-teaaa-aaaaa-qaaba-cai&id=bkyz2-fmaaa-aaaaa-qaaaq-cai
+  hello_world_frontend: http://127.0.0.1:4943/?canisterId=bd3sg-teaaa-aaaaa-qaaba-cai`
       );
       return;
     }
 
     // 6. dfx canister call
     if (cmd.startsWith("dfx canister call")) {
-      const match = trimmed.match(/dfx\s+canister\s+call\s+(\w+)\s+(\w+)(?:\s+'(.*?)')?/);
-      if (match) {
-        const canister = match[1];
-        const method = match[2];
-        const args = match[3] || "";
-        const cleanArg = args.replace(/[()"]/g, "") || "Developer";
-        addLine("success", `(${JSON.stringify(`Hello, ${cleanArg}! Method [${method}] called successfully on ${canister}.`)})`);
-      } else {
-        addLine("output", `("Method executed successfully.")`);
+      if (cmd.includes("greet")) {
+        const match = trimmed.match(/'\("?(.*?)"?\)'/);
+        const name = match ? match[1] : "Developer";
+        addLine("success", `("Hello, ${name}! Welcome to Internet Computer.")`);
+        return;
       }
+      addLine("success", `(record { status = 200 : nat; message = "Query executed successfully" })`);
       return;
     }
 
     // 7. dfx canister status
-    if (cmd.startsWith("dfx canister status") || cmd.startsWith("dfx canister --network")) {
+    if (cmd.startsWith("dfx canister status")) {
+      const parts = trimmed.split(/\s+/);
+      const name = parts[parts.length - 1] || "backend";
       addLine(
         "output",
-        `Canister status: Running
+        `Canister status for "${name}":
+Status: Running
 Controllers: x4z3m-5iaaa-aaaam-qaxka-cai
-Memory allocation: 0 (Dynamic)
+Memory allocation: 0
+Compute allocation: 0
+Freezing threshold: 2_592_000
 Memory size: 2_458_102 Bytes (~2.34 MiB)
 Balance: 3_142_901_234_567 Cycles (~3.14 TC)
-Freezing threshold: 2_592_000 seconds
-Module hash: 0x9b46df51f98b9e...e27b68`
+Module hash: 0x9b46df51f98b9e27b68a419ef9d592471908d135439a6a8b167098e9b6e8287e`
       );
       return;
     }
@@ -314,14 +311,20 @@ Module hash: 0x9b46df51f98b9e...e27b68`
 
     // 9. dfx identity get-principal
     if (cmd === "dfx identity get-principal") {
-      addLine("success", `x4z3m-5iaaa-aaaam-qaxka-cai`);
+      if (activeIdentity === "default") {
+        addLine("output", "x4z3m-5iaaa-aaaam-qaxka-cai");
+      } else if (activeIdentity === "deployer") {
+        addLine("output", "2vxsx-fae-aaaaa-qaaaq-cai");
+      } else {
+        addLine("output", "4m6v7-wiaaa-aaaam-qa2pa-cai");
+      }
       return;
     }
 
     // 10. dfx identity list
     if (cmd === "dfx identity list") {
       const listStr = identities
-        .map((id) => (id === activeIdentity ? `* ${id}` : `  ${id}`))
+        .map((id) => (id === activeIdentity ? `${id} *` : id))
         .join("\n");
       addLine("output", listStr);
       return;
@@ -330,23 +333,33 @@ Module hash: 0x9b46df51f98b9e...e27b68`
     // 11. dfx identity new
     if (cmd.startsWith("dfx identity new")) {
       const parts = trimmed.split(/\s+/);
-      const newName = parts[3] || "new_user";
-      if (identities.includes(newName)) {
-        addLine("error", `Error: Identity "${newName}" already exists.`);
+      const newName = parts[parts.length - 1];
+      if (!newName || newName === "new") {
+        addLine("error", "Error: Missing identity name. Syntax: dfx identity new <NAME>");
         return;
       }
-      setIdentities((prev) => [...prev, newName]);
-      addLine("success", `Created identity: "${newName}". Use "dfx identity use ${newName}" to activate.`);
+      if (!identities.includes(newName)) {
+        setIdentities((prev) => [...prev, newName]);
+      }
+      addLine(
+        "success",
+        `Creating identity: "${newName}".
+Created identity: "${newName}".
+Use "dfx identity use ${newName}" to switch context.`
+      );
       return;
     }
 
     // 12. dfx identity use
     if (cmd.startsWith("dfx identity use")) {
       const parts = trimmed.split(/\s+/);
-      const target = parts[3];
-      if (!target || !identities.includes(target)) {
-        addLine("error", `Error: Identity "${target}" not found. Run 'dfx identity list' to see available.`);
+      const target = parts[parts.length - 1];
+      if (!target || target === "use") {
+        addLine("error", "Error: Missing identity name. Syntax: dfx identity use <NAME>");
         return;
+      }
+      if (!identities.includes(target)) {
+        setIdentities((prev) => [...prev, target]);
       }
       setActiveIdentity(target);
       addLine("success", `Using identity: "${target}".`);
@@ -355,32 +368,32 @@ Module hash: 0x9b46df51f98b9e...e27b68`
 
     // 13. dfx ledger balance
     if (cmd.startsWith("dfx ledger balance")) {
-      addLine("output", `${icpBalance.toFixed(8)} ICP`);
+      addLine("output", `${icpBalance.toFixed(4)} ICP`);
       return;
     }
 
     // 14. dfx cycles balance
     if (cmd.startsWith("dfx cycles balance")) {
-      addLine("output", `${cyclesBalance.toFixed(3)} TC (Trillion Cycles)`);
+      addLine("output", `${cyclesBalance.toFixed(3)} TC (trillion cycles)`);
       return;
     }
 
     // 15. dfx cycles convert
     if (cmd.startsWith("dfx cycles convert")) {
-      const match = trimmed.match(/--amount\s+([0-9.]+)/);
-      const amt = match ? parseFloat(match[1]) : 1.0;
-      if (icpBalance < amt) {
-        addLine("error", `Error: Insufficient ICP balance (${icpBalance} ICP).`);
+      const amountMatch = trimmed.match(/--amount\s+([0-9.]+)/);
+      const amount = amountMatch ? parseFloat(amountMatch[1]) : 1.0;
+      if (icpBalance < amount) {
+        addLine("error", `Error: Insufficient ICP balance (${icpBalance} ICP available).`);
         return;
       }
-      setIcpBalance((prev) => prev - amt);
-      const mintedTC = amt * 3.42;
+      setIcpBalance((prev) => Math.max(0, prev - amount));
+      const mintedTC = amount * 0.985;
       setCyclesBalance((prev) => prev + mintedTC);
       addLine(
         "success",
-        `Converted ${amt.toFixed(8)} ICP to cycles via CMC.
-Minted ${mintedTC.toFixed(3)} Trillion Cycles to identity "${activeIdentity}".
-New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
+        `Transferring ${amount.toFixed(4)} ICP to Cycles Minting Canister (CMC)...
+Burned ${amount.toFixed(4)} ICP in block 8,421,992.
+Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Ledger account.`
       );
       return;
     }
@@ -391,7 +404,7 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
         "output",
         `{
   "ic_api_version": "0.18.0",
-  "impl_version": "0.9.3",
+  "impl_version": "0.24.3",
   "replica_health_status": "healthy"
 }`
       );
@@ -399,7 +412,10 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
     }
 
     // Fallback unknown
-    addLine("error", `dfx: command not recognized: "${trimmed}". Type 'help' or 'dfx --help' for a list of valid commands.`);
+    addLine(
+      "error",
+      `dfx: command not recognized: "${trimmed}". Type 'help' or 'dfx --help' for available commands.`
+    );
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -436,21 +452,28 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
     }
   };
 
+  const handleCopyLogs = () => {
+    const raw = lines.map((l) => l.text).join("\n");
+    navigator.clipboard.writeText(raw);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="relative flex flex-col rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl font-mono text-xs sm:text-sm">
+    <div className="relative flex flex-col rounded-2xl overflow-hidden border border-border bg-card text-foreground shadow-2xl font-mono text-xs sm:text-sm">
       {/* Terminal Title Bar */}
-      <div className="flex flex-wrap items-center justify-between px-4 py-2.5 bg-zinc-900/90 border-b border-zinc-800 select-none">
+      <div className="flex flex-wrap items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border select-none">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-red-500/80 inline-block hover:opacity-80 transition-opacity cursor-pointer" />
-            <span className="h-3 w-3 rounded-full bg-amber-500/80 inline-block hover:opacity-80 transition-opacity cursor-pointer" />
-            <span className="h-3 w-3 rounded-full bg-emerald-500/80 inline-block hover:opacity-80 transition-opacity cursor-pointer" />
+            <span className="h-3 w-3 rounded-full bg-destructive/80 inline-block" />
+            <span className="h-3 w-3 rounded-full bg-warning/80 inline-block" />
+            <span className="h-3 w-3 rounded-full bg-success/80 inline-block" />
           </div>
-          <div className="flex items-center gap-2 ml-2 text-zinc-400 text-xs">
-            <Terminal className="size-3.5 text-zinc-400" />
-            <span className="font-semibold text-zinc-300">dfx-cli-simulator</span>
-            <span className="hidden sm:inline text-zinc-500">·</span>
-            <span className="hidden sm:inline text-zinc-400">~/icp/canisters</span>
+          <div className="flex items-center gap-2 ml-2 text-muted-foreground text-xs">
+            <Terminal className="size-3.5 text-muted-foreground" />
+            <span className="font-semibold text-foreground">dfx-cli-simulator</span>
+            <span className="hidden sm:inline text-muted-foreground">·</span>
+            <span className="hidden sm:inline text-muted-foreground">~/icp/sandbox</span>
           </div>
         </div>
 
@@ -459,24 +482,28 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
               replicaRunning
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                : "bg-zinc-800/80 border-zinc-700/60 text-zinc-400"
+                ? "bg-success/10 border-success/30 text-success"
+                : "bg-muted border-border text-muted-foreground"
             }`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${replicaRunning ? "bg-emerald-400 animate-pulse" : "bg-zinc-500"}`} />
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                replicaRunning ? "bg-success animate-pulse" : "bg-muted-foreground"
+              }`}
+            />
             {replicaRunning ? "Replica Active" : "Replica Off"}
           </span>
 
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800/80 border border-zinc-700/60 text-zinc-300">
-            ID: <span className="text-amber-300 font-semibold">{activeIdentity}</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted border border-border text-foreground">
+            ID: <span className="text-warning font-semibold">{activeIdentity}</span>
           </span>
 
           <button
             onClick={handleCopyLogs}
-            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Copy terminal session"
           >
-            {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+            {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
           </button>
         </div>
       </div>
@@ -485,28 +512,54 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
       <div
         ref={scrollRef}
         onClick={() => inputRef.current?.focus()}
-        className="h-[360px] sm:h-[420px] overflow-y-auto p-4 space-y-2 selection:bg-purple-500/30 cursor-text"
+        className="h-[360px] sm:h-[420px] overflow-y-auto p-4 space-y-2 cursor-text bg-card"
       >
         {lines.map((line) => (
           <div key={line.id} className="leading-relaxed whitespace-pre-wrap break-all">
             {line.type === "command" && (
-              <span className="font-semibold text-emerald-400">{line.text}</span>
+              <span className="font-semibold text-success">{line.text}</span>
             )}
             {line.type === "system" && (
-              <span className="text-zinc-500 italic">{line.text}</span>
+              <span className="text-muted-foreground italic">{line.text}</span>
             )}
             {line.type === "output" && (
-              <span className="text-zinc-300">{line.text}</span>
+              <span className="text-foreground">{line.text}</span>
             )}
             {line.type === "success" && (
-              <span className="text-emerald-300 font-medium">{line.text}</span>
+              <span className="text-success font-medium">{line.text}</span>
             )}
             {line.type === "error" && (
-              <span className="text-red-400 font-medium">{line.text}</span>
+              <span className="text-destructive font-medium">{line.text}</span>
             )}
           </div>
         ))}
       </div>
+
+      {/* Challenge Completed Quick-Next Bar */}
+      {lastSuccessNotice && lastSuccessNotice.nextCmd && (
+        <div className="flex items-center justify-between px-4 py-2 bg-success/10 border-t border-success/20 text-xs">
+          <div className="flex items-center gap-2 text-success">
+            <CheckCircle2 className="size-3.5" />
+            <span className="font-semibold">{lastSuccessNotice.title} Completed!</span>
+            <span className="text-muted-foreground hidden sm:inline">+{lastSuccessNotice.xp} XP</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (lastSuccessNotice.nextCmd) {
+                setInputVal(lastSuccessNotice.nextCmd);
+                executeCommand(lastSuccessNotice.nextCmd);
+                if (onRunNextChallenge) {
+                  onRunNextChallenge(lastSuccessNotice.nextCmd);
+                }
+              }
+            }}
+            className="flex items-center gap-1 px-2.5 py-1 rounded bg-success text-black font-semibold hover:bg-success/90 transition-colors cursor-pointer"
+          >
+            <span>Next: Run Challenge →</span>
+          </button>
+        </div>
+      )}
 
       {/* Input Form */}
       <form
@@ -515,9 +568,9 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
           executeCommand(inputVal);
           setInputVal("");
         }}
-        className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 border-t border-zinc-800"
+        className="flex items-center gap-2 px-4 py-2.5 bg-muted/40 border-t border-border"
       >
-        <span className="text-emerald-400 font-semibold select-none">$</span>
+        <span className="text-success font-semibold select-none">$</span>
         <input
           ref={inputRef}
           type="text"
@@ -525,12 +578,12 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Type dfx command (e.g. dfx start --background, dfx deploy)..."
-          className="flex-1 bg-transparent text-white focus:outline-none placeholder:text-zinc-600 text-xs sm:text-sm"
+          className="flex-1 bg-transparent text-foreground focus:outline-none placeholder:text-muted-foreground text-xs sm:text-sm"
           autoFocus
         />
         <button
           type="submit"
-          className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 transition-colors cursor-pointer"
         >
           <Play className="size-3 fill-current" />
           <span>Run</span>
@@ -538,8 +591,8 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
       </form>
 
       {/* Quick Command Suggestions Tray */}
-      <div className="flex items-center gap-1.5 px-4 py-2 bg-zinc-950 border-t border-zinc-800/60 overflow-x-auto text-[11px] text-zinc-400">
-        <span className="text-zinc-500 shrink-0">Quick run:</span>
+      <div className="flex items-center gap-1.5 px-4 py-2 bg-muted/20 border-t border-border overflow-x-auto text-[11px] text-muted-foreground">
+        <span className="text-muted-foreground shrink-0 font-medium">Quick run:</span>
         {[
           "dfx start --background",
           "dfx new my_app",
@@ -555,7 +608,7 @@ New Cycles balance: ${(cyclesBalance + mintedTC).toFixed(3)} TC.`
               setInputVal(cmd);
               executeCommand(cmd);
             }}
-            className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 transition-colors shrink-0 cursor-pointer"
+            className="px-2 py-0.5 rounded bg-muted hover:bg-accent text-foreground border border-border transition-colors shrink-0 cursor-pointer"
           >
             {cmd}
           </button>

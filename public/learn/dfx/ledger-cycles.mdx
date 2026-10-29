@@ -29,11 +29,8 @@ Every canister on the Internet Computer consumes **Cycles** to pay for CPU instr
 
 ### 1. Check Liquid ICP Balance
 ```bash
-# Check on Mainnet
 dfx ledger balance --network ic
 
-# Output:
-# 12.50000000 ICP
 ```
 
 ### 2. Check Cycles Ledger Balance
@@ -42,8 +39,6 @@ The modern Internet Computer uses the **Cycles Ledger** (`um5iw-rqaaa-aaaaq-qaab
 ```bash
 dfx cycles balance --network ic
 
-# Output:
-# 25.800 TC (Trillion Cycles)
 ```
 
 ---
@@ -53,7 +48,6 @@ dfx cycles balance --network ic
 To send ICP from your active identity to another user's Account Identifier or Principal:
 
 ```bash
-# Transfer 2.5 ICP to an Account Identifier
 dfx ledger transfer --network ic \
   --amount 2.5 \
   --memo 0 \
@@ -69,7 +63,6 @@ The standard ledger transaction fee is $0.0001 \text{ ICP}$ ($10,000 \text{ e8s}
 To mint cycles from your liquid ICP balance, use the `dfx cycles convert` command. It contacts the Cycles Minting Canister (CMC), burns the ICP at the current exchange rate, and deposits the resulting cycles into your cycles ledger account:
 
 ```bash
-# Convert 1.0 ICP into Cycles
 dfx cycles convert --network ic --amount 1.0
 ```
 
@@ -84,7 +77,6 @@ Keep your canisters funded to prevent them from freezing or being evicted from s
 
 ### Top Up Using Cycles Ledger (Recommended)
 ```bash
-# Deposit 2 Trillion Cycles (2,000,000,000,000) into a canister
 dfx cycles top-up --network ic 2000000000000 6vbhm-nqaaa-aaaan-q6muq-cai
 ```
 
@@ -102,10 +94,8 @@ dfx ledger top-up --network ic --amount 0.5 6vbhm-nqaaa-aaaan-q6muq-cai
 On your local replica, you do not need real ICP or mainnet connectivity. You can fabricate cycles out of thin air:
 
 ```bash
-# Add 10 Trillion cycles to a local canister
 dfx ledger fabricate-cycles --canister backend --cycles 10000000000000
 
-# Fabricate for all canisters in dfx.json
 dfx ledger fabricate-cycles --all
 ```
 
@@ -139,7 +129,6 @@ If a network interruption occurred during an ICP-to-cycles top-up, your ICP may 
 
 ```bash
 dfx ledger notify --network ic create-canister <block-height>
-# Or for top-ups:
 dfx ledger notify --network ic top-up <canister-id> <block-height>
 ```
 
