@@ -31,10 +31,10 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 left-0 right-0 z-50 py-3.5 transition-all duration-300",
+        "sticky top-0 left-0 right-0 z-50 py-3.5 transition-all duration-300 bg-background/85 backdrop-blur-md border-b",
         scrolled
-          ? " "
-          : " dark:border-white/5 "
+          ? "border-border/60 shadow-sm"
+          : "border-border/20"
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">

@@ -67,14 +67,13 @@ export default function DfxLearnPage() {
   const handleRunCommand = React.useCallback((command: string) => {
     setInjectedCommand(command);
     setActiveView("playground");
-    window.scrollTo({ top: 120, behavior: "smooth" });
   }, []);
 
   const nextChallenge = DFX_CHALLENGES.find((c) => !completedIds.includes(c.id)) || null;
   const isAllComplete = completedIds.length === DFX_CHALLENGES.length && DFX_CHALLENGES.length > 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground pt-20 sm:pt-24 pb-16">
+    <div className="min-h-screen bg-background text-foreground pt-8 sm:pt-12 pb-20">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header with Navigation and Progress */}
         <LearnHeader
