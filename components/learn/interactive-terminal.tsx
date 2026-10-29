@@ -144,7 +144,7 @@ export function InteractiveTerminal({
     setHistory((prev) => [...prev, trimmed]);
     setHistoryIndex(-1);
 
-    addLine("command", `${activeIdentity}@icp-sandbox:~$ ${trimmed}`);
+    addLine("command", trimmed);
     checkChallenges(trimmed);
 
     const cmd = trimmed.toLowerCase();
@@ -195,7 +195,7 @@ SUBCOMMANDS:
       }
       setReplicaRunning(true);
       addLine(
-        "success",
+        "output",
         `Running dfx start:
 Using default network configuration (127.0.0.1:4943).
 Replica version: 0.18.0
@@ -223,7 +223,7 @@ Dashboard: http://127.0.0.1:4943/_/dashboard`
       const name = parts[2] || "hello_world";
       setProjectCreated(true);
       addLine(
-        "success",
+        "output",
         `Creating new project "${name}"...
 CREATE ${name}/dfx.json
 CREATE ${name}/src/${name}_backend/main.mo
@@ -257,7 +257,7 @@ Build completed. Wasm binary: 184.2 KiB.`
       }
       setDeployed(true);
       addLine(
-        "success",
+        "output",
         `Deploying all canisters...
 Creating canister "hello_world_backend"...
 Canister created with ID: bkyz2-fmaaa-aaaaa-qaaaq-cai
@@ -277,10 +277,10 @@ Deployed canisters:
       if (cmd.includes("greet")) {
         const match = trimmed.match(/'\("?(.*?)"?\)'/);
         const name = match ? match[1] : "Developer";
-        addLine("success", `("Hello, ${name}! Welcome to Internet Computer.")`);
+        addLine("output", `("Hello, ${name}! Welcome to Internet Computer.")`);
         return;
       }
-      addLine("success", `(record { status = 200 : nat; message = "Query executed successfully" })`);
+      addLine("output", `(record { status = 200 : nat; message = "Query executed successfully" })`);
       return;
     }
 
@@ -342,7 +342,7 @@ Module hash: 0x9b46df51f98b9e27b68a419ef9d592471908d135439a6a8b167098e9b6e8287e`
         setIdentities((prev) => [...prev, newName]);
       }
       addLine(
-        "success",
+        "output",
         `Creating identity: "${newName}".
 Created identity: "${newName}".
 Use "dfx identity use ${newName}" to switch context.`
@@ -362,7 +362,7 @@ Use "dfx identity use ${newName}" to switch context.`
         setIdentities((prev) => [...prev, target]);
       }
       setActiveIdentity(target);
-      addLine("success", `Using identity: "${target}".`);
+      addLine("output", `Using identity: "${target}".`);
       return;
     }
 
@@ -390,7 +390,7 @@ Use "dfx identity use ${newName}" to switch context.`
       const mintedTC = amount * 0.985;
       setCyclesBalance((prev) => prev + mintedTC);
       addLine(
-        "success",
+        "output",
         `Transferring ${amount.toFixed(4)} ICP to Cycles Minting Canister (CMC)...
 Burned ${amount.toFixed(4)} ICP in block 8,421,992.
 Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Ledger account.`
@@ -512,21 +512,24 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
       <div
         ref={scrollRef}
         onClick={() => inputRef.current?.focus()}
-        className="h-[360px] sm:h-[420px] overflow-y-auto p-4 space-y-2 cursor-text bg-card"
+        className="h-[360px] sm:h-[420px] overflow-y-auto p-4 space-y-2 cursor-text bg-card font-mono"
       >
         {lines.map((line) => (
           <div key={line.id} className="leading-relaxed whitespace-pre-wrap break-all">
             {line.type === "command" && (
-              <span className="font-semibold text-success">{line.text}</span>
+              <div className="flex items-center gap-1.5 font-medium text-foreground">
+                <span className="text-muted-foreground select-none">{activeIdentity}@icp-sandbox:~$</span>
+                <span>{line.text}</span>
+              </div>
             )}
             {line.type === "system" && (
               <span className="text-muted-foreground italic">{line.text}</span>
             )}
             {line.type === "output" && (
-              <span className="text-foreground">{line.text}</span>
+              <span className="text-foreground/90">{line.text}</span>
             )}
             {line.type === "success" && (
-              <span className="text-success font-medium">{line.text}</span>
+              <span className="text-foreground/90">{line.text}</span>
             )}
             {line.type === "error" && (
               <span className="text-destructive font-medium">{line.text}</span>
@@ -537,11 +540,11 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
 
       {/* Challenge Completed Quick-Next Bar */}
       {lastSuccessNotice && lastSuccessNotice.nextCmd && (
-        <div className="flex items-center justify-between px-4 py-2 bg-success/10 border-t border-success/20 text-xs">
-          <div className="flex items-center gap-2 text-success">
-            <CheckCircle2 className="size-3.5" />
-            <span className="font-semibold">{lastSuccessNotice.title} Completed!</span>
-            <span className="text-muted-foreground hidden sm:inline">+{lastSuccessNotice.xp} XP</span>
+        <div className="flex items-center justify-between px-4 py-2 bg-muted/60 border-t border-border text-xs">
+          <div className="flex items-center gap-2 text-foreground font-medium">
+            <CheckCircle2 className="size-3.5 text-success" />
+            <span>{lastSuccessNotice.title} Completed!</span>
+            <span className="text-muted-foreground text-[11px] hidden sm:inline">+{lastSuccessNotice.xp} XP</span>
           </div>
           <button
             type="button"
@@ -554,7 +557,7 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
                 }
               }
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-success text-black font-semibold hover:bg-success/90 transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
           >
             <span>Next: Run Challenge →</span>
           </button>
@@ -570,7 +573,7 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
         }}
         className="flex items-center gap-2 px-4 py-2.5 bg-muted/40 border-t border-border"
       >
-        <span className="text-success font-semibold select-none">$</span>
+        <span className="text-muted-foreground font-semibold select-none">$</span>
         <input
           ref={inputRef}
           type="text"
