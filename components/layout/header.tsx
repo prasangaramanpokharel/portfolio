@@ -9,14 +9,11 @@ import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-hig
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { name: "Skills", href: "/#skills" },
-  { name: "Projects", href: "/#projects" },
-  { name: "Open Source", href: "/#packages" },
-  { name: "Showcase", href: "/#showcase" },
-  { name: "Blog", href: "/#blog" },
-  { name: "Content", href: "/#content-made" },
-  { name: "Certificates", href: "/#certifications" },
+  { name: "Blog", href: "/blog" },
+  { name: "Learn DFX", href: "/learn/dfx" },
   { name: "Resume", href: "/resume" },
+  { name: "Project", href: "/project" },
+  { name: "Contact", href: "mailto:prasangaramanpokharel@gmail.com" },
 ]
 
 export function Header() {
@@ -36,8 +33,8 @@ export function Header() {
       className={cn(
         "sticky top-0 left-0 right-0 z-50 py-3.5 transition-all duration-300",
         scrolled
-          ? "border-b border-border/40 bg-background/85 backdrop-blur-xl shadow-xs"
-          : "border-b border-white/10 dark:border-white/5 bg-transparent backdrop-blur-xs"
+          ? " "
+          : " dark:border-white/5 "
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">

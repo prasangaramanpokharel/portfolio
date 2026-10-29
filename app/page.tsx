@@ -8,7 +8,6 @@ import { ContentMadeSection } from "@/components/pages/content-made-section"
 import { CertificationsSection } from "@/components/pages/certifications-section"
 import { BlogSection } from "@/components/pages/blog-section"
 import { NewsletterSection } from "@/components/pages/newsletter-section"
-import { ContactSection } from "@/components/pages/contact-section"
 
 export default function HomePage() {
   return (
@@ -23,7 +22,6 @@ export default function HomePage() {
       <CertificationsSection />
       <BlogSection />
       <NewsletterSection />
-      <ContactSection />
     </div>
   )
 }

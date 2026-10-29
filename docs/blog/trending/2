@@ -1,0 +1,54 @@
+**Tailored topic suggestions for prasangapokharel.com.np/blog** (to drive traffic).
+
+Your blog is technical and production-focused: engineering deep-dives, architecture, React/Next.js performance, UI libraries, AI agents, and system patterns. The best traffic-driving topics right now combine **2026 UI/UX design trends** with implementable technical content (code, trade-offs, performance, real-world patterns).
+
+Here are the strongest suggestions ranked by search interest + fit for your style:
+
+### High-Traffic Priority Topics
+
+1. **Implementing Apple’s Liquid Glass (Glassmorphism 2.0) in React & Next.js**  
+   Practical guide to refraction, backdrop filters, accessibility, and performance. Compare pure CSS, SVG filters, and libraries (several React packages exist). Include Core Web Vitals impact.  
+   *Why it ranks:* Hottest visual trend of 2026; developers actively searching for implementations.
+
+2. **Agentic UX Design Patterns for Production Apps (2026)**  
+   How to design interfaces where AI agents act (not just chat). Cover status states, approvals, memory visibility, error recovery, and human-in-the-loop. Tie it to your existing AI & Agents posts.  
+   *Why it ranks:* Strong rise in “agentic UX,” “designing for AI agents,” and “generative UI.”
+
+3. **Bento Grid Layouts in 2026: When They Work (and When They Don’t)**  
+   Technical breakdown of modular card systems in React/Next.js. Accessibility, responsive behavior, performance of complex grids, and real examples from dashboards.  
+   *Why it ranks:* Frequently listed in 2026 UI trend round-ups; practical for product builders.
+
+4. **Designing Multimodal Interfaces (Voice + Touch + Vision) in the Web Stack**  
+   Architecture and UX patterns for products that combine input modes. Include progressive enhancement, fallbacks, and latency considerations.  
+   *Why it ranks:* Major shift beyond pure screen-based UIs.
+
+5. **AI-Native Design Systems: Building Components That Adapt at Runtime**  
+   How to evolve shadcn-style or custom systems so components respond to content/context (or AI). Link to your existing shadcn/animation and component library posts.  
+   *Why it ranks:* Growing interest in adaptive/personalized interfaces and AI design tooling.
+
+### Strong Supporting Topics
+
+6. **Performance Cost of 2026 Visual Trends (Liquid Glass, Motion, Bento) — Benchmarks**  
+   Measure TTFB, INP, and paint costs. Matches your existing style of hard benchmarks (e.g., edge vs static, framework comparisons).
+
+7. **Accessibility & Dark Pattern Regulations in 2026 UI Design**  
+   Practical checklist for consent flows, clearer CTAs, neurodivergent-friendly patterns, and contrast with translucent materials like Liquid Glass.
+
+8. **Machine Experience (MX) Design: Structuring UIs So AI Agents Can Understand Them**  
+   Semantic markup, hierarchy, and content structure for AI crawlers/agents. Complements your agent architecture posts.
+
+9. **Tactile Maximalism vs Minimalism for Gen Z Products — Implementation Guide**  
+   When richer, “touchable” UI elements outperform clean minimalism, with React/CSS techniques and accessibility notes.
+
+10. **Zero-UI and Spatial Design Patterns for Web Developers**  
+    Gesture, eye-tracking concepts, and what web teams can actually ship today (vs pure research).
+
+### Quick Tips to Maximize Traffic
+- Use titles with “2026”, “production”, “benchmark”, or “Next.js/React” — these match both trends and your existing successful posts.
+- Include code, real metrics, or failure modes (your current articles do this well).
+- Add comparison tables or “when to use / when to avoid” sections.
+- Cross-link to your existing posts on React 19, Next.js performance, shadcn alternatives, and AI agents.
+
+**Best starting points right now:** Liquid Glass implementation + Agentic UX patterns. Both have high search volume and perfect overlap with your technical audience.
+
+Want me to expand any of these into a full outline (headings, key sections, and points to cover)? Just name the topic.
