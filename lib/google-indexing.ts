@@ -13,7 +13,7 @@ let cachedKey: ServiceAccountKey | null = null
 function loadServiceAccountKey(): ServiceAccountKey | null {
   if (cachedKey) return cachedKey
 
-  // 1. Try environment variable (e.g. on Vercel)
+  // 1. Primary: Load from environment variable (standard on Vercel / Cloud)
   const envJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
   if (envJson && envJson.trim().length > 0) {
     try {
@@ -24,18 +24,20 @@ function loadServiceAccountKey(): ServiceAccountKey | null {
     }
   }
 
-  // 2. Try local file fallback
-  const candidatePaths = [
-    path.join(process.cwd(), "docs", "seo", "google", "lithe-camp-450404-t4-0b0627465890.json"),
-    path.join(process.cwd(), "google-service-account.json"),
-  ]
+  // 2. Fallback: Only read from filesystem during local development
+  if (process.env.NODE_ENV !== "production") {
+    const candidatePaths = [
+      path.join(process.cwd(), "docs", "seo", "google", "lithe-camp-450404-t4-0b0627465890.json"),
+      path.join(process.cwd(), "google-service-account.json"),
+    ]
 
-  for (const filePath of candidatePaths) {
-    if (fs.existsSync(filePath)) {
+    for (const filePath of candidatePaths) {
       try {
-        const raw = fs.readFileSync(filePath, "utf-8")
-        cachedKey = JSON.parse(raw)
-        return cachedKey
+        if (fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+          const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf-8")
+          cachedKey = JSON.parse(raw)
+          return cachedKey
+        }
       } catch (e) {
         console.warn(`Failed to read service account from ${filePath}:`, e)
       }
