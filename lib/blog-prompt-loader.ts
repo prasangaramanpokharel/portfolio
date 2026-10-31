@@ -2,6 +2,7 @@ import fs from "fs/promises"
 import path from "path"
 import { z } from "zod"
 import { sql } from "@/lib/db"
+import { discoverLiveTrendingTopics, type LiveTrendTopic } from "@/lib/trends/live-trend-discovery"
 
 export interface GeneratedBlogData {
   title: string
@@ -98,11 +99,31 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
 }> {
   // 1. Query existing post titles from database to avoid repeating
   const existingRows = await sql`
-    SELECT title FROM posts ORDER BY id DESC LIMIT 50;
+    SELECT title FROM posts ORDER BY id DESC LIMIT 80;
   `
   const existingTitles = new Set(
     (existingRows as any[]).map((r) => r.title.toLowerCase().trim())
   )
+
+  // 2. Discover Real-time Trending Topics from Google Trends & Twitter / X feeds
+  try {
+    const liveTrends = await discoverLiveTrendingTopics()
+    const matchingLive = liveTrends.find(
+      (t) =>
+        (t.categorySlug === categorySlug || categorySlug === "system-architecture") &&
+        !existingTitles.has(t.title.toLowerCase().trim())
+    )
+
+    if (matchingLive) {
+      console.log(`[Auto-Pilot] Selected live real-time trend: "${matchingLive.title}" (${matchingLive.provider})`)
+      return {
+        topic: `${matchingLive.title}: Technical Architecture & Analysis`,
+        keywords: matchingLive.keywords.join(", "),
+      }
+    }
+  } catch (trendErr) {
+    console.warn("[Auto-Pilot] Live trend discovery fallback:", trendErr)
+  }
 
   const TOPIC_REGISTRY: Record<string, { topic: string; keywords: string }[]> = {
     "system-architecture": [
