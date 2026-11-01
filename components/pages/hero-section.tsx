@@ -7,6 +7,7 @@ import { HeroDock } from "@/components/pages/hero-dock"
 import { Announcement, AnnouncementTitle } from "@/components/ui/announcement"
 import { AnimatedTooltip, type AnimatedTooltipItem } from "@/components/ui/animated-tooltip"
 import { ColorPanelsVisual, ColorPanelsMobileVisual } from "@/components/ui/color-panels-visual"
+import { HeroArchitectureStage } from "@/components/pages/hero-architecture-stage"
 
 const engineeringStack: AnimatedTooltipItem[] = [
   { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect & Full Stack", image: "/pp.png" },
@@ -74,7 +75,7 @@ export function HeroSection() {
                 </Link>
               </Button>
 
-              <Button asChild variant="outline" size="lg" className="h-11 px-5 border-border/80 bg-background/50 backdrop-blur-sm hover:bg-accent/60 font-semibold cursor-pointer">
+              <Button asChild variant="glass" size="lg" className="h-11 px-5 font-semibold cursor-pointer">
                 <Link href="#projects" className="flex items-center gap-2">
                   <Briefcase className="w-4 h-4 text-foreground/80" />
                   <span>Explore Work</span>
@@ -111,9 +112,17 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Side: Cult UI ColorPanels WebGL Shader Visual */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
-            <ColorPanelsVisual />
+          {/* Right Side: Stageshow Live Faux UI Architecture Demo over Ambient WebGL Shader */}
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[360px] sm:min-h-[400px] lg:min-h-[440px]">
+            {/* Ambient shader glow behind the liquid glass stage */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40 scale-105 blur-xs">
+              <ColorPanelsVisual />
+            </div>
+
+            {/* Stageshow live faux UI product window */}
+            <div className="relative z-10 w-full flex items-center justify-center">
+              <HeroArchitectureStage />
+            </div>
           </div>
         </div>
       </div>
