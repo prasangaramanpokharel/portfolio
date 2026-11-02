@@ -1,0 +1,11 @@
+{
+  "id": "fe1f57ec-b129-40fb-b9d3-03f1e980f6f1",
+  "cost": 5,
+  "result": {
+    "seed": 3938822896,
+    "sample": "https://d2ll36l2xcy5hc.cloudfront.net/images/fe1f57ec-b129-40fb-b9d3-03f1e980f6f1.jpeg"
+  },
+  "status": "Ready",
+  "polling_url": "https://api.ephone.ai/flux/v1/get_result?id=fe1f57ec-b129-40fb-b9d3-03f1e980f6f1",
+  "submit_cost": 5
+}

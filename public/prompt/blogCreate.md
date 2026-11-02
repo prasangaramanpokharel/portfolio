@@ -27,7 +27,7 @@ Every article you create must be comprehensive (at least 800 to 1400 words), hig
   "seo_title": "SEO Title under 60 chars",
   "seo_description": "Meta description between 140-160 chars with target keywords",
   "seo_keywords": "comma, separated, keywords",
-  "pexels_query": "3-4 word keyword query for finding a relevant landscape photo on Pexels (e.g. 'server data center network')",
+  "pexels_query": "3-4 specific physical visual keywords describing the article subject matter (e.g. 'golang code concurrency' or 'nvidia gpu hardware' or 'blockchain security')",
   "tags": ["Tag1", "Tag2", "Tag3"]
 }
 ```

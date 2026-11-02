@@ -11,6 +11,7 @@ import {
   executeAiArticleGeneration,
 } from "@/lib/blog-prompt-loader"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
+import { generateCometFluxImage } from "@/lib/comet-image"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -111,20 +112,40 @@ export async function executeAutoPilotPublish(
     // Ensure unique slug by appending short timestamp if needed
     const cleanSlug = `${generated.slug.replace(/[^a-z0-9-]/g, "")}-${Date.now().toString().slice(-4)}`
 
-    // 6. Select high-resolution cover photo from Pexels with attribution
+    // 6. Select high-resolution cover photo: FLUX 2 via CometAPI with Pexels fallback
     let coverImage =
       "https://images.pexels.com/photos/1181263/pexels-photo-1181263.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
     let coverAlt = generated.title
     let coverCredit = "Photo from Pexels"
 
+    // Primary: Generate bespoke, topic-exact 16:9 illustration via CometAPI FLUX 2
+    if (process.env.COMET_API || process.env.COMETAPI_API_KEY) {
+      try {
+        const fluxPrompt = `Modern 3D isometric technical editorial illustration: ${generated.title}, dark obsidian background, glowing emerald and cyan data streams, clean hardware architecture, 8k resolution, cinematic lighting, 16:9 widescreen`
+        const fluxUrl = await generateCometFluxImage({
+          prompt: fluxPrompt,
+          width: 1024,
+          height: 576,
+        })
+        if (fluxUrl) {
+          coverImage = fluxUrl
+          coverAlt = generated.title
+          coverCredit = "AI Generated with FLUX 2 via CometAPI"
+        }
+      } catch (fluxErr) {
+        console.warn("CometAPI FLUX attempt fallback to Pexels:", fluxErr)
+      }
+    }
+
+    // Secondary / Fallback: If FLUX was not used, fetch Pexels with randomized selection
     const pexelsKey = process.env.PEXELS_API_KEY
-    if (pexelsKey) {
+    if (pexelsKey && coverCredit !== "AI Generated with FLUX 2 via CometAPI") {
       try {
         const query = encodeURIComponent(
           generated.pexels_query || targetCategory.name || "software engineering"
         )
         const pexelsRes = await fetch(
-          `https://api.pexels.com/v1/search?query=${query}&orientation=landscape&per_page=5`,
+          `https://api.pexels.com/v1/search?query=${query}&orientation=landscape&per_page=15`,
           {
             headers: { Authorization: pexelsKey },
           }
@@ -133,7 +154,9 @@ export async function executeAutoPilotPublish(
         if (pexelsRes.ok) {
           const pexData = await pexelsRes.json()
           if (pexData.photos && pexData.photos.length > 0) {
-            const chosen = pexData.photos[0]
+            // Pick randomly from the top pool to avoid identical repetitive covers
+            const randomIndex = Math.floor(Math.random() * Math.min(pexData.photos.length, 10))
+            const chosen = pexData.photos[randomIndex] || pexData.photos[0]
             coverImage = chosen.src?.large2x || chosen.src?.large || coverImage
             coverAlt = chosen.alt || generated.title
             coverCredit = `Photo by ${chosen.photographer} on Pexels`
