@@ -3,6 +3,9 @@ import { getBlogSettings, updateBlogSettings } from "@/lib/blog-db"
 import { executeAutoPilotPublish, calculateNextRunDate } from "@/lib/blog-auto-pilot"
 import { syncQStashSchedule, getQStashScheduleStatus } from "@/lib/upstash-scheduler"
 
+// Allow up to 120s for AI reasoning + FLUX 2 image generation without Vercel timeout
+export const maxDuration = 120
+
 export async function GET(req: NextRequest) {
   try {
     const settings = await getBlogSettings()
