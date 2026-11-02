@@ -11,7 +11,7 @@ import {
   executeAiArticleGeneration,
 } from "@/lib/blog-prompt-loader"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
-import { generateCometFluxImage } from "@/lib/comet-image"
+import { generateCometImage } from "@/lib/comet-image"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -112,34 +112,34 @@ export async function executeAutoPilotPublish(
     // Ensure unique slug by appending short timestamp if needed
     const cleanSlug = `${generated.slug.replace(/[^a-z0-9-]/g, "")}-${Date.now().toString().slice(-4)}`
 
-    // 6. Select high-resolution cover photo: FLUX 2 via CometAPI with Pexels fallback
+    // 6. Select high-resolution cover photo: Qwen 3.0 via CometAPI with Pexels fallback
     let coverImage =
       "https://images.pexels.com/photos/1181263/pexels-photo-1181263.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
     let coverAlt = generated.title
     let coverCredit = "Photo from Pexels"
 
-    // Primary: Generate bespoke, topic-exact 16:9 illustration via CometAPI FLUX 2
+    // Primary: Generate bespoke, topic-exact illustration via CometAPI Qwen-Image-3.0 ($0.024)
     if (process.env.COMET_API || process.env.COMETAPI_API_KEY) {
       try {
-        const fluxPrompt = `Modern 3D isometric technical editorial illustration: ${generated.title}, dark obsidian background, glowing emerald and cyan data streams, clean hardware architecture, 8k resolution, cinematic lighting, 16:9 widescreen`
-        const fluxUrl = await generateCometFluxImage({
-          prompt: fluxPrompt,
-          width: 1024,
-          height: 576,
+        const imagePrompt = `Modern 3D isometric technical editorial illustration: ${generated.title}, dark obsidian background, glowing emerald and cyan data streams, clean hardware architecture, 8k resolution, cinematic lighting`
+        const aiImageUrl = await generateCometImage({
+          prompt: imagePrompt,
+          model: "qwen-image-3.0",
+          size: "1024x1024",
         })
-        if (fluxUrl) {
-          coverImage = fluxUrl
+        if (aiImageUrl) {
+          coverImage = aiImageUrl
           coverAlt = generated.title
-          coverCredit = "AI Generated with FLUX 2 via CometAPI"
+          coverCredit = "AI Generated with Qwen 3.0 via CometAPI"
         }
-      } catch (fluxErr) {
-        console.warn("CometAPI FLUX attempt fallback to Pexels:", fluxErr)
+      } catch (cometErr) {
+        console.warn("CometAPI Qwen attempt fallback to Pexels:", cometErr)
       }
     }
 
-    // Secondary / Fallback: If FLUX was not used, fetch Pexels with randomized selection
+    // Secondary / Fallback: If AI generation was not used, fetch Pexels with randomized selection
     const pexelsKey = process.env.PEXELS_API_KEY
-    if (pexelsKey && coverCredit !== "AI Generated with FLUX 2 via CometAPI") {
+    if (pexelsKey && coverCredit !== "AI Generated with Qwen 3.0 via CometAPI") {
       try {
         const query = encodeURIComponent(
           generated.pexels_query || targetCategory.name || "software engineering"
