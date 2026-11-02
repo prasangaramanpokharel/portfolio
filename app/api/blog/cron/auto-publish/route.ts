@@ -3,8 +3,8 @@ import { Receiver } from "@upstash/qstash"
 import { executeAutoPilotPublish } from "@/lib/blog-auto-pilot"
 import { getBlogSettings } from "@/lib/blog-db"
 
-// Allow up to 120s for AI reasoning + FLUX 2 image generation without Vercel timeout
-export const maxDuration = 120
+// Allow up to 300s for AI reasoning + Qwen/FLUX image generation without Vercel timeout
+export const maxDuration = 300
 
 export async function POST(req: NextRequest) {
   try {

@@ -12,6 +12,7 @@ import {
 } from "@/lib/blog-prompt-loader"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
 import { generateCometImage } from "@/lib/comet-image"
+import { buildFormalEditorialPrompt } from "@/lib/image-prompt-engine"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -120,20 +121,30 @@ export async function executeAutoPilotPublish(
 
     // Primary: Generate bespoke, topic-exact illustration via CometAPI Qwen-Image-3.0 ($0.024)
     if (process.env.COMET_API || process.env.COMETAPI_API_KEY) {
+      console.log(`[Auto-Pilot] Formulating formal editorial prompt for: "${generated.title}"`)
       try {
-        const imagePrompt = `Modern 3D isometric technical editorial illustration: ${generated.title}, dark obsidian background, glowing emerald and cyan data streams, clean hardware architecture, 8k resolution, cinematic lighting`
+        const imagePrompt = buildFormalEditorialPrompt({
+          title: generated.title,
+          category: targetCategory.name,
+          keywords: dynamicTopic.keywords,
+        })
+        console.log(`[Auto-Pilot] Master editorial prompt:\n${imagePrompt}`)
         const aiImageUrl = await generateCometImage({
           prompt: imagePrompt,
           model: "qwen-image-3.0",
           size: "1024x1024",
+          timeoutMs: 150000,
         })
         if (aiImageUrl) {
           coverImage = aiImageUrl
           coverAlt = generated.title
           coverCredit = "AI Generated with Qwen 3.0 via CometAPI"
+          console.log(`[Auto-Pilot] ✅ Successfully acquired AI cover image: ${coverImage}`)
+        } else {
+          console.warn("[Auto-Pilot] ⚠️ AI image generation returned empty URL. Falling back to Pexels...")
         }
       } catch (cometErr) {
-        console.warn("CometAPI Qwen attempt fallback to Pexels:", cometErr)
+        console.warn("[Auto-Pilot] CometAPI Qwen attempt fallback to Pexels:", cometErr)
       }
     }
 

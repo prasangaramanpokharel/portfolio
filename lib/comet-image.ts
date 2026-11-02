@@ -24,7 +24,7 @@ export async function generateCometImage(
   const prompt = typeof options === "string" ? options : options.prompt
   const model = (typeof options === "object" && options.model) || "qwen-image-3.0"
   const size = (typeof options === "object" && options.size) || "1024x1024"
-  const timeoutMs = (typeof options === "object" && options.timeoutMs) || 90000
+  const timeoutMs = (typeof options === "object" && options.timeoutMs) || 180000
 
   const apiKey = process.env.COMET_API || process.env.COMETAPI_API_KEY
   if (!apiKey) {
