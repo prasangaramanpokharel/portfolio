@@ -1,8 +1,8 @@
 /**
  * LinkedIn Auto-Publisher Module
  * 
- * Complies with the official LinkedIn REST Posts API (2024 / 2025 specification)
- * and legacy UGC Posts API for publishing high-engagement engineering updates.
+ * Uses official LinkedIn UGC Posts API & REST Posts API to publish
+ * high-engagement engineering updates directly to personal or organizational feeds.
  */
 
 export interface LinkedInPublishOptions {
@@ -74,7 +74,7 @@ function formatLinkedInCommentary(options: LinkedInPublishOptions, articleUrl: s
 }
 
 /**
- * Publishes an article update to LinkedIn using the official REST Posts API.
+ * Publishes an article update to LinkedIn.
  */
 export async function publishToLinkedIn(
   options: LinkedInPublishOptions
@@ -97,49 +97,7 @@ export async function publishToLinkedIn(
   console.log(`[LinkedIn] Dispatching auto-post for: "${options.title}" to author ${authorUrn}...`)
 
   try {
-    // 1. Attempt Modern Versioned REST Posts API (Official Microsoft / LinkedIn Spec)
-    const restPayload: any = {
-      author: authorUrn,
-      commentary,
-      visibility: "PUBLIC",
-      distribution: {
-        feedDistribution: "MAIN_FEED",
-        targetEntities: [],
-        thirdPartyDistributionChannels: [],
-      },
-      lifecycleState: "PUBLISHED",
-      isReshareDisabledByAuthor: false,
-      content: {
-        article: {
-          source: articleUrl,
-          title: options.title,
-          description: options.excerpt || options.title,
-          thumbnail: options.coverImageUrl || undefined,
-        },
-      },
-    }
-
-    const restResponse = await fetch("https://api.linkedin.com/rest/posts", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "X-Restli-Protocol-Version": "2.0.0",
-        "LinkedIn-Version": "202401",
-      },
-      body: JSON.stringify(restPayload),
-    })
-
-    if (restResponse.ok) {
-      const postId = restResponse.headers.get("x-restli-id") || restResponse.headers.get("x-linkedin-id") || "published"
-      console.log(`✅ [LinkedIn] Post published successfully via REST Posts API! ID: ${postId}`)
-      return { success: true, postId }
-    }
-
-    const restError = await restResponse.text()
-    console.warn(`[LinkedIn] REST Posts API failed (${restResponse.status}), attempting fallback to ugcPosts:`, restError)
-
-    // 2. Secondary Fallback: Legacy UGC Posts API
+    // 1. Primary: Official UGC Posts API (Fully supported for w_member_social & organizations)
     const ugcPayload: any = {
       author: authorUrn,
       lifecycleState: "PUBLISHED",
@@ -181,13 +139,55 @@ export async function publishToLinkedIn(
     if (ugcResponse.ok) {
       const ugcJson = await ugcResponse.json()
       const postId = ugcJson.id || "published"
-      console.log(`✅ [LinkedIn] Post published successfully via UGC Posts API! ID: ${postId}`)
+      console.log(`✅ [LinkedIn] Post published successfully! ID: ${postId}`)
       return { success: true, postId }
     }
 
     const ugcError = await ugcResponse.text()
     console.warn(`[LinkedIn] UGC Posts API failed (${ugcResponse.status}):`, ugcError)
-    return { success: false, error: ugcError }
+
+    // 2. Secondary Fallback: Versioned REST Posts API
+    const restPayload: any = {
+      author: authorUrn,
+      commentary,
+      visibility: "PUBLIC",
+      distribution: {
+        feedDistribution: "MAIN_FEED",
+        targetEntities: [],
+        thirdPartyDistributionChannels: [],
+      },
+      lifecycleState: "PUBLISHED",
+      isReshareDisabledByAuthor: false,
+      content: {
+        article: {
+          source: articleUrl,
+          title: options.title,
+          description: options.excerpt || options.title,
+          thumbnail: options.coverImageUrl || undefined,
+        },
+      },
+    }
+
+    const restResponse = await fetch("https://api.linkedin.com/rest/posts", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "X-Restli-Protocol-Version": "2.0.0",
+        "LinkedIn-Version": "202501",
+      },
+      body: JSON.stringify(restPayload),
+    })
+
+    if (restResponse.ok) {
+      const postId = restResponse.headers.get("x-restli-id") || restResponse.headers.get("x-linkedin-id") || "published"
+      console.log(`✅ [LinkedIn] Post published successfully via REST Posts API! ID: ${postId}`)
+      return { success: true, postId }
+    }
+
+    const restError = await restResponse.text()
+    console.warn(`[LinkedIn] REST Posts fallback failed (${restResponse.status}):`, restError)
+    return { success: false, error: ugcError || restError }
   } catch (error: any) {
     console.error("[LinkedIn] Exception while publishing post:", error)
     return { success: false, error: error.message }
