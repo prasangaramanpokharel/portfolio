@@ -13,6 +13,7 @@ import {
 import { notifyGoogleIndex } from "@/lib/google-indexing"
 import { generateCometImage } from "@/lib/comet-image"
 import { buildFormalEditorialPrompt } from "@/lib/image-prompt-engine"
+import { publishToLinkedIn } from "@/lib/linkedin-publisher"
 
 export function calculateNextRunDate(interval: string = "24h"): Date {
   const now = new Date()
@@ -200,6 +201,18 @@ export async function executeAutoPilotPublish(
     const postUrl = `https://prasangapokharel.com.np/blog/${cleanSlug}`
     notifyGoogleIndex(postUrl).catch((indexErr) =>
       console.warn("[Auto-Pilot] Google Indexing notification error:", indexErr)
+    )
+
+    // Instant LinkedIn Auto-Publish
+    publishToLinkedIn({
+      title: generated.title,
+      excerpt: generated.excerpt,
+      slug: cleanSlug,
+      coverImageUrl: coverImage,
+      category: targetCategory.name,
+      tags: generated.tags || [],
+    }).catch((linkedInErr) =>
+      console.warn("[Auto-Pilot] LinkedIn notification error:", linkedInErr)
     )
 
     // 8. Calculate next run interval
