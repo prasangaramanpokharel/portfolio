@@ -70,31 +70,15 @@ export function ColorPanelsMobileVisual({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "pointer-events-none absolute inset-x-0 -bottom-16 -z-10 h-[280px] overflow-hidden lg:hidden opacity-30 bg-transparent",
+        "pointer-events-none absolute inset-x-0 -bottom-16 -z-10 h-[280px] overflow-hidden lg:hidden bg-transparent",
         className
       )}
       data-slot="hero-colorpanels-mobile"
     >
       <div className="from-background via-background/90 absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b to-transparent" />
-      <ColorPanelsShader
-        width={800}
-        height={800}
-        colors={["#ed40b3", "#6ef7cc", "#adfa1e", "#b054de"]}
-        colorBack="#00000000"
-        density={5.03}
-        angle1={0.68}
-        angle2={0.28}
-        length={1.13}
-        edges={true}
-        blur={0.25}
-        fadeIn={0.85}
-        fadeOut={0.3}
-        gradient={0.56}
-        speed={4}
-        scale={0.96}
-        rotation={180}
-        style={{ width: "100%", height: "100%", background: "transparent" }}
-      />
+      <div className="absolute inset-0 flex items-center justify-center opacity-30 blur-3xl pointer-events-none">
+        <div className="w-[300px] h-[300px] rounded-full bg-gradient-to-tr from-[#ed40b3]/40 via-[#6ef7cc]/30 to-[#b054de]/40" />
+      </div>
     </div>
   )
 }

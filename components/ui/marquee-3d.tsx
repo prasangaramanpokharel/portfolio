@@ -144,6 +144,8 @@ export const Marquee3D = (props: Marquee3DProps) => {
                       height={300}
                       src={tile}
                       width={400}
+                      loading="lazy"
+                      decoding="async"
                     />
                   )}
                 </div>

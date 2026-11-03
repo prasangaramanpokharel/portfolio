@@ -57,7 +57,7 @@ export default function ResumePage() {
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-8 border-b border-border/40">
           <div className="relative w-28 h-28 rounded-2xl overflow-hidden ring-4 ring-primary/20 shrink-0 bg-muted shadow-md">
             <Image
-              src="/pp.png"
+              src="/pp.webp"
               alt="Prasanga Raman Pokharel"
               fill
               sizes="112px"

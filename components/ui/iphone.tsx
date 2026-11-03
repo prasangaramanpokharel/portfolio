@@ -60,7 +60,10 @@ export function Iphone({
             muted
             playsInline
             preload="metadata"
-          />
+            aria-label="Showcase demonstration video"
+          >
+            <track kind="captions" />
+          </video>
         </div>
       )}
 

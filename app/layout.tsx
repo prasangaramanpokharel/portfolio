@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { Inter, Geist_Mono } from "next/font/google"
+import Script from "next/script"
 import "./globals.css"
-import "devicon/devicon.min.css"
+import "@/styles/devicon.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     siteName: "Prasanga Pokharel",
     images: [
       {
-        url: "/pp.png",
+        url: "/pp.webp",
         width: 800,
         height: 800,
         alt: "Prasanga Pokharel",
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Prasanga Pokharel | Full Stack Developer",
     description: "Go, Next.js, AI integrations, and Web3 development. Available for projects.",
-    images: ["/pp.png"],
+    images: ["/pp.webp"],
   },
 }
 
@@ -82,7 +83,7 @@ export default function RootLayout({
     name: "Prasanga Raman Pokharel",
     jobTitle: "Full Stack Software Developer",
     url: "https://www.prasangapokharel.com.np/",
-    image: "https://www.prasangapokharel.com.np/pp.png",
+    image: "https://www.prasangapokharel.com.np/pp.webp",
     address: {
       "@type": "PostalAddress",
       addressCountry: "NP",
@@ -122,18 +123,19 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Adcash Publisher Integration (Zone: a6t7t600fk) */}
-        <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js" />
-        <script
-          type="text/javascript"
-          dangerouslySetInnerHTML={{
-            __html: `
-              aclib.runAutoTag({
-                zoneId: 'a6t7t600fk',
-              });
-            `,
-          }}
+        {/* Adcash Publisher Integration - Loaded with lazyOnload to avoid blocking LCP/FCP */}
+        <Script
+          id="aclib"
+          strategy="lazyOnload"
+          src="//acscdn.com/script/aclib.js"
         />
+        <Script id="aclib-init" strategy="lazyOnload">
+          {`
+            if (typeof window !== "undefined" && window.aclib) {
+              window.aclib.runAutoTag({ zoneId: 'a6t7t600fk' });
+            }
+          `}
+        </Script>
       </head>
       <body className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>

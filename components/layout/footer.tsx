@@ -19,9 +19,9 @@ export function Footer() {
 
           {/* Col 2: Navigation */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground/80">
               Navigation
-            </h4>
+            </h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/blog" className="text-muted-foreground hover:text-foreground transition-colors font-medium text-primary/90">
@@ -63,9 +63,9 @@ export function Footer() {
 
           {/* Col 3: Connect */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground/80">
               Connect
-            </h4>
+            </h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <a
@@ -116,14 +116,14 @@ export function Footer() {
               Terms of Service
             </Link>
             <span>•</span>
-            <Link href="/admin" className="text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+            <Link href="/admin" className="text-muted-foreground hover:text-foreground transition-colors">
               Admin
             </Link>
           </div>
         </div>
 
         {/* Ad & Affiliate Disclosure */}
-        <div className="pt-4 text-center sm:text-left text-[11px] text-muted-foreground/60">
+        <div className="pt-4 text-center sm:text-left text-[11px] text-muted-foreground">
           <p>
             Disclosure: This website displays programmatic advertisements via verified advertising partners (Adcash) and may contain technical affiliate references to support server infrastructure.
           </p>

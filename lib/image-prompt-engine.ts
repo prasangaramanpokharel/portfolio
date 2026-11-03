@@ -281,8 +281,8 @@ function loadTemplate(): string {
 
   for (const candidate of candidates) {
     try {
-      if (fs.existsSync(candidate)) {
-        const content = fs.readFileSync(candidate, "utf-8")
+      if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) {
+        const content = fs.readFileSync(/*turbopackIgnore: true*/ candidate, "utf-8")
         const match = content.match(/## Master Editorial Prompt Template([\s\S]*)$/i)
         if (match && match[1].trim()) {
           return match[1].trim()

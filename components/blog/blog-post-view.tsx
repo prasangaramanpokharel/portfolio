@@ -457,7 +457,7 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
               <div className="flex items-center gap-3">
                 <div className="relative size-12 rounded-full overflow-hidden border border-border/60 bg-muted shrink-0">
                   <img
-                    src={post.author_avatar || "/pp.png"}
+                    src={post.author_avatar || "/pp.webp"}
                     alt={post.author_name || "Author"}
                     className="w-full h-full object-cover"
                   />

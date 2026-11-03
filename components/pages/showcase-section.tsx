@@ -8,22 +8,22 @@ import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-hig
 import { Sparkles, Layers } from "lucide-react"
 
 const showcaseScreenshots = [
-  "/showcase/icppay/main.png",
-  "/showcase/nutrinexas/image.png",
-  "/showcase/perai/1.png",
-  "/showcase/Phonesium/1.png",
-  "/showcase/CompAi/1.png",
-  "/showcase/nepalcyberclub/Nepal Cyber CLub.png",
-  "/showcase/Resturant/6.png",
-  "/showcase/sukuna/1.png",
-  "/showcase/icfalcon/image.png",
-  "/showcase/perai/2.png",
-  "/showcase/Phonesium/2.png",
-  "/showcase/CompAi/metallica/1.png",
-  "/showcase/icppay/auth.png",
-  "/showcase/nutrinexas/image copy.png",
-  "/showcase/perai/3.png",
-  "/showcase/Resturant/7.png",
+  "/showcase/icppay/main.webp",
+  "/showcase/nutrinexas/image.webp",
+  "/showcase/perai/1.webp",
+  "/showcase/Phonesium/1.webp",
+  "/showcase/CompAi/1.webp",
+  "/showcase/nepalcyberclub/Nepal Cyber CLub.webp",
+  "/showcase/Resturant/6.webp",
+  "/showcase/sukuna/1.webp",
+  "/showcase/icfalcon/image.webp",
+  "/showcase/perai/2.webp",
+  "/showcase/Phonesium/2.webp",
+  "/showcase/CompAi/metallica/1.webp",
+  "/showcase/icppay/auth.webp",
+  "/showcase/nutrinexas/image copy.webp",
+  "/showcase/perai/3.webp",
+  "/showcase/Resturant/7.webp",
 ]
 
 export function ShowcaseSection() {

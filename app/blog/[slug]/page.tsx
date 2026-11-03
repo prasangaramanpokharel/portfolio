@@ -22,7 +22,7 @@ export async function generateMetadata({
   const title = post.seo_title || post.title
   const description = post.seo_description || post.excerpt
   const canonicalUrl = `https://prasangapokharel.com.np/blog/${post.slug}`
-  const coverImage = post.cover_image || "https://prasangapokharel.com.np/pp.png"
+  const coverImage = post.cover_image || "https://prasangapokharel.com.np/pp.webp"
 
   return {
     title: `${title} | Prasanga Pokharel`,
@@ -99,7 +99,7 @@ export default async function BlogPostPage({
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
-    image: [post.cover_image || "https://prasangapokharel.com.np/pp.png"],
+    image: [post.cover_image || "https://prasangapokharel.com.np/pp.webp"],
     datePublished: post.published_at || post.created_at,
     dateModified: post.updated_at || post.created_at,
     wordCount,
@@ -118,7 +118,7 @@ export default async function BlogPostPage({
       url: "https://prasangapokharel.com.np",
       logo: {
         "@type": "ImageObject",
-        url: "https://prasangapokharel.com.np/pp.png",
+        url: "https://prasangapokharel.com.np/pp.webp",
       },
     },
     mainEntityOfPage: {

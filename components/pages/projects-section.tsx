@@ -34,7 +34,7 @@ const projects: Project[] = [
   {
     title: "Nutri Nexas",
     category: "E-Commerce",
-    image: "/showcase/nutrinexas/image.png",
+    image: "/showcase/nutrinexas/image.webp",
     description: "Full stack modern e-commerce storefront with native eSewa & Khalti payment integration, automated invoice generation, and custom inventory management.",
     tags: ["Next.js", "eSewa & Khalti", "TypeScript", "Tailwind CSS"],
     link: "https://nutrinexas-next.vercel.app/",
@@ -43,7 +43,7 @@ const projects: Project[] = [
   {
     title: "ICPay Wallet",
     category: "Web3 Wallet",
-    image: "/showcase/icppay/main.png",
+    image: "/showcase/icppay/main.webp",
     description: "Decentralized ICP wallet allowing users to transfer tokens using clean human-readable usernames instead of 64-character principals, authenticated via Internet Identity.",
     tags: ["Motoko", "Internet Computer", "Next.js", "Web3"],
     link: "https://icpay.app",
@@ -52,7 +52,7 @@ const projects: Project[] = [
   {
     title: "Perai AI Platform",
     category: "AI Studio",
-    image: "/showcase/perai/1.png",
+    image: "/showcase/perai/1.webp",
     description: "Multi-model AI fine-tuning suite bringing together switchable foundation models, persistent memory vectors, prompt pipelines, and generation analytics.",
     tags: ["AI Orchestration", "LLM", "Next.js", "FastAPI"],
     link: "https://cheapestsmm.space",
@@ -61,7 +61,7 @@ const projects: Project[] = [
   {
     title: "Phonesium Network",
     category: "Crypto Terminal",
-    image: "/showcase/Phonesium/1.png",
+    image: "/showcase/Phonesium/1.webp",
     description: "Cryptocurrency trading and market analysis platform combining a Django service layer with a responsive Next.js frontend and real-time order books.",
     tags: ["Django", "Next.js", "Web3", "Python"],
     link: "https://phonesium.com",
@@ -70,7 +70,7 @@ const projects: Project[] = [
   {
     title: "ICFalcon Framework",
     category: "Motoko Canister",
-    image: "/showcase/icfalcon/image.png",
+    image: "/showcase/icfalcon/image.webp",
     description: "Architectural Motoko framework for building production canisters on the Internet Computer with modular routing, state isolation, and clean design patterns.",
     tags: ["Motoko", "Internet Computer", "npm CLI"],
     link: "https://www.npmjs.com/package/create-icfalcon",
@@ -79,7 +79,7 @@ const projects: Project[] = [
   {
     title: "Metallica Steel Industries",
     category: "Industrial Portal",
-    image: "/showcase/CompAi/metallica/1.png",
+    image: "/showcase/CompAi/metallica/1.webp",
     description: "Industrial product catalog and logistics lead portal for steel fabrication products serving all 77 districts of Nepal.",
     tags: ["Next.js", "Product Catalog", "SEO"],
     link: "https://metallicasteel.com.np/",
@@ -87,7 +87,7 @@ const projects: Project[] = [
   {
     title: "Sukuna Secondary School",
     category: "Institutional CMS",
-    image: "/showcase/sukuna/1.png",
+    image: "/showcase/sukuna/1.webp",
     description: "Government secondary school institutional website with notice boards, staff directory, academic resources, and public bulletins.",
     tags: ["Laravel", "Tailwind CSS", "CMS"],
     link: "https://sukunaschool.edu.np/",
@@ -95,7 +95,7 @@ const projects: Project[] = [
   {
     title: "Nepal Cyber Club",
     category: "Security Platform",
-    image: "/showcase/nepalcyberclub/Nepal Cyber CLub.png",
+    image: "/showcase/nepalcyberclub/Nepal Cyber CLub.webp",
     description: "Cybersecurity community platform featuring event registration, security research papers, vulnerability reports, and technical blogs.",
     tags: ["Cybersecurity", "Frontend", "Community"],
     link: "https://www.nepalcyberclub.com",

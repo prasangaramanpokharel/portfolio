@@ -82,39 +82,39 @@ export interface ShowcaseItem {
 
 export const defaultShowcaseCards: ShowcaseItem[] = [
   {
-    src: "/showcase/icppay/auth.png",
+    src: "/showcase/icppay/auth.webp",
     title: "ICP Pay Wallet",
     caption: "Internet Identity Auth & Login",
     tag: "Motoko + Next.js",
     url: "https://icpay.app",
   },
   {
-    src: "/showcase/icppay/main.png",
+    src: "/showcase/icppay/main.webp",
     title: "ICP Pay Wallet",
     caption: "Wallet Dashboard & Balances",
     tag: "Web3 Infrastructure",
     url: "https://icpay.app",
   },
   {
-    src: "/showcase/perai/1.png",
+    src: "/showcase/perai/1.webp",
     title: "Perai AI Platform",
     caption: "Multi-Model Studio",
     tag: "AI Fine-Tuning",
   },
   {
-    src: "/showcase/perai/2.png",
+    src: "/showcase/perai/2.webp",
     title: "Perai AI Platform",
     caption: "Prompt Testing Playground",
     tag: "LLM Pipeline",
   },
   {
-    src: "/showcase/perai/4.png",
+    src: "/showcase/perai/4.webp",
     title: "Perai AI Platform",
     caption: "Knowledge Vectors & RAG",
     tag: "Vector Search",
   },
   {
-    src: "/showcase/icfalcon/image.png",
+    src: "/showcase/icfalcon/image.webp",
     title: "ICFalcon Framework",
     caption: "Motoko Architecture & Tooling",
     tag: "Motoko Core",
@@ -128,41 +128,41 @@ export const defaultShowcaseCards: ShowcaseItem[] = [
     url: "https://github.com/icfalcon",
   },
   {
-    src: "/showcase/nutrinexas/image.png",
+    src: "/showcase/nutrinexas/image.webp",
     title: "Nutri Nexas Store",
     caption: "High-Conversion Catalog",
     tag: "Next.js + E-Commerce",
     url: "https://nutrinexas-next.vercel.app/",
   },
   {
-    src: "/showcase/nutrinexas/image%20copy.png",
+    src: "/showcase/nutrinexas/image copy.webp",
     title: "Nutri Nexas Store",
     caption: "Local eSewa & Khalti Checkout",
     tag: "Payments Gateway",
     url: "https://nutrinexas-next.vercel.app/",
   },
   {
-    src: "/showcase/Phonesium/1.png",
+    src: "/showcase/Phonesium/1.webp",
     title: "Phonesium Network",
     caption: "Crypto Trading Terminal",
     tag: "Trading System",
     url: "https://phonesium.com",
   },
   {
-    src: "/showcase/Phonesium/2.png",
+    src: "/showcase/Phonesium/2.webp",
     title: "Phonesium Network",
     caption: "Real-Time Order Book",
     tag: "Live Market Tickers",
     url: "https://phonesium.com",
   },
   {
-    src: "/showcase/CompAi/1.png",
+    src: "/showcase/CompAi/1.webp",
     title: "CompAi Enterprise",
     caption: "Operations & Admin Dashboard",
     tag: "Enterprise Portal",
   },
   {
-    src: "/showcase/CompAi/metallica/1.png",
+    src: "/showcase/CompAi/metallica/1.webp",
     title: "Metallica Steel",
     caption: "Industrial Distribution Catalog",
     tag: "Heavy Industry",
@@ -240,6 +240,9 @@ const Carousel = memo(
                   alt={item.title}
                   className="size-full object-cover object-top select-none pointer-events-none"
                   loading="lazy"
+                  decoding="async"
+                  width={400}
+                  height={250}
                 />
 
                 {/* Gradient overlay with caption */}
