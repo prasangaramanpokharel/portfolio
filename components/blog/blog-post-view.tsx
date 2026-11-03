@@ -19,6 +19,7 @@ import { FaGithub, FaXTwitter, FaLinkedin } from "react-icons/fa6"
 import type { Post, Comment } from "@/lib/blog-db"
 import { MarkdownContent } from "@/components/blog/markdown-content"
 import { extractTocFromMarkdown } from "@/lib/markdown-utils"
+import { BlogCopyPageDropdown } from "@/components/blog/blog-copy-page-dropdown"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -193,38 +194,45 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
 
   return (
     <div className="pt-8 sm:pt-12 pb-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Top Header / Breadcrumb navigation */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground mb-6">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border/70 hover:bg-muted text-foreground transition-colors mr-2"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>All Articles</span>
-        </Link>
-
-        {post.category_name && (
+      {/* Top Header / Breadcrumb navigation & Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground">
           <Link
-            href={`/blog?category=${post.category_slug}`}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted/80 text-foreground hover:bg-muted transition-colors"
+            href="/blog"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border/70 hover:bg-muted text-foreground transition-colors mr-2"
           >
-            {post.category_name}
+            <ArrowLeft className="size-3.5" />
+            <span>All Articles</span>
           </Link>
-        )}
 
-        <span className="text-muted-foreground/60">•</span>
+          {post.category_name && (
+            <Link
+              href={`/blog?category=${post.category_slug}`}
+              className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted/80 text-foreground hover:bg-muted transition-colors"
+            >
+              {post.category_name}
+            </Link>
+          )}
 
-        <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
-          <Calendar className="size-3.5" />
-          {formatDate(post.published_at || post.created_at)}
-        </span>
+          <span className="text-muted-foreground/60">•</span>
 
-        <span className="text-muted-foreground/60">•</span>
+          <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
+            <Calendar className="size-3.5" />
+            {formatDate(post.published_at || post.created_at)}
+          </span>
 
-        <span className="flex items-center gap-1 text-muted-foreground text-xs">
-          <Clock className="size-3.5" />
-          {post.reading_time_minutes || 5} min read
-        </span>
+          <span className="text-muted-foreground/60">•</span>
+
+          <span className="flex items-center gap-1 text-muted-foreground text-xs">
+            <Clock className="size-3.5" />
+            {post.reading_time_minutes || 5} min read
+          </span>
+        </div>
+
+        {/* Copy Page Action Dropdown */}
+        <div className="shrink-0 self-start sm:self-auto">
+          <BlogCopyPageDropdown post={post} />
+        </div>
       </div>
 
       {/* Main Headline */}
@@ -277,24 +285,7 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
                 <span>{likes} Likes</span>
               </Button>
 
-              <Button
-                onClick={handleCopyLink}
-                variant="outline"
-                size="sm"
-                className="gap-2 rounded-full"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-500" />
-                    <span className="text-emerald-500">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="size-3.5" />
-                    <span>Copy Link</span>
-                  </>
-                )}
-              </Button>
+              <BlogCopyPageDropdown post={post} />
 
               <Button
                 asChild
