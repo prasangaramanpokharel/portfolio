@@ -249,15 +249,20 @@ export function BlogCopyPageDropdown({ post, className }: BlogCopyPageDropdownPr
     }
   }
 
-  // 2. View/Copy as Markdown
-  const handleCopyMarkdown = async () => {
+  // 2. View/Copy as Markdown (copies to clipboard AND opens raw .md URL in new tab)
+  const handleViewAsMarkdown = async () => {
     try {
       const markdownPayload = getMarkdownContext()
       await navigator.clipboard.writeText(markdownPayload)
       setCopiedMarkdown(true)
-      setTimeout(() => setCopiedMarkdown(false), 2000)
+      setTimeout(() => setCopiedMarkdown(false), 2500)
     } catch {
       // Soft fail
+    }
+
+    // Open clean raw .md endpoint matching shadcn standard (e.g. /blog/[slug].md)
+    if (typeof window !== "undefined") {
+      window.open(`${articleUrl}.md`, "_blank", "noopener,noreferrer")
     }
   }
 
@@ -303,7 +308,7 @@ export function BlogCopyPageDropdown({ post, className }: BlogCopyPageDropdownPr
           >
             {/* 1. View as Markdown */}
             <DropdownMenuItem
-              onClick={handleCopyMarkdown}
+              onClick={handleViewAsMarkdown}
               className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm cursor-pointer hover:bg-muted/80 transition-colors group"
             >
               <div className="size-4 flex items-center justify-center shrink-0 text-muted-foreground group-hover:text-foreground">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { getPostBySlug, getRelatedPosts } from "@/lib/blog-db"
 import { BlogPostView } from "@/components/blog/blog-post-view"
 
@@ -84,6 +84,12 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+
+  if (slug.endsWith(".md")) {
+    const cleanSlug = slug.replace(/\.md$/, "")
+    redirect(`/api/blog/markdown?slug=${cleanSlug}`)
+  }
+
   const post = await getPostBySlug(slug)
 
   if (!post) {

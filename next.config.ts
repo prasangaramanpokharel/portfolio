@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  async rewrites() {
+    return [
+      {
+        source: "/blog/:slug.md",
+        destination: "/api/blog/markdown?slug=:slug",
+      },
+    ]
+  },
 }
 
 export default nextConfig
