@@ -1,8 +1,8 @@
 /**
  * LinkedIn Auto-Publisher Module
  * 
- * Uses official LinkedIn UGC Posts API & REST Posts API to publish
- * high-engagement engineering updates directly to personal or organizational feeds.
+ * Uses official LinkedIn UGC Posts API with Digital Media Assets Upload
+ * to publish full-resolution rich media image updates directly to personal feeds.
  */
 
 export interface LinkedInPublishOptions {
@@ -74,7 +74,96 @@ function formatLinkedInCommentary(options: LinkedInPublishOptions, articleUrl: s
 }
 
 /**
- * Publishes an article update to LinkedIn.
+ * Uploads an image binary directly to LinkedIn's CDN via the Assets API.
+ * Returns the digitalmediaAsset URN (e.g. urn:li:digitalmediaAsset:...) or null on error.
+ */
+async function uploadImageToLinkedIn(
+  imageUrl: string,
+  authorUrn: string,
+  token: string
+): Promise<string | null> {
+  try {
+    console.log(`[LinkedIn] Initiating media upload for image: ${imageUrl}`)
+
+    // 1. Fetch image binary from origin
+    const imgResponse = await fetch(imageUrl, {
+      headers: { "User-Agent": "Portfolio-LinkedIn-Publisher/1.0" },
+    })
+    if (!imgResponse.ok) {
+      console.warn(`[LinkedIn] Failed to fetch image binary from ${imageUrl} (${imgResponse.status})`)
+      return null
+    }
+
+    const contentType = imgResponse.headers.get("content-type") || "image/jpeg"
+    const imageArrayBuffer = await imgResponse.arrayBuffer()
+    const imageBuffer = Buffer.from(imageArrayBuffer)
+
+    // 2. Register upload with LinkedIn Assets API
+    const registerResponse = await fetch("https://api.linkedin.com/v2/assets?action=registerUpload", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "X-Restli-Protocol-Version": "2.0.0",
+      },
+      body: JSON.stringify({
+        registerUploadRequest: {
+          recipes: ["urn:li:digitalmediaRecipe:feedshare-image"],
+          owner: authorUrn,
+          serviceRelationships: [
+            {
+              relationshipType: "OWNER",
+              identifier: "urn:li:userGeneratedContent",
+            },
+          ],
+        },
+      }),
+    })
+
+    if (!registerResponse.ok) {
+      const err = await registerResponse.text()
+      console.warn(`[LinkedIn] Failed to register image upload (${registerResponse.status}):`, err)
+      return null
+    }
+
+    const registerData = await registerResponse.json()
+    const uploadUrl =
+      registerData?.value?.uploadMechanism?.[
+        "com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest"
+      ]?.uploadUrl
+    const assetUrn = registerData?.value?.asset
+
+    if (!uploadUrl || !assetUrn) {
+      console.warn("[LinkedIn] Assets API did not return uploadUrl or asset URN")
+      return null
+    }
+
+    // 3. Upload raw binary to LinkedIn's media upload CDN
+    const uploadResponse = await fetch(uploadUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": contentType.split(";")[0],
+      },
+      body: imageBuffer,
+    })
+
+    if (!uploadResponse.ok && uploadResponse.status !== 201) {
+      const uploadErr = await uploadResponse.text()
+      console.warn(`[LinkedIn] Binary upload to LinkedIn CDN failed (${uploadResponse.status}):`, uploadErr)
+      return null
+    }
+
+    console.log(`✅ [LinkedIn] High-res image uploaded successfully! Asset URN: ${assetUrn}`)
+    return assetUrn
+  } catch (err) {
+    console.warn("[LinkedIn] Exception while uploading image asset:", err)
+    return null
+  }
+}
+
+/**
+ * Publishes an article update to LinkedIn with native rich media image support.
  */
 export async function publishToLinkedIn(
   options: LinkedInPublishOptions
@@ -97,7 +186,23 @@ export async function publishToLinkedIn(
   console.log(`[LinkedIn] Dispatching auto-post for: "${options.title}" to author ${authorUrn}...`)
 
   try {
-    // 1. Primary: Official UGC Posts API (Fully supported for w_member_social & organizations)
+    // Resolve absolute image URL if a cover image is provided
+    let absoluteImageUrl: string | null = null
+    if (options.coverImageUrl) {
+      if (options.coverImageUrl.startsWith("http")) {
+        absoluteImageUrl = options.coverImageUrl
+      } else {
+        absoluteImageUrl = `https://prasangapokharel.com.np${options.coverImageUrl.startsWith("/") ? "" : "/"}${options.coverImageUrl}`
+      }
+    }
+
+    // 1. Upload cover image as native LinkedIn media asset
+    let mediaAssetUrn: string | null = null
+    if (absoluteImageUrl) {
+      mediaAssetUrn = await uploadImageToLinkedIn(absoluteImageUrl, authorUrn, token)
+    }
+
+    // 2. Build UGC Post payload
     const ugcPayload: any = {
       author: authorUrn,
       lifecycleState: "PUBLISHED",
@@ -106,7 +211,11 @@ export async function publishToLinkedIn(
           shareCommentary: {
             text: commentary,
           },
-          shareMediaCategory: options.coverImageUrl ? "ARTICLE" : "NONE",
+          shareMediaCategory: mediaAssetUrn
+            ? "IMAGE"
+            : options.coverImageUrl
+            ? "ARTICLE"
+            : "NONE",
         },
       },
       visibility: {
@@ -114,14 +223,25 @@ export async function publishToLinkedIn(
       },
     }
 
-    if (options.coverImageUrl) {
+    if (mediaAssetUrn) {
+      // True Rich Media Image Post: renders full-bleed high-res image directly in the LinkedIn feed
+      ugcPayload.specificContent["com.linkedin.ugc.ShareContent"].media = [
+        {
+          status: "READY",
+          description: { text: options.excerpt || options.title },
+          media: mediaAssetUrn,
+          title: { text: options.title },
+        },
+      ]
+    } else if (options.coverImageUrl) {
+      // Graceful fallback to Article link preview card if image binary upload fails
       ugcPayload.specificContent["com.linkedin.ugc.ShareContent"].media = [
         {
           status: "READY",
           description: { text: options.excerpt || options.title },
           originalUrl: articleUrl,
           title: { text: options.title },
-          thumbnails: [{ url: options.coverImageUrl }],
+          thumbnails: [{ url: absoluteImageUrl || options.coverImageUrl }],
         },
       ]
     }
@@ -139,55 +259,13 @@ export async function publishToLinkedIn(
     if (ugcResponse.ok) {
       const ugcJson = await ugcResponse.json()
       const postId = ugcJson.id || "published"
-      console.log(`✅ [LinkedIn] Post published successfully! ID: ${postId}`)
+      console.log(`✅ [LinkedIn] Post published successfully with full media! ID: ${postId}`)
       return { success: true, postId }
     }
 
     const ugcError = await ugcResponse.text()
     console.warn(`[LinkedIn] UGC Posts API failed (${ugcResponse.status}):`, ugcError)
-
-    // 2. Secondary Fallback: Versioned REST Posts API
-    const restPayload: any = {
-      author: authorUrn,
-      commentary,
-      visibility: "PUBLIC",
-      distribution: {
-        feedDistribution: "MAIN_FEED",
-        targetEntities: [],
-        thirdPartyDistributionChannels: [],
-      },
-      lifecycleState: "PUBLISHED",
-      isReshareDisabledByAuthor: false,
-      content: {
-        article: {
-          source: articleUrl,
-          title: options.title,
-          description: options.excerpt || options.title,
-          thumbnail: options.coverImageUrl || undefined,
-        },
-      },
-    }
-
-    const restResponse = await fetch("https://api.linkedin.com/rest/posts", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "X-Restli-Protocol-Version": "2.0.0",
-        "LinkedIn-Version": "202501",
-      },
-      body: JSON.stringify(restPayload),
-    })
-
-    if (restResponse.ok) {
-      const postId = restResponse.headers.get("x-restli-id") || restResponse.headers.get("x-linkedin-id") || "published"
-      console.log(`✅ [LinkedIn] Post published successfully via REST Posts API! ID: ${postId}`)
-      return { success: true, postId }
-    }
-
-    const restError = await restResponse.text()
-    console.warn(`[LinkedIn] REST Posts fallback failed (${restResponse.status}):`, restError)
-    return { success: false, error: ugcError || restError }
+    return { success: false, error: ugcError }
   } catch (error: any) {
     console.error("[LinkedIn] Exception while publishing post:", error)
     return { success: false, error: error.message }
