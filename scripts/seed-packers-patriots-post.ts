@@ -56,6 +56,7 @@ async function seedPackersPatriotsPost() {
       slug: post.slug,
       excerpt: post.excerpt,
       categoryName: "Sports & Analytics",
+      content: post.content,
       coverImageUrl: post.cover_image,
       readingTimeMinutes: post.reading_time_minutes || 6,
     })

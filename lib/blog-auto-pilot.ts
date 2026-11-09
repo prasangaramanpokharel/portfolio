@@ -203,18 +203,26 @@ export async function executeAutoPilotPublish(
       console.warn("[Auto-Pilot] Google Indexing notification error:", indexErr)
     )
 
-    // Instant LinkedIn Auto-Publish
-    publishToLinkedIn({
-      title: generated.title,
-      excerpt: generated.excerpt,
-      slug: cleanSlug,
-      coverImageUrl: coverImage,
-      category: targetCategory.name,
-      tags: generated.tags || [],
-      content: generated.content,
-    }).catch((linkedInErr) =>
+    // Instant LinkedIn Auto-Publish (Awaited to ensure media binary upload completes before serverless terminates)
+    try {
+      console.log(`[Auto-Pilot] Broadcasting post "${generated.title}" to LinkedIn with native image...`)
+      const liRes = await publishToLinkedIn({
+        title: generated.title,
+        excerpt: generated.excerpt,
+        slug: cleanSlug,
+        coverImageUrl: coverImage,
+        category: targetCategory.name,
+        tags: generated.tags || [],
+        content: generated.content,
+      })
+      if (liRes.success) {
+        console.log(`[Auto-Pilot] ✅ LinkedIn post published successfully! UGC ID: ${liRes.postId}`)
+      } else {
+        console.warn(`[Auto-Pilot] ⚠️ LinkedIn post skipped or failed: ${liRes.error}`)
+      }
+    } catch (linkedInErr) {
       console.warn("[Auto-Pilot] LinkedIn notification error:", linkedInErr)
-    )
+    }
 
     // 8. Calculate next run interval
     const nextRunDate = calculateNextRunDate(settings.cron_interval || "24h")

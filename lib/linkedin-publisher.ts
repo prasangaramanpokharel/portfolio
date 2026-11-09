@@ -227,7 +227,12 @@ async function uploadImageToLinkedIn(
 
     // 1. Fetch image binary from origin
     const imgResponse = await fetch(imageUrl, {
-      headers: { "User-Agent": "Portfolio-LinkedIn-Publisher/1.0" },
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      },
+      signal: AbortSignal.timeout(30000),
     })
     if (!imgResponse.ok) {
       console.warn(`[LinkedIn] Failed to fetch image binary from ${imageUrl} (${imgResponse.status})`)
