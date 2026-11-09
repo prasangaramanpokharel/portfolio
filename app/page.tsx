@@ -1,6 +1,7 @@
 import { HeroSection } from "@/components/pages/hero-section"
 import { VelocityBanner } from "@/components/pages/velocity-banner"
 import { SkillsSection } from "@/components/pages/skills-section"
+import { PipelineSection } from "@/components/pages/pipeline-section"
 import { ProjectsSection } from "@/components/pages/projects-section"
 import { PackagesSection } from "@/components/pages/packages-section"
 import { ShowcaseSection } from "@/components/pages/showcase-section"
@@ -15,6 +16,7 @@ export default function HomePage() {
       <HeroSection />
       <VelocityBanner />
       <SkillsSection />
+      <PipelineSection />
       <ProjectsSection />
       <PackagesSection />
       <ShowcaseSection />
