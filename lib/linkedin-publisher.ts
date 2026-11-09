@@ -11,7 +11,10 @@ export interface LinkedInPublishOptions {
   slug: string
   coverImageUrl?: string | null
   category?: string
+  categoryName?: string
   tags?: string[]
+  readingTimeMinutes?: number
+  takeaways?: string[]
 }
 
 export interface LinkedInPublishResult {
@@ -20,24 +23,114 @@ export interface LinkedInPublishResult {
   error?: string
 }
 
-/**
- * Extracts and cleans technical hashtags from post metadata.
- */
-function buildHashtags(category?: string, tags?: string[]): string {
-  const set = new Set<string>()
-  set.add("SoftwareEngineering")
-  set.add("SystemArchitecture")
+type TopicCategory = "sports" | "policy" | "design" | "ai" | "engineering"
 
-  if (category) {
-    const cleanCat = category.replace(/[^a-zA-Z0-9]/g, "")
-    if (cleanCat) set.add(cleanCat)
+/**
+ * Detects the core subject area from title, category, and tags.
+ */
+function detectTopic(title: string, category?: string, tags?: string[]): TopicCategory {
+  const text = `${title} ${category || ""} ${(tags || []).join(" ")}`.toLowerCase()
+
+  if (
+    text.includes("vs") ||
+    text.includes("patriots") ||
+    text.includes("packers") ||
+    text.includes("bears") ||
+    text.includes("buccaneers") ||
+    text.includes("cowboys") ||
+    text.includes("colts") ||
+    text.includes("eagles") ||
+    text.includes("giants") ||
+    text.includes("nfl") ||
+    text.includes("football") ||
+    text.includes("barcelona") ||
+    text.includes("lakers") ||
+    text.includes("celtics") ||
+    text.includes("quarterback")
+  ) {
+    return "sports"
   }
+
+  if (
+    text.includes("social security") ||
+    text.includes("cbo") ||
+    text.includes("benefit cut") ||
+    text.includes("trustee") ||
+    text.includes("fiscal") ||
+    text.includes("inflation") ||
+    text.includes("retirement") ||
+    text.includes("policy")
+  ) {
+    return "policy"
+  }
+
+  if (
+    text.includes("design") ||
+    text.includes("ui") ||
+    text.includes("ux") ||
+    text.includes("figma") ||
+    text.includes("template") ||
+    text.includes("icon") ||
+    text.includes("typography") ||
+    text.includes("frontend") ||
+    text.includes("tools for")
+  ) {
+    return "design"
+  }
+
+  if (
+    text.includes("ai") ||
+    text.includes("agent") ||
+    text.includes("llm") ||
+    text.includes("nvidia") ||
+    text.includes("chip") ||
+    text.includes("jensen huang") ||
+    text.includes("model")
+  ) {
+    return "ai"
+  }
+
+  return "engineering"
+}
+
+/**
+ * Extracts and cleans context-relevant hashtags from post metadata.
+ */
+function buildHashtags(topic: TopicCategory, category?: string, tags?: string[]): string {
+  const set = new Set<string>()
 
   if (tags && Array.isArray(tags)) {
     tags.forEach((t) => {
       const clean = t.replace(/[^a-zA-Z0-9]/g, "")
-      if (clean && clean.length > 2) set.add(clean)
+      if (clean && clean.length > 2 && clean.length < 24) set.add(clean)
     })
+  }
+
+  if (category) {
+    const cleanCat = category.replace(/[^a-zA-Z0-9]/g, "")
+    if (cleanCat && cleanCat.length > 2) set.add(cleanCat)
+  }
+
+  // Topic-specific high-signal hashtags
+  if (topic === "sports") {
+    set.add("NFL")
+    set.add("SportsAnalytics")
+    set.add("GameDay")
+  } else if (topic === "policy") {
+    set.add("SocialSecurity")
+    set.add("Economy")
+    set.add("PublicPolicy")
+  } else if (topic === "design") {
+    set.add("UIDesign")
+    set.add("ProductDesign")
+    set.add("WebDevelopment")
+  } else if (topic === "ai") {
+    set.add("ArtificialIntelligence")
+    set.add("TechTrends")
+    set.add("Semiconductors")
+  } else {
+    set.add("SoftwareEngineering")
+    set.add("SystemArchitecture")
   }
 
   return Array.from(set)
@@ -47,24 +140,76 @@ function buildHashtags(category?: string, tags?: string[]): string {
 }
 
 /**
- * Formats a high-engagement LinkedIn engineering post text.
+ * Formats a clean, professional, and topic-specific LinkedIn post caption.
+ * Avoids repetitive rocket emojis and tailors bullet points to actual content.
  */
 function formatLinkedInCommentary(options: LinkedInPublishOptions, articleUrl: string): string {
   const cleanExcerpt = options.excerpt
     ? options.excerpt.replace(/\s+/g, " ").trim()
-    : "In-depth engineering benchmark and architectural breakdown."
+    : "In-depth analysis and technical breakdown."
 
-  const hashtags = buildHashtags(options.category, options.tags)
+  const effectiveCategory = options.category || options.categoryName || ""
+  const topic = detectTopic(options.title, effectiveCategory, options.tags)
+  const hashtags = buildHashtags(topic, effectiveCategory, options.tags)
+
+  // Contextual header prefix (no hardcoded rocket emoji)
+  let headerPrefix = "📌"
+  if (topic === "sports") {
+    headerPrefix = options.title.toLowerCase().includes("barcelona") ? "⚽" : "🏈"
+  } else if (topic === "policy") {
+    headerPrefix = "📊"
+  } else if (topic === "design") {
+    headerPrefix = "🎨"
+  } else if (topic === "ai") {
+    headerPrefix = "🤖"
+  } else {
+    headerPrefix = "💡"
+  }
+
+  // Generate authentic highlights tailored to the topic
+  let highlights: string[] = []
+
+  if (options.takeaways && options.takeaways.length > 0) {
+    highlights = options.takeaways.slice(0, 3).map((t) => `• ${t}`)
+  } else if (topic === "sports") {
+    highlights = [
+      "• Complete box score, turnover margins & quarterback duel metrics",
+      "• Third-down efficiency, red-zone execution & key turning points",
+      "• Tactical schemes & season playoff standing implications",
+    ]
+  } else if (topic === "policy") {
+    highlights = [
+      "• Actuarial projections & trust fund reserve depletion timelines",
+      "• Projected net impact on monthly household retirement income",
+      "• Legislative policy levers & bipartisan reform proposals",
+    ]
+  } else if (topic === "design") {
+    highlights = [
+      "• Curated workflow tools for rapid prototyping & production UI",
+      "• Micro-interaction benchmarks & real-world mobile/web patterns",
+      "• Essential asset libraries, typography decoders & developer utilities",
+    ]
+  } else if (topic === "ai") {
+    highlights = [
+      "• Comprehensive breakdown of breaking industry developments",
+      "• Technical, regulatory, and global supply-chain implications",
+      "• Strategic perspectives on corporate governance & market impact",
+    ]
+  } else {
+    highlights = [
+      "• Production architecture considerations & practical trade-offs",
+      "• System performance, scaling & reliability dynamics",
+      "• Practical implementation patterns & real-world lessons",
+    ]
+  }
 
   return [
-    `🚀 ${options.title}`,
+    `${headerPrefix} ${options.title}`,
     "",
     cleanExcerpt,
     "",
-    "Key architectural insights covered:",
-    "• Production p99 latency & concurrency stress test analysis",
-    "• High-throughput telemetry & infrastructure memory profiling",
-    "• Real-world cloud deployment considerations & trade-offs",
+    "Key insights covered:",
+    ...highlights,
     "",
     `📖 Read the full breakdown:`,
     articleUrl,
