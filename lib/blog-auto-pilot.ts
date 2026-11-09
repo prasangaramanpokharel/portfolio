@@ -211,6 +211,7 @@ export async function executeAutoPilotPublish(
       coverImageUrl: coverImage,
       category: targetCategory.name,
       tags: generated.tags || [],
+      content: generated.content,
     }).catch((linkedInErr) =>
       console.warn("[Auto-Pilot] LinkedIn notification error:", linkedInErr)
     )

@@ -15,6 +15,8 @@ export interface LinkedInPublishOptions {
   tags?: string[]
   readingTimeMinutes?: number
   takeaways?: string[]
+  content?: string
+  customCaption?: string
 }
 
 export interface LinkedInPublishResult {
@@ -111,111 +113,104 @@ function buildHashtags(topic: TopicCategory, category?: string, tags?: string[])
     if (cleanCat && cleanCat.length > 2) set.add(cleanCat)
   }
 
-  // Topic-specific high-signal hashtags
   if (topic === "sports") {
     set.add("NFL")
     set.add("SportsAnalytics")
-    set.add("GameDay")
   } else if (topic === "policy") {
     set.add("SocialSecurity")
     set.add("Economy")
-    set.add("PublicPolicy")
   } else if (topic === "design") {
     set.add("UIDesign")
     set.add("ProductDesign")
-    set.add("WebDevelopment")
   } else if (topic === "ai") {
     set.add("ArtificialIntelligence")
-    set.add("TechTrends")
-    set.add("Semiconductors")
+    set.add("TechNews")
   } else {
     set.add("SoftwareEngineering")
-    set.add("SystemArchitecture")
+    set.add("Tech")
   }
 
   return Array.from(set)
-    .slice(0, 5)
+    .slice(0, 4)
     .map((tag) => `#${tag}`)
     .join(" ")
 }
 
 /**
- * Formats a clean, professional, and topic-specific LinkedIn post caption.
- * Avoids repetitive rocket emojis and tailors bullet points to actual content.
+ * Extracts genuine, non-templated narrative paragraphs directly from the article's content.
+ * Returns only real editorial text, actual match summaries, or architectural explanations.
+ */
+function extractGenuineNarrative(content?: string, excerpt?: string): string[] {
+  if (!content) return []
+
+  const paragraphs = content
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => {
+      if (p.startsWith("#")) return false
+      if (p.startsWith("|")) return false
+      if (p.startsWith("---")) return false
+      if (p.startsWith("```")) return false
+      if (p.startsWith("- [ ]")) return false
+      // Exclude short metadata or title echoes
+      if (p.length < 80) return false
+      return true
+    })
+
+  const selected: string[] = []
+  for (const p of paragraphs) {
+    const clean = p.replace(/\*\*/g, "").replace(/\*/g, "").replace(/\s+/g, " ").trim()
+    // Skip if it duplicates the excerpt
+    if (excerpt && (excerpt.includes(clean.slice(0, 40)) || clean.includes(excerpt.slice(0, 40)))) {
+      continue
+    }
+    selected.push(clean)
+    if (selected.length >= 2) break
+  }
+
+  return selected
+}
+
+/**
+ * Formats a 100% genuine LinkedIn post caption where every sentence comes directly
+ * from the actual article content. Eliminates all dummy templates, fake bullet lists,
+ * and repetitive rocket emojis.
  */
 function formatLinkedInCommentary(options: LinkedInPublishOptions, articleUrl: string): string {
-  const cleanExcerpt = options.excerpt
-    ? options.excerpt.replace(/\s+/g, " ").trim()
-    : "In-depth analysis and technical breakdown."
+  if (options.customCaption && options.customCaption.trim().length > 0) {
+    return options.customCaption.trim()
+  }
+
+  const cleanTitle = options.title.trim()
+  const cleanExcerpt = options.excerpt ? options.excerpt.replace(/\s+/g, " ").trim() : ""
 
   const effectiveCategory = options.category || options.categoryName || ""
-  const topic = detectTopic(options.title, effectiveCategory, options.tags)
+  const topic = detectTopic(cleanTitle, effectiveCategory, options.tags)
   const hashtags = buildHashtags(topic, effectiveCategory, options.tags)
 
-  // Contextual header prefix (no hardcoded rocket emoji)
-  let headerPrefix = "📌"
-  if (topic === "sports") {
-    headerPrefix = options.title.toLowerCase().includes("barcelona") ? "⚽" : "🏈"
-  } else if (topic === "policy") {
-    headerPrefix = "📊"
-  } else if (topic === "design") {
-    headerPrefix = "🎨"
-  } else if (topic === "ai") {
-    headerPrefix = "🤖"
-  } else {
-    headerPrefix = "💡"
+  const parts: string[] = [cleanTitle, ""]
+
+  if (cleanExcerpt) {
+    parts.push(cleanExcerpt, "")
   }
 
-  // Generate authentic highlights tailored to the topic
-  let highlights: string[] = []
-
+  // 1. If explicit author takeaways were supplied, include them
   if (options.takeaways && options.takeaways.length > 0) {
-    highlights = options.takeaways.slice(0, 3).map((t) => `• ${t}`)
-  } else if (topic === "sports") {
-    highlights = [
-      "• Complete box score, turnover margins & quarterback duel metrics",
-      "• Third-down efficiency, red-zone execution & key turning points",
-      "• Tactical schemes & season playoff standing implications",
-    ]
-  } else if (topic === "policy") {
-    highlights = [
-      "• Actuarial projections & trust fund reserve depletion timelines",
-      "• Projected net impact on monthly household retirement income",
-      "• Legislative policy levers & bipartisan reform proposals",
-    ]
-  } else if (topic === "design") {
-    highlights = [
-      "• Curated workflow tools for rapid prototyping & production UI",
-      "• Micro-interaction benchmarks & real-world mobile/web patterns",
-      "• Essential asset libraries, typography decoders & developer utilities",
-    ]
-  } else if (topic === "ai") {
-    highlights = [
-      "• Comprehensive breakdown of breaking industry developments",
-      "• Technical, regulatory, and global supply-chain implications",
-      "• Strategic perspectives on corporate governance & market impact",
-    ]
-  } else {
-    highlights = [
-      "• Production architecture considerations & practical trade-offs",
-      "• System performance, scaling & reliability dynamics",
-      "• Practical implementation patterns & real-world lessons",
-    ]
+    options.takeaways.forEach((t) => {
+      parts.push(t.startsWith("•") ? t : `• ${t}`)
+    })
+    parts.push("")
+  } else if (options.content) {
+    // 2. Otherwise extract genuine paragraphs directly from the article's real text
+    const genuineNarrative = extractGenuineNarrative(options.content, cleanExcerpt)
+    if (genuineNarrative.length > 0) {
+      parts.push(...genuineNarrative, "")
+    }
   }
 
-  return [
-    `${headerPrefix} ${options.title}`,
-    "",
-    cleanExcerpt,
-    "",
-    "Key insights covered:",
-    ...highlights,
-    "",
-    `📖 Read the full breakdown:`,
-    articleUrl,
-    "",
-    hashtags,
-  ].join("\n")
+  parts.push(`Read the full breakdown:`, articleUrl, "", hashtags)
+
+  return parts.join("\n").trim()
 }
 
 /**
