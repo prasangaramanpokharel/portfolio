@@ -123,7 +123,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Adcash Publisher Integration - Loaded with lazyOnload to avoid blocking LCP/FCP */}
+        {/* Adcash Publisher Integration - Safely guarded against race conditions and adblockers */}
         <Script
           id="aclib"
           strategy="lazyOnload"
@@ -131,9 +131,17 @@ export default function RootLayout({
         />
         <Script id="aclib-init" strategy="lazyOnload">
           {`
-            if (typeof window !== "undefined" && window.aclib) {
-              window.aclib.runAutoTag({ zoneId: 'a6t7t600fk' });
-            }
+            (function initAclib(retries) {
+              try {
+                if (typeof window !== "undefined" && window.aclib && typeof window.aclib.runAutoTag === "function") {
+                  window.aclib.runAutoTag({ zoneId: 'a6t7t600fk' });
+                } else if (retries > 0) {
+                  setTimeout(function() { initAclib(retries - 1); }, 250);
+                }
+              } catch (e) {
+                // Silently ignore if blocked by client adblocker
+              }
+            })(12);
           `}
         </Script>
       </head>
