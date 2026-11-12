@@ -159,7 +159,14 @@ function extractGenuineNarrative(content?: string, excerpt?: string): string[] {
 
   const selected: string[] = []
   for (const p of paragraphs) {
-    const clean = p.replace(/\*\*/g, "").replace(/\*/g, "").replace(/\s+/g, " ").trim()
+    const clean = p
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // Strip markdown links [label](url) -> label
+      .replace(/`([^`]+)`/g, "$1") // Strip inline backticks `code` -> code
+      .replace(/\*\*/g, "")
+      .replace(/\*/g, "")
+      .replace(/_{1,2}([^_]+)_{1,2}/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
     // Skip if it duplicates the excerpt
     if (excerpt && (excerpt.includes(clean.slice(0, 40)) || clean.includes(excerpt.slice(0, 40)))) {
       continue
