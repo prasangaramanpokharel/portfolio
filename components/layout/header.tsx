@@ -2,14 +2,18 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Menu, X, ArrowUpRight } from "lucide-react"
+import { Menu, X, ArrowUpRight, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { name: "SkillFullStack", href: "/skillfullstack" },
+  {
+    name: "Skills",
+    href: "/skillfullstack",
+    highlight: true,
+  },
   { name: "Blog", href: "/blog" },
   { name: "Learn DFX", href: "/learn/dfx" },
   { name: "Resume", href: "/resume" },
@@ -60,9 +64,17 @@ export function Header() {
               <MotionHighlightItem key={item.name} value={item.name} asChild>
                 <Link
                   href={item.href}
-                  className="text-xs lg:text-sm font-medium text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-full transition-colors"
+                  className={cn(
+                    "text-xs lg:text-sm font-medium px-3 py-1.5 rounded-full transition-colors inline-flex items-center gap-1.5",
+                    item.highlight
+                      ? "text-primary hover:text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  {item.name}
+                  {item.highlight && (
+                    <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse shrink-0" />
+                  )}
+                  <span>{item.name}</span>
                 </Link>
               </MotionHighlightItem>
             ))}
@@ -127,9 +139,17 @@ export function Header() {
                 key={item.name}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-medium text-foreground/80 hover:text-primary px-3 py-2 rounded-lg hover:bg-accent/40 transition-colors"
+                className={cn(
+                  "text-base font-medium px-3 py-2 rounded-lg transition-colors flex items-center gap-2",
+                  item.highlight
+                    ? "text-primary font-semibold bg-primary/10"
+                    : "text-foreground/80 hover:text-primary hover:bg-accent/40"
+                )}
               >
-                {item.name}
+                {item.highlight && (
+                  <Sparkles className="w-4 h-4 text-primary shrink-0" />
+                )}
+                <span>{item.name}</span>
               </Link>
             ))}
           </nav>
