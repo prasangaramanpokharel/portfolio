@@ -12,6 +12,14 @@ import {
 
 const packages = [
   {
+    name: "skillfullstack",
+    ecosystem: "npm package",
+    iconClass: "devicon-npm-original-wordmark colored text-xl",
+    description: "Production AI Agent Skills Registry & CLI standard. Equips Claude Code, Cursor, and Antigravity with 25+ verified skills, 400+ offline docs, and native slash commands.",
+    tags: ["AI Agent Skills", "CLI", "Next.js 16", "npm"],
+    url: "/skillfullstack",
+  },
+  {
     name: "create-icfalcon",
     ecosystem: "npm package",
     iconClass: "devicon-npm-original-wordmark colored text-xl",

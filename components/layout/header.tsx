@@ -9,6 +9,7 @@ import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-hig
 import { cn } from "@/lib/utils"
 
 const navItems = [
+  { name: "SkillFullStack", href: "/skillfullstack" },
   { name: "Blog", href: "/blog" },
   { name: "Learn DFX", href: "/learn/dfx" },
   { name: "Resume", href: "/resume" },
