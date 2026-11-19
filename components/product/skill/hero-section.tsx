@@ -50,9 +50,7 @@ const AGENT_PLATFORMS = [
   },
   {
     name: "GitHub Copilot",
-    icon: (
-      <i className="devicon-github-original text-xl leading-none" />
-    ),
+    icon: <i className="devicon-github-original text-xl leading-none" />,
   },
 ]
 
@@ -67,11 +65,11 @@ export function SkillHeroSection() {
   }
 
   return (
-    <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/40 bg-background overflow-hidden">
+    <section className="relative pt-10 pb-14 md:pt-16 md:pb-20 border-b border-border/40 bg-background overflow-hidden">
       {/* Subtle background tech grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#8881_1px,transparent_1px),linear-gradient(to_bottom,#8881_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative space-y-10">
         {/* Top Badges & Live Status */}
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-mono font-medium">
@@ -106,22 +104,21 @@ export function SkillHeroSection() {
           </div>
         </div>
 
-        {/* Main Hero Row directly echoing skills.sh aesthetic */}
+        {/* Short, Clean H1 Hero Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Blocky Banner */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="space-y-1 font-mono">
-              <div className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tighter text-foreground uppercase select-none leading-none">
+          {/* Left Blocky Banner with Short, Clean Headline */}
+          <div className="lg:col-span-7 space-y-3 font-mono">
+            <div className="space-y-1">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground uppercase select-none leading-none">
                 SKILLS
-              </div>
-              <div className="text-xs sm:text-sm font-semibold tracking-widest text-primary uppercase">
-                THE OPEN AGENT SKILLS ECOSYSTEM
-              </div>
+              </h1>
+              <p className="text-xs sm:text-sm font-bold tracking-widest text-primary uppercase">
+                The Open Agent Skills Ecosystem
+              </p>
             </div>
 
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
-              Supercharge your AI coding agents with zero-hallucination engineering skills. 
-              Eliminate outdated training cutoffs, deprecated API arguments, and broken code generation with 25+ verified skills, 400+ bundled vendor docs, and native slash commands.
+            <p className="font-sans text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed pt-1">
+              Zero-hallucination engineering skills for AI coding agents. 25 enterprise skills, 400+ bundled vendor docs, and native slash commands for Claude Code, Cursor, Antigravity, and Copilot.
             </p>
           </div>
 
@@ -138,23 +135,23 @@ export function SkillHeroSection() {
         </div>
 
         {/* TRY IT NOW & AVAILABLE AGENTS Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
           {/* Try It Now Box with ShineBorder */}
           <div className="lg:col-span-6 space-y-2">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground block">
               TRY IT NOW
             </span>
 
-            <div className="relative rounded-xl border border-border/80 bg-card overflow-hidden shadow-lg">
+            <div className="relative rounded-xl border border-border/80 bg-card overflow-hidden shadow-sm">
               <ShineBorder
                 borderWidth={1.5}
                 duration={10}
                 shineColor={["#A07CFE", "#6366F1", "#38BDF8"]}
               />
-              <div className="p-3.5 flex items-center justify-between gap-3 font-mono text-xs sm:text-sm bg-muted/30">
-                <div className="flex items-center gap-2.5 overflow-x-auto">
+              <div className="p-3 flex items-center justify-between gap-3 font-mono text-xs sm:text-sm bg-muted/30">
+                <div className="flex items-center gap-2 overflow-x-auto">
                   <span className="text-muted-foreground select-none">$</span>
-                  <span className="text-foreground font-semibold">npx skillfullstack init</span>
+                  <span className="text-foreground font-semibold">{defaultCommand}</span>
                 </div>
 
                 <Button
@@ -183,14 +180,14 @@ export function SkillHeroSection() {
               AVAILABLE FOR THESE AGENTS
             </span>
 
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 py-2.5 px-4 rounded-xl border border-border/40 bg-card/60">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-5 py-2.5 px-4 rounded-xl border border-border/40 bg-card/60">
               {AGENT_PLATFORMS.map((agent) => (
                 <div
                   key={agent.name}
                   className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors group cursor-default"
                   title={agent.name}
                 >
-                  <div className="p-1 rounded group-hover:scale-110 transition-transform">
+                  <div className="p-0.5 rounded group-hover:scale-110 transition-transform">
                     {agent.icon}
                   </div>
                   <span className="text-xs font-mono hidden sm:inline">{agent.name}</span>
