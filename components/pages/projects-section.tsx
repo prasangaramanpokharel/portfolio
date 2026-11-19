@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { ArrowUpRight, ExternalLink, Box, LayoutGrid } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -132,29 +133,33 @@ export function ProjectsSection() {
                 className="flex items-center gap-1"
               >
                 <MotionHighlightItem value="3d" asChild>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setViewMode("3d")}
-                    className={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                    className={`gap-1.5 rounded-full ${
                       viewMode === "3d" ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Box className="size-3.5 text-primary" />
                     <span>3D Pin View</span>
-                  </button>
+                  </Button>
                 </MotionHighlightItem>
 
                 <MotionHighlightItem value="grid" asChild>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setViewMode("grid")}
-                    className={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                    className={`gap-1.5 rounded-full ${
                       viewMode === "grid" ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <LayoutGrid className="size-3.5 text-primary" />
                     <span>Cutout Grid</span>
-                  </button>
+                  </Button>
                 </MotionHighlightItem>
               </MotionHighlight>
             </div>
@@ -180,10 +185,12 @@ export function ProjectsSection() {
               >
                 <div className="flex flex-col h-full space-y-3.5">
                   <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-muted/60 border border-border/40">
-                    <img
+                    <Image
                       src={project.image}
                       alt={`${project.title} screenshot`}
-                      className="w-full h-full object-cover"
+                      fill
+                      unoptimized
+                      className="object-cover"
                     />
                     <div className="absolute top-2 left-2 flex items-center gap-1.5">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary text-primary-foreground shadow-xs">

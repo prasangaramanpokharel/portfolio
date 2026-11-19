@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import {
   Sparkles,
@@ -13,8 +14,6 @@ import {
   Save,
   ArrowLeft,
   RefreshCw,
-  Sliders,
-  ExternalLink,
 } from "lucide-react"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { MarkdownContent } from "@/components/blog/markdown-content"
@@ -23,6 +22,15 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import type { Category } from "@/lib/blog-db"
 
 interface PexelsPhoto {
@@ -114,7 +122,9 @@ export default function AdminBlogCreatePage() {
 
   // Trigger Pexels on load once
   React.useEffect(() => {
-    handleSearchPexels("coding technology minimal desk")
+    queueMicrotask(() => {
+      handleSearchPexels("coding technology minimal desk")
+    })
   }, [])
 
   // Auto-generate slug from title
@@ -176,8 +186,8 @@ export default function AdminBlogCreatePage() {
       const query = generated.pexels_query || aiTopic
       setPexelsQuery(query)
       handleSearchPexels(query)
-    } catch (err: any) {
-      setAiError(err.message || "Failed to generate article")
+    } catch (err: unknown) {
+      setAiError(err instanceof Error ? err.message : "Failed to generate article")
     } finally {
       setIsGeneratingAi(false)
     }
@@ -229,8 +239,8 @@ export default function AdminBlogCreatePage() {
       }
 
       router.push("/admin/blog")
-    } catch (err: any) {
-      setSaveError(err.message || "Error saving post")
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : "Error saving post")
       setIsSaving(false)
     }
   }
@@ -318,25 +328,39 @@ export default function AdminBlogCreatePage() {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-6">
+            <div className="sm:col-span-4">
               <Input
                 value={aiTopic}
                 onChange={(e) => setAiTopic(e.target.value)}
-                placeholder="e.g. 21 Best Free React Components Libraries To Kickstart Projects"
+                placeholder="e.g. 21 Best Free React Components Libraries"
                 className="bg-background/90 text-sm h-10"
               />
             </div>
             <div className="sm:col-span-3">
-              <select
+              <Input
+                value={aiKeywords}
+                onChange={(e) => setAiKeywords(e.target.value)}
+                placeholder="Keywords (e.g. React, Next.js)"
+                className="bg-background/90 text-sm h-10"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Select
                 value={aiTone}
-                onChange={(e) => setAiTone(e.target.value)}
-                className="w-full h-10 px-3 rounded-md border border-input bg-background/90 text-xs sm:text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
+                onValueChange={(val) => {
+                  if (val) setAiTone(val)
+                }}
               >
-                <option value="expert">Tone: Expert & Analytical</option>
-                <option value="tutorial">Tone: Step-by-Step Tutorial</option>
-                <option value="curated">Tone: Curated Showcase</option>
-                <option value="architecture">Tone: System Architecture</option>
-              </select>
+                <SelectTrigger className="w-full h-10 bg-background/90 text-xs sm:text-sm">
+                  <SelectValue placeholder="Tone" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="expert">Expert</SelectItem>
+                  <SelectItem value="tutorial">Tutorial</SelectItem>
+                  <SelectItem value="curated">Showcase</SelectItem>
+                  <SelectItem value="architecture">Architecture</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="sm:col-span-3">
               <Button
@@ -403,16 +427,18 @@ export default function AdminBlogCreatePage() {
                 <div
                   key={photo.id}
                   onClick={() => handleSelectPhoto(photo)}
-                  className={`group relative aspect-video rounded-xl overflow-hidden cursor-pointer border transition-all ${
+                  className={`group relative aspect-video rounded-xl overflow-hidden cursor-pointer border transition-colors ${
                     isSelected
                       ? "ring-2 ring-primary border-primary shadow-md"
                       : "border-border/60 hover:border-primary/50"
                   }`}
                 >
-                  <img
+                  <Image
                     src={photo.src.medium}
                     alt={photo.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    fill
+                    unoptimized
+                    className="object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-center">
                     <span className="text-[10px] text-white font-medium line-clamp-1">
@@ -455,8 +481,8 @@ export default function AdminBlogCreatePage() {
             </div>
 
             {coverImage && (
-              <div className="aspect-video w-full rounded-xl overflow-hidden border border-border/60">
-                <img src={coverImage} alt={coverImageAlt} className="w-full h-full object-cover" />
+              <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border/60">
+                <Image src={coverImage} alt={coverImageAlt} fill unoptimized className="object-cover" />
               </div>
             )}
 
@@ -478,20 +504,22 @@ export default function AdminBlogCreatePage() {
 
               {/* Category */}
               <div className="sm:col-span-4 space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Category *</label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(Number(e.target.value))}
-                  required
-                  className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs sm:text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
+                <Label className="text-xs font-semibold text-foreground">Category *</Label>
+                <Select
+                  value={categoryId ? String(categoryId) : ""}
+                  onValueChange={(val) => setCategoryId(val ? Number(val) : 0)}
                 >
-                  <option value="">Select Category</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full h-9 bg-background text-xs sm:text-sm">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Slug */}
@@ -551,25 +579,33 @@ export default function AdminBlogCreatePage() {
               {/* Publishing & SEO Toggles */}
               <div className="sm:col-span-12 p-4 rounded-xl border border-border/70 bg-card/70 space-y-4">
                 <div className="flex flex-wrap items-center gap-6">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="publish-immediately"
                       checked={published}
-                      onChange={(e) => setPublished(e.target.checked)}
-                      className="size-4 rounded text-primary focus:ring-primary"
+                      onCheckedChange={(c) => setPublished(!!c)}
                     />
-                    <span>Publish Immediately (Visible at /blog/{slug || "slug"})</span>
-                  </label>
+                    <Label
+                      htmlFor="publish-immediately"
+                      className="cursor-pointer text-xs sm:text-sm font-medium"
+                    >
+                      Publish Immediately (Visible at /blog/{slug || "slug"})
+                    </Label>
+                  </div>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="mark-featured"
                       checked={featured}
-                      onChange={(e) => setFeatured(e.target.checked)}
-                      className="size-4 rounded text-primary focus:ring-primary"
+                      onCheckedChange={(c) => setFeatured(!!c)}
                     />
-                    <span>Mark as Featured</span>
-                  </label>
+                    <Label
+                      htmlFor="mark-featured"
+                      className="cursor-pointer text-xs sm:text-sm font-medium"
+                    >
+                      Mark as Featured
+                    </Label>
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3">

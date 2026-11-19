@@ -85,16 +85,17 @@ export async function POST(req: NextRequest) {
       message: "Auto-Pilot published article successfully via scheduled webhook",
       post: result.post,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cron auto-publish webhook error:", error)
+    const message = error instanceof Error ? error.message : "Failed to process auto-publish webhook"
     return NextResponse.json(
-      { error: error.message || "Failed to process auto-publish webhook" },
+      { error: message },
       { status: 500 }
     )
   }
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   // Simple health check endpoint for QStash webhook verification
   const settings = await getBlogSettings()
   return NextResponse.json({

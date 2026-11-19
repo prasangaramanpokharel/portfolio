@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
-  FileText,
   Plus,
   Search,
   Eye,
@@ -13,8 +13,6 @@ import {
   Trash2,
   ExternalLink,
   RefreshCw,
-  Clock,
-  Sparkles,
   Globe,
 } from "lucide-react"
 import type { Post, Category } from "@/lib/blog-db"
@@ -59,21 +57,21 @@ export default function AdminBlogPage() {
       } else {
         alert(json.error || "Failed to index")
       }
-    } catch (err: any) {
-      alert("Error: " + err.message)
+    } catch (err: unknown) {
+      alert("Error: " + (err instanceof Error ? err.message : String(err)))
     } finally {
       setIsIndexing(false)
     }
   }
 
-  const { data, error, isLoading, mutate } = useSWR(
+  const { data, isLoading, mutate } = useSWR(
     "/api/blog/posts?admin=true",
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 10000 }
   )
 
-  const posts: Post[] = data?.posts || []
-  const categories: Category[] = data?.categories || []
+  const posts: Post[] = React.useMemo(() => data?.posts || [], [data?.posts])
+  const categories: Category[] = React.useMemo(() => data?.categories || [], [data?.categories])
 
   const fetchPosts = () => {
     mutate()
@@ -190,12 +188,14 @@ export default function AdminBlogPage() {
               <Globe className="size-4 shrink-0 text-emerald-500" />
               <span>{indexSuccess}</span>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => setIndexSuccess(null)}
-              className="text-muted-foreground hover:text-foreground text-xs"
+              className="text-muted-foreground hover:text-foreground text-xs h-6 px-2"
             >
               Dismiss
-            </button>
+            </Button>
           </div>
         )}
 
@@ -238,29 +238,25 @@ export default function AdminBlogPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-            <button
+          <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+            <Button
+              variant={categoryFilter === "all" ? "default" : "secondary"}
+              size="xs"
               onClick={() => setCategoryFilter("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                categoryFilter === "all"
-                  ? "bg-foreground text-background font-semibold"
-                  : "bg-muted/70 text-muted-foreground hover:bg-muted"
-              }`}
+              className="rounded-full text-xs font-medium whitespace-nowrap h-7"
             >
               All Categories
-            </button>
+            </Button>
             {categories.map((c) => (
-              <button
+              <Button
                 key={c.id}
+                variant={categoryFilter === String(c.id) ? "default" : "secondary"}
+                size="xs"
                 onClick={() => setCategoryFilter(String(c.id))}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  categoryFilter === String(c.id)
-                    ? "bg-foreground text-background font-semibold"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted"
-                }`}
+                className="rounded-full text-xs font-medium whitespace-nowrap h-7"
               >
                 {c.name}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -297,10 +293,12 @@ export default function AdminBlogPage() {
                   <TableRow key={post.id} className="hover:bg-muted/30">
                     <TableCell>
                       <div className="relative size-12 rounded-lg overflow-hidden border border-border/50 bg-muted/30">
-                        <img
+                        <Image
                           src={post.cover_image}
                           alt={post.title}
-                          className="w-full h-full object-cover"
+                          fill
+                          unoptimized
+                          className="object-cover"
                         />
                       </div>
                     </TableCell>
@@ -338,17 +336,19 @@ export default function AdminBlogPage() {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      <button
+                      <Button
+                        variant={post.published ? "secondary" : "outline"}
+                        size="xs"
                         onClick={() => handleTogglePublish(post.id)}
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                        className={`rounded-full text-xs font-medium h-6 px-2.5 ${
                           post.published
-                            ? "bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25"
-                            : "bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
+                            ? "bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 border-0"
+                            : "bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 border-0"
                         }`}
                         title="Click to toggle publish status"
                       >
                         {post.published ? "Published" : "Draft"}
-                      </button>
+                      </Button>
                     </TableCell>
 
                     <TableCell className="text-right">

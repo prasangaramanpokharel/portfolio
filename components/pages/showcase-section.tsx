@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { ThreeDPhotoCarousel } from "@/components/ui/three-d-carousel"
 import { Marquee3D } from "@/components/ui/marquee-3d"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
@@ -55,29 +56,33 @@ export function ShowcaseSection() {
               className="flex items-center gap-1"
             >
               <MotionHighlightItem value="cylinder" asChild>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={() => setViewMode("cylinder")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                  className={`gap-1.5 rounded-full ${
                     viewMode === "cylinder" ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Sparkles className="size-3.5 text-primary" />
                   <span>3D Cylinder</span>
-                </button>
+                </Button>
               </MotionHighlightItem>
 
               <MotionHighlightItem value="marquee" asChild>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={() => setViewMode("marquee")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                  className={`gap-1.5 rounded-full ${
                     viewMode === "marquee" ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Layers className="size-3.5 text-primary" />
                   <span>3D Wall</span>
-                </button>
+                </Button>
               </MotionHighlightItem>
             </MotionHighlight>
           </div>
@@ -85,7 +90,7 @@ export function ShowcaseSection() {
 
         {/* Dynamic Display Area */}
         {viewMode === "cylinder" ? (
-          <div className="w-full max-w-6xl mx-auto transition-all duration-300">
+          <div className="w-full max-w-6xl mx-auto transition-opacity duration-300">
             <ThreeDPhotoCarousel />
           </div>
         ) : (

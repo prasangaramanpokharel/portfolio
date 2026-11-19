@@ -3,15 +3,15 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Search, Sparkles, BookOpen, Clock, Heart, Eye } from "lucide-react"
+import { Search, BookOpen, Clock, Heart } from "lucide-react"
 import type { Post, Category } from "@/lib/blog-db"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 
 interface BlogIndexClientProps {
   initialPosts: Post[]
   categories: Category[]
-  totalCount: number
+  totalCount?: number
 }
 
 function formatDate(dateString: string | null): string {
@@ -31,7 +31,6 @@ function formatDate(dateString: string | null): string {
 export function BlogIndexClient({
   initialPosts,
   categories,
-  totalCount,
 }: BlogIndexClientProps) {
   const [activeCategory, setActiveCategory] = React.useState<string>("all")
   const [searchQuery, setSearchQuery] = React.useState<string>("")
@@ -69,51 +68,47 @@ export function BlogIndexClient({
       <div className="space-y-4 mb-10">
         <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {/* "All" Pill */}
-          <button
+          <Button
+            variant={activeCategory === "all" ? "default" : "secondary"}
+            size="sm"
             onClick={() => setActiveCategory("all")}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
-              activeCategory === "all"
-                ? "bg-foreground text-background shadow-xs font-semibold"
-                : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+            className="rounded-full gap-2 text-xs sm:text-sm font-medium"
           >
             <span>All</span>
             <span
               className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
                 activeCategory === "all"
-                  ? "bg-background text-foreground"
-                  : "bg-background/80 text-muted-foreground"
+                  ? "bg-primary-foreground text-primary"
+                  : "bg-background text-muted-foreground"
               }`}
             >
               {allCount}
             </span>
-          </button>
+          </Button>
 
           {/* Individual Category Pills with Post Counts */}
           {categories.map((cat) => {
             const isActive = activeCategory === cat.slug
             const count = cat.post_count ?? 0
             return (
-              <button
+              <Button
                 key={cat.id}
+                variant={isActive ? "default" : "secondary"}
+                size="sm"
                 onClick={() => setActiveCategory(cat.slug)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
-                  isActive
-                    ? "bg-foreground text-background shadow-xs font-semibold"
-                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+                className="rounded-full gap-2 text-xs sm:text-sm font-medium whitespace-nowrap"
               >
                 <span>{cat.name}</span>
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
                     isActive
-                      ? "bg-background text-foreground"
-                      : "bg-background/80 text-muted-foreground"
+                      ? "bg-primary-foreground text-primary"
+                      : "bg-background text-muted-foreground"
                   }`}
                 >
                   {count}
                 </span>
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -125,15 +120,17 @@ export function BlogIndexClient({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search articles by title, topic, or keyword..."
-            className="pl-9 h-10 bg-muted/30 border-border/60 text-sm focus-visible:ring-primary/40 rounded-xl"
+            className="pl-9 pr-14 h-10 bg-muted/30 border-border/60 text-sm focus-visible:ring-primary/40 rounded-xl"
           />
           {searchQuery && (
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground h-6 px-2"
             >
               Clear
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -152,18 +149,19 @@ export function BlogIndexClient({
           {filteredPosts.map((post) => (
             <article
               key={post.id}
-              className="group flex flex-col rounded-xl overflow-hidden transition-all duration-200"
+              className="group flex flex-col rounded-xl overflow-hidden transition-colors duration-200"
             >
               {/* Cover Image Container */}
               <Link
                 href={`/blog/${post.slug}`}
                 className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted/40 block"
               >
-                <img
+                <Image
                   src={post.cover_image}
                   alt={post.cover_image_alt || post.title}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                  loading="lazy"
+                  fill
+                  unoptimized
+                  className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
                 {post.category_name && (
                   <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-background/90 text-foreground backdrop-blur-md shadow-xs">

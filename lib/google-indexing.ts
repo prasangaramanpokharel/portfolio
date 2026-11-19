@@ -5,7 +5,7 @@ import path from "path"
 interface ServiceAccountKey {
   client_email: string
   private_key: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
 let cachedKey: ServiceAccountKey | null = null
@@ -93,7 +93,7 @@ async function getGoogleAccessToken(key: ServiceAccountKey): Promise<string> {
 export async function notifyGoogleIndex(
   url: string,
   type: "URL_UPDATED" | "URL_DELETED" = "URL_UPDATED"
-): Promise<{ success: boolean; status?: number; data?: any; error?: string }> {
+): Promise<{ success: boolean; status?: number; data?: unknown; error?: string }> {
   try {
     const key = loadServiceAccountKey()
     if (!key) {
@@ -123,8 +123,9 @@ export async function notifyGoogleIndex(
 
     console.log(`[Google Indexing] Successfully submitted URL ${url} (status: ${res.status})`)
     return { success: true, status: res.status, data }
-  } catch (err: any) {
-    console.error(`[Google Indexing] Exception indexing ${url}:`, err.message)
-    return { success: false, error: err.message }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(`[Google Indexing] Exception indexing ${url}:`, message)
+    return { success: false, error: message }
   }
 }

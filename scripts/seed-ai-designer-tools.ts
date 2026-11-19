@@ -260,8 +260,9 @@ Save this list, test these platforms in your next project sprint, and let your c
     } else {
       console.log(`ℹ️ LinkedIn broadcast skipped or unavailable: ${liRes.error}`)
     }
-  } catch (err: any) {
-    console.warn(`[LinkedIn Warning]:`, err.message || err)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.warn(`[LinkedIn Warning]:`, message)
   }
 
   return post

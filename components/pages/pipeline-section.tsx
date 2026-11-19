@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   LiniqoLiveFigure,
@@ -10,7 +11,6 @@ import {
   LiniqoDbStack,
   LiniqoLlmTokenStream,
 } from "@/components/liniqo"
-import { cn } from "@/lib/utils"
 
 interface ArchitectureFigureTab {
   id: string
@@ -125,19 +125,16 @@ export function PipelineSection() {
           {FIGURE_TABS.map((tab) => {
             const isSelected = activeTab.id === tab.id
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant={isSelected ? "default" : "outline"}
+                size="sm"
                 onClick={() => setActiveTab(tab)}
-                className={cn(
-                  "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 border cursor-pointer",
-                  isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-card/70 hover:bg-muted text-muted-foreground hover:text-foreground border-border/60"
-                )}
+                className="rounded-xl text-xs sm:text-sm font-medium"
               >
                 {tab.title}
-              </button>
+              </Button>
             )
           })}
         </div>

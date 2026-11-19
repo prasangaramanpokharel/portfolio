@@ -31,8 +31,25 @@ export async function GET(req: NextRequest) {
       )
     }
 
+    interface PexelsPhoto {
+      id: number
+      width: number
+      height: number
+      url: string
+      photographer: string
+      photographer_url: string
+      alt?: string
+      src: {
+        original: string
+        large2x: string
+        large: string
+        medium: string
+        small: string
+      }
+    }
+
     const data = await response.json()
-    const photos = (data.photos || []).map((photo: any) => ({
+    const photos = (data.photos || []).map((photo: PexelsPhoto) => ({
       id: photo.id,
       width: photo.width,
       height: photo.height,
@@ -55,8 +72,9 @@ export async function GET(req: NextRequest) {
       per_page: data.per_page,
       photos,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in pexels search:", error)
-    return NextResponse.json({ error: error.message || "Failed to search Pexels" }, { status: 500 })
+    const message = error instanceof Error ? error.message : "Failed to search Pexels"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

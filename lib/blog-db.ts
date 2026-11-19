@@ -342,8 +342,6 @@ export async function getPublishedPosts(params?: {
   await ensureBlogSchema()
   const { categorySlug, search, limit = 20, offset = 0 } = params || {}
 
-  let whereClauses: string[] = ["p.published = true"]
-
   if (categorySlug && categorySlug !== "all") {
     const rows = await sql`
       SELECT 
@@ -745,7 +743,13 @@ export async function getBlogAnalytics(params?: {
         LIMIT 10;
       `
 
-  const topCountries = (countryRows as any[]).map((c) => ({
+  const countryList = countryRows as unknown as {
+    country: string
+    country_code: string
+    views: number
+    unique_visitors: number
+  }[]
+  const topCountries = countryList.map((c) => ({
     country: c.country,
     country_code: c.country_code,
     views: c.views,
@@ -799,7 +803,7 @@ export async function getBlogAnalytics(params?: {
     desktopViews,
     vpnViews,
     topCountries,
-    topPosts: topPostRows as any[],
+    topPosts: topPostRows as unknown as AnalyticsSummary["topPosts"],
     recentViews: logRows as PostView[],
   }
 }
@@ -854,9 +858,9 @@ export async function updateBlogSettings(
   await ensureBlogSchema()
 
   // Calculate next_run_at if auto_mode is being turned on and next_run_at is empty or past
-  let calculatedNextRun = data.next_run_at
+  const calculatedNextRun = data.next_run_at
 
-  const rows = await sql`
+  await sql`
     UPDATE blog_settings
     SET
       auto_mode = COALESCE(${data.auto_mode ?? null}, auto_mode),

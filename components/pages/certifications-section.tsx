@@ -81,7 +81,7 @@ export function CertificationsSection() {
           {certs.map((cert) => (
             <Card
               key={cert.title}
-              className="relative flex flex-col justify-between overflow-hidden border-border/60 bg-card/60 backdrop-blur-md pt-0 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 group"
+              className="relative flex flex-col justify-between overflow-hidden border-border/60 bg-card/60 backdrop-blur-md pt-0 hover:border-primary/50 transition-[colors,box-shadow] duration-300 hover:shadow-xl hover:shadow-primary/5 group"
             >
               <div>
                 {/* Certificate Preview Image Container matching exact 4:3 certificate aspect ratio */}

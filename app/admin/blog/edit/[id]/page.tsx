@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useParams, useRouter } from "next/navigation"
 import {
-  Sparkles,
   Image as ImageIcon,
   Search,
   Check,
@@ -22,6 +22,15 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import type { Category, Post } from "@/lib/blog-db"
 
 interface PexelsPhoto {
@@ -167,8 +176,8 @@ export default function AdminBlogEditPage() {
       }
 
       router.push("/admin/blog")
-    } catch (err: any) {
-      setSaveError(err.message || "Error saving post")
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : "Error saving post")
       setIsSaving(false)
     }
   }
@@ -301,16 +310,18 @@ export default function AdminBlogEditPage() {
                       setCoverImageAlt(photo.alt || title)
                       setCoverImageCredit(`Photo by ${photo.photographer} on Pexels`)
                     }}
-                    className={`group relative aspect-video rounded-xl overflow-hidden cursor-pointer border transition-all ${
+                    className={`group relative aspect-video rounded-xl overflow-hidden cursor-pointer border transition-colors ${
                       isSelected
                         ? "ring-2 ring-primary border-primary shadow-md"
                         : "border-border/60 hover:border-primary/50"
                     }`}
                   >
-                    <img
+                    <Image
                       src={photo.src.medium}
                       alt={photo.alt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      fill
+                      unoptimized
+                      className="object-cover group-hover:scale-105 transition-transform duration-200"
                     />
                     {isSelected && (
                       <div className="absolute top-2 right-2 size-5 rounded-full bg-primary text-white flex items-center justify-center shadow-md">
@@ -338,8 +349,8 @@ export default function AdminBlogEditPage() {
             <h1 className="text-3xl font-extrabold text-foreground">{title}</h1>
             <p className="text-muted-foreground text-sm">{excerpt}</p>
             {coverImage && (
-              <div className="aspect-video w-full rounded-xl overflow-hidden border border-border/60">
-                <img src={coverImage} alt={coverImageAlt} className="w-full h-full object-cover" />
+              <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border/60">
+                <Image src={coverImage} alt={coverImageAlt} fill unoptimized className="object-cover" />
               </div>
             )}
             <MarkdownContent content={content} />
@@ -353,19 +364,22 @@ export default function AdminBlogEditPage() {
               </div>
 
               <div className="sm:col-span-4 space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Category *</label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(Number(e.target.value))}
-                  required
-                  className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs sm:text-sm text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
+                <Label className="text-xs font-semibold text-foreground">Category *</Label>
+                <Select
+                  value={categoryId ? String(categoryId) : ""}
+                  onValueChange={(val) => setCategoryId(val ? Number(val) : 0)}
                 >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full h-9 bg-background text-xs sm:text-sm">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="sm:col-span-8 space-y-1.5">
@@ -406,25 +420,33 @@ export default function AdminBlogEditPage() {
 
               <div className="sm:col-span-12 p-4 rounded-xl border border-border/70 bg-card/70 space-y-4">
                 <div className="flex flex-wrap items-center gap-6">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="edit-published"
                       checked={published}
-                      onChange={(e) => setPublished(e.target.checked)}
-                      className="size-4 rounded text-primary"
+                      onCheckedChange={(c) => setPublished(!!c)}
                     />
-                    <span>Published</span>
-                  </label>
+                    <Label
+                      htmlFor="edit-published"
+                      className="cursor-pointer text-xs sm:text-sm font-medium"
+                    >
+                      Published
+                    </Label>
+                  </div>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="edit-featured"
                       checked={featured}
-                      onChange={(e) => setFeatured(e.target.checked)}
-                      className="size-4 rounded text-primary"
+                      onCheckedChange={(c) => setFeatured(!!c)}
                     />
-                    <span>Featured</span>
-                  </label>
+                    <Label
+                      htmlFor="edit-featured"
+                      className="cursor-pointer text-xs sm:text-sm font-medium"
+                    >
+                      Featured
+                    </Label>
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -355,29 +355,26 @@ export async function publishToLinkedIn(
     }
 
     // 2. Build UGC Post payload
-    const ugcPayload: any = {
-      author: authorUrn,
-      lifecycleState: "PUBLISHED",
-      specificContent: {
-        "com.linkedin.ugc.ShareContent": {
-          shareCommentary: {
-            text: commentary,
-          },
-          shareMediaCategory: mediaAssetUrn
-            ? "IMAGE"
-            : options.coverImageUrl
-            ? "ARTICLE"
-            : "NONE",
-        },
+    interface ShareContent {
+      shareCommentary: { text: string }
+      shareMediaCategory: string
+      media?: Record<string, unknown>[]
+    }
+
+    const shareContent: ShareContent = {
+      shareCommentary: {
+        text: commentary,
       },
-      visibility: {
-        "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC",
-      },
+      shareMediaCategory: mediaAssetUrn
+        ? "IMAGE"
+        : options.coverImageUrl
+        ? "ARTICLE"
+        : "NONE",
     }
 
     if (mediaAssetUrn) {
       // True Rich Media Image Post: renders full-bleed high-res image directly in the LinkedIn feed
-      ugcPayload.specificContent["com.linkedin.ugc.ShareContent"].media = [
+      shareContent.media = [
         {
           status: "READY",
           description: { text: options.excerpt || options.title },
@@ -387,7 +384,7 @@ export async function publishToLinkedIn(
       ]
     } else if (options.coverImageUrl) {
       // Graceful fallback to Article link preview card if image binary upload fails
-      ugcPayload.specificContent["com.linkedin.ugc.ShareContent"].media = [
+      shareContent.media = [
         {
           status: "READY",
           description: { text: options.excerpt || options.title },
@@ -396,6 +393,17 @@ export async function publishToLinkedIn(
           thumbnails: [{ url: absoluteImageUrl || options.coverImageUrl }],
         },
       ]
+    }
+
+    const ugcPayload = {
+      author: authorUrn,
+      lifecycleState: "PUBLISHED",
+      specificContent: {
+        "com.linkedin.ugc.ShareContent": shareContent,
+      },
+      visibility: {
+        "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC",
+      },
     }
 
     const ugcResponse = await fetch("https://api.linkedin.com/v2/ugcPosts", {
@@ -418,8 +426,9 @@ export async function publishToLinkedIn(
     const ugcError = await ugcResponse.text()
     console.warn(`[LinkedIn] UGC Posts API failed (${ugcResponse.status}):`, ugcError)
     return { success: false, error: ugcError }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[LinkedIn] Exception while publishing post:", error)
-    return { success: false, error: error.message }
+    const message = error instanceof Error ? error.message : String(error)
+    return { success: false, error: message }
   }
 }

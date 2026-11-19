@@ -9,8 +9,6 @@ import {
   Clock,
   Heart,
   MessageSquare,
-  Share2,
-  Check,
   Send,
   Sparkles,
   ArrowUpRight,
@@ -23,7 +21,6 @@ import { BlogCopyPageDropdown } from "@/components/blog/blog-copy-page-dropdown"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 
 import useSWR from "swr"
 
@@ -52,7 +49,6 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
   const [likes, setLikes] = React.useState(post.likes_count || 0)
   const [views, setViews] = React.useState(post.views_count || 0)
   const [hasLiked, setHasLiked] = React.useState(false)
-  const [copiedLink, setCopiedLink] = React.useState(false)
 
   // Track unique view in background with 24h deduplication and geolocation
   React.useEffect(() => {
@@ -75,7 +71,9 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
   React.useEffect(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(`blog_liked_${post.id}`)
-      if (stored) setHasLiked(true)
+      if (stored) {
+        queueMicrotask(() => setHasLiked(true))
+      }
     }
   }, [post.id])
 
@@ -124,15 +122,6 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
       .catch(() => {
         // Soft fail gracefully without resetting UI
       })
-  }
-
-  // Copy link handler
-  const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href)
-      setCopiedLink(true)
-      setTimeout(() => setCopiedLink(false), 2000)
-    }
   }
 
   // Submit comment handler with SWR optimistic update
@@ -247,10 +236,13 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
 
       {/* High-res Cover Image */}
       <div className="relative aspect-video sm:aspect-21/9 w-full rounded-2xl overflow-hidden mb-12 border border-border/60 bg-muted/30 shadow-md">
-        <img
+        <Image
           src={post.cover_image}
           alt={post.cover_image_alt || post.title}
-          className="w-full h-full object-cover object-center"
+          fill
+          unoptimized
+          priority
+          className="object-cover object-center"
         />
         {post.cover_image_credit && (
           <span className="absolute bottom-2 right-3 px-2 py-0.5 rounded bg-black/60 text-white text-[11px] backdrop-blur-xs font-mono">
@@ -273,7 +265,7 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
                 onClick={handleLike}
                 variant={hasLiked ? "default" : "outline"}
                 size="sm"
-                className={`gap-2 rounded-full transition-all ${
+                className={`gap-2 rounded-full transition-colors ${
                   hasLiked ? "bg-rose-600 hover:bg-rose-700 text-white" : ""
                 }`}
               >
@@ -447,10 +439,12 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
             <div className="p-5 rounded-2xl border border-border/70 bg-card/80 space-y-3 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="relative size-12 rounded-full overflow-hidden border border-border/60 bg-muted shrink-0">
-                  <img
+                  <Image
                     src={post.author_avatar || "/pp.webp"}
                     alt={post.author_name || "Author"}
-                    className="w-full h-full object-cover"
+                    fill
+                    unoptimized
+                    className="object-cover"
                   />
                 </div>
                 <div>
@@ -562,14 +556,16 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
               <Link
                 key={rel.id}
                 href={`/blog/${rel.slug}`}
-                className="group flex flex-col rounded-2xl border border-border/70 bg-card/60 hover:bg-card hover:border-primary/40 transition-all overflow-hidden p-4 space-y-3 shadow-xs"
+                className="group flex flex-col rounded-2xl border border-border/70 bg-card/60 hover:bg-card hover:border-primary/40 transition-colors overflow-hidden p-4 space-y-3 shadow-xs"
               >
                 {rel.cover_image && (
                   <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-muted">
-                    <img
+                    <Image
                       src={rel.cover_image}
                       alt={rel.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fill
+                      unoptimized
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                 )}

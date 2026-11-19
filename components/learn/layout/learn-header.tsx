@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Terminal, BookOpen, Layers, Award, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface LearnHeaderProps {
   activeView: "playground" | "docs" | "matrix";
@@ -69,42 +70,36 @@ export function LearnHeader({
       </div>
 
       {/* Main Tab Switcher */}
-      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-muted/50 border border-border w-full sm:w-fit shadow-sm">
-        <button
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-muted/50 border border-border w-full sm:w-fit shadow-sm">
+        <Button
+          variant={activeView === "playground" ? "default" : "ghost"}
+          size="sm"
           onClick={() => onSelectView("playground")}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-            activeView === "playground"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
+          className="flex-1 sm:flex-initial gap-2 rounded-xl"
         >
           <Terminal className="size-4" />
           <span>Interactive Playground</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant={activeView === "docs" ? "default" : "ghost"}
+          size="sm"
           onClick={() => onSelectView("docs")}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-            activeView === "docs"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
+          className="flex-1 sm:flex-initial gap-2 rounded-xl"
         >
           <BookOpen className="size-4" />
           <span>Full Documentation</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant={activeView === "matrix" ? "default" : "ghost"}
+          size="sm"
           onClick={() => onSelectView("matrix")}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-            activeView === "matrix"
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
+          className="flex-1 sm:flex-initial gap-2 rounded-xl"
         >
           <Layers className="size-4" />
           <span>Command Matrix</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

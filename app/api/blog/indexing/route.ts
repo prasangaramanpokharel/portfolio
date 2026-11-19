@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       const rows = await sql`
         SELECT slug FROM posts WHERE published = true ORDER BY id DESC;
       `
-      const postUrls = (rows as any[]).map((r) => `${baseUrl}/blog/${r.slug}`)
+      const postUrls = (rows as { slug: string }[]).map((r) => `${baseUrl}/blog/${r.slug}`)
       const allUrls = [...coreUrls, ...postUrls]
 
       const results = []
@@ -48,10 +48,11 @@ export async function POST(req: NextRequest) {
       { error: "Provide either a 'url' to index or set 'batchAll: true'" },
       { status: 400 }
     )
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in indexing route:", error)
+    const message = error instanceof Error ? error.message : "Failed to process indexing request"
     return NextResponse.json(
-      { error: error.message || "Failed to process indexing request" },
+      { error: message },
       { status: 500 }
     )
   }

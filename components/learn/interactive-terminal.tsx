@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Terminal, Play, Check, Copy, ArrowRight, CheckCircle2 } from "lucide-react";
-import { DFX_CHALLENGES, DfxChallenge } from "./dfx-data";
+import { Terminal, Play, Check, Copy, CheckCircle2 } from "lucide-react";
+import { DFX_CHALLENGES, type DfxChallenge } from "./dfx-data";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface TerminalLine {
   id: string;
@@ -47,7 +49,6 @@ export function InteractiveTerminal({
   onChallengeCompleted,
   injectedCommand,
   onClearInjectedCommand,
-  nextChallenge,
   onRunNextChallenge,
 }: InteractiveTerminalProps) {
   const [inputVal, setInputVal] = React.useState("");
@@ -56,8 +57,6 @@ export function InteractiveTerminal({
   const [replicaRunning, setReplicaRunning] = React.useState(false);
   const [activeIdentity, setActiveIdentity] = React.useState("default");
   const [identities, setIdentities] = React.useState<string[]>(["default", "deployer"]);
-  const [projectCreated, setProjectCreated] = React.useState(false);
-  const [deployed, setDeployed] = React.useState(false);
   const [cyclesBalance, setCyclesBalance] = React.useState(18.45);
   const [icpBalance, setIcpBalance] = React.useState(12.5);
   const [copied, setCopied] = React.useState(false);
@@ -76,13 +75,15 @@ export function InteractiveTerminal({
   // Handle injected command from external button clicks
   React.useEffect(() => {
     if (injectedCommand) {
-      setInputVal(injectedCommand);
-      if (inputRef.current) {
-        inputRef.current.focus();
-      }
-      if (onClearInjectedCommand) {
-        onClearInjectedCommand();
-      }
+      queueMicrotask(() => {
+        setInputVal(injectedCommand);
+        if (inputRef.current) {
+          inputRef.current.focus();
+        }
+        if (onClearInjectedCommand) {
+          onClearInjectedCommand();
+        }
+      });
     }
   }, [injectedCommand, onClearInjectedCommand]);
 
@@ -208,7 +209,6 @@ Dashboard: http://127.0.0.1:4943/_/dashboard`
     if (cmd.startsWith("dfx new")) {
       const parts = trimmed.split(/\s+/);
       const name = parts[2] || "hello_world";
-      setProjectCreated(true);
       addLine(
         "output",
         `Creating new project "${name}"...
@@ -242,7 +242,6 @@ Build completed. Wasm binary: 184.2 KiB.`
         );
         return;
       }
-      setDeployed(true);
       addLine(
         "output",
         `Deploying all canisters...
@@ -485,13 +484,15 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
             ID: <span className="text-warning font-semibold">{activeIdentity}</span>
           </span>
 
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onClick={handleCopyLogs}
-            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="text-muted-foreground hover:text-foreground"
             title="Copy terminal session"
           >
             {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -533,8 +534,9 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
             <span>{lastSuccessNotice.title} Completed!</span>
             <span className="text-muted-foreground text-[11px] hidden sm:inline">+{lastSuccessNotice.xp} XP</span>
           </div>
-          <button
+          <Button
             type="button"
+            size="xs"
             onClick={() => {
               if (lastSuccessNotice.nextCmd) {
                 setInputVal(lastSuccessNotice.nextCmd);
@@ -544,10 +546,9 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
                 }
               }
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
           >
             <span>Next: Run Challenge →</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -561,23 +562,24 @@ Minted ${(mintedTC * 1000000000000).toLocaleString()} cycles into your Cycles Le
         className="flex items-center gap-2 px-4 py-2.5 bg-muted/40 border-t border-border"
       >
         <span className="text-muted-foreground font-semibold select-none">$</span>
-        <input
+        <Input
           ref={inputRef}
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Type dfx command (e.g. dfx start --background, dfx deploy)..."
-          className="flex-1 bg-transparent text-foreground focus:outline-none placeholder:text-muted-foreground text-xs sm:text-sm"
+          className="flex-1 bg-transparent border-0 shadow-none text-foreground focus-visible:ring-0 placeholder:text-muted-foreground text-xs sm:text-sm h-8"
           autoFocus
         />
-        <button
+        <Button
           type="submit"
-          className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 transition-colors cursor-pointer"
+          size="xs"
+          className="gap-1.5"
         >
           <Play className="size-3 fill-current" />
           <span>Run</span>
-        </button>
+        </Button>
       </form>
     </div>
   );

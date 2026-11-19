@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Check } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -270,10 +271,12 @@ export function BlogCopyPageDropdown({ post, className }: BlogCopyPageDropdownPr
     <div className={cn("inline-flex items-center", className)}>
       <div className="group/buttons relative flex rounded-lg bg-secondary text-secondary-foreground border border-border/60 shadow-xs *:[[data-slot=button]]:focus-visible:relative *:[[data-slot=button]]:focus-visible:z-10 transition-colors">
         {/* Main Copy Page Button */}
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={handleCopyPage}
-          className="inline-flex items-center gap-1.5 h-8 px-3 text-xs sm:text-sm font-medium hover:bg-secondary/80 rounded-l-lg transition-colors cursor-pointer select-none"
+          className="gap-1.5 h-8 px-3 rounded-r-none border-0 shadow-none text-xs sm:text-sm font-medium hover:bg-secondary/80"
           title="Copy Page as Markdown"
         >
           {copied ? (
@@ -287,7 +290,7 @@ export function BlogCopyPageDropdown({ post, className }: BlogCopyPageDropdownPr
               <span>Copy Page</span>
             </>
           )}
-        </button>
+        </Button>
 
         {/* Separator Line */}
         <div className="h-4 w-[1px] bg-foreground/10 self-center" />

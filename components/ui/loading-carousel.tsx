@@ -12,6 +12,7 @@ import {
 } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import {
   Carousel,
   CarouselContent,
@@ -145,10 +146,12 @@ export function LoadingCarousel({
       return
     }
 
-    setCurrent(api.selectedScrollSnap())
-    setDirection(
-      api.scrollSnapList().indexOf(api.selectedScrollSnap()) - current
-    )
+    queueMicrotask(() => {
+      setCurrent(api.selectedScrollSnap())
+      setDirection(
+        api.scrollSnapList().indexOf(api.selectedScrollSnap()) - current
+      )
+    })
 
     const onSelect = () => {
       const newIndex = api.selectedScrollSnap()
@@ -282,10 +285,11 @@ export function LoadingCarousel({
                   const isComplete = index < current
 
                   return (
-                    <button
+                    <Button
                       key={getTipKey(tip)}
                       type="button"
-                      className="focus-visible:ring-ring focus-visible:ring-offset-muted flex h-10 min-w-8 flex-1 items-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none active:scale-[0.96] sm:min-w-0 sm:shrink"
+                      variant="ghost"
+                      className="focus-visible:ring-ring focus-visible:ring-offset-muted flex h-10 min-w-8 flex-1 items-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none active:scale-[0.96] sm:min-w-0 sm:shrink p-0 hover:bg-transparent"
                       onClick={() => handleSelect(index)}
                       aria-label={`Go to tip ${index + 1}`}
                       aria-current={isActive ? "true" : undefined}
@@ -322,7 +326,7 @@ export function LoadingCarousel({
                           />
                         )}
                       </span>
-                    </button>
+                    </Button>
                   )
                 })}
               </div>

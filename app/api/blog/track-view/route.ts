@@ -101,8 +101,9 @@ export async function POST(req: NextRequest) {
         city: geo.city,
       },
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error tracking view:", error)
-    return NextResponse.json({ error: error.message || "Failed to record view" }, { status: 500 })
+    const message = error instanceof Error ? error.message : "Failed to record view"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

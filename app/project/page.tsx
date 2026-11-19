@@ -8,6 +8,14 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
 import { TextAnimate } from "@/components/ui/text-animate"
 import { ShineBorder } from "@/components/ui/shine-border"
 import {
@@ -235,7 +243,7 @@ export default function ProjectPage() {
                       <div
                         key={svc.id}
                         onClick={() => setSelectedService(svc.id)}
-                        className={`group relative cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all duration-200 flex flex-col justify-between gap-5 ${
+                        className={`group relative cursor-pointer rounded-2xl border p-5 sm:p-6 transition-colors duration-200 flex flex-col justify-between gap-5 ${
                           isSelected
                             ? "border-primary bg-primary/10 ring-2 ring-primary/50 shadow-xl shadow-primary/10"
                             : "border-border/70 bg-card/70 hover:border-primary/40 hover:bg-card/90"
@@ -375,31 +383,33 @@ export default function ProjectPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground">Target Budget Range</label>
-                    <select
-                      className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                    >
-                      <option value="Under $500" className="bg-card text-foreground">Under $500</option>
-                      <option value="$500 - $1,500" className="bg-card text-foreground">$500 - $1,500</option>
-                      <option value="$1,500 - $3,500" className="bg-card text-foreground">$1,500 - $3,500</option>
-                      <option value="$3,500 - $10,000+" className="bg-card text-foreground">$3,500 - $10,000+</option>
-                    </select>
+                    <Label className="text-xs font-semibold text-foreground">Target Budget Range</Label>
+                    <Select value={budget} onValueChange={(val) => { if (val) setBudget(val) }}>
+                      <SelectTrigger className="w-full h-10 bg-background/90 text-sm shadow-xs font-medium">
+                        <SelectValue placeholder="Target Budget Range" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Under $500">Under $500</SelectItem>
+                        <SelectItem value="$500 - $1,500">$500 - $1,500</SelectItem>
+                        <SelectItem value="$1,500 - $3,500">$1,500 - $3,500</SelectItem>
+                        <SelectItem value="$3,500 - $10,000+">$3,500 - $10,000+</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-foreground">Target Completion Timeline</label>
-                    <select
-                      className="w-full h-10 rounded-md border border-input bg-background/90 px-3 py-1 text-sm shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring text-foreground font-medium"
-                      value={timeline}
-                      onChange={(e) => setTimeline(e.target.value)}
-                    >
-                      <option value="ASAP (within 1-2 weeks)" className="bg-card text-foreground">ASAP (within 1-2 weeks)</option>
-                      <option value="2-4 weeks" className="bg-card text-foreground">2-4 weeks</option>
-                      <option value="1-2 months" className="bg-card text-foreground">1-2 months</option>
-                      <option value="Flexible" className="bg-card text-foreground">Flexible</option>
-                    </select>
+                    <Label className="text-xs font-semibold text-foreground">Target Completion Timeline</Label>
+                    <Select value={timeline} onValueChange={(val) => { if (val) setTimeline(val) }}>
+                      <SelectTrigger className="w-full h-10 bg-background/90 text-sm shadow-xs font-medium">
+                        <SelectValue placeholder="Target Completion Timeline" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ASAP (within 1-2 weeks)">ASAP (within 1-2 weeks)</SelectItem>
+                        <SelectItem value="2-4 weeks">2-4 weeks</SelectItem>
+                        <SelectItem value="1-2 months">1-2 months</SelectItem>
+                        <SelectItem value="Flexible">Flexible</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -421,11 +431,11 @@ export default function ProjectPage() {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={!details}
+                    disabled={!details || isSubmitting}
                     className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 px-7 font-semibold"
                   >
                     <Send className="w-4 h-4 mr-2" />
-                    Submit Inquiry to Telegram
+                    {isSubmitting ? "Submitting..." : "Submit Inquiry to Telegram"}
                   </Button>
                 </div>
               </StepperContent>

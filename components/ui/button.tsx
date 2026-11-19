@@ -57,8 +57,9 @@ function Button({
   ...props
 }: ButtonProps) {
   if (asChild && React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<any>, {
-      className: cn(buttonVariants({ variant, size, className }), (children as React.ReactElement<any>).props?.className),
+    const child = children as React.ReactElement<{ className?: string }>
+    return React.cloneElement(child, {
+      className: cn(buttonVariants({ variant, size, className }), child.props?.className),
       ...props,
     })
   }

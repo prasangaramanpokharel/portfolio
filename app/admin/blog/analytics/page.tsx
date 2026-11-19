@@ -16,8 +16,6 @@ import {
   ExternalLink,
   Copy,
   Check,
-  ArrowLeft,
-  Calendar,
 } from "lucide-react"
 import useSWR from "swr"
 import { AdminNav } from "@/components/admin/admin-nav"
@@ -27,6 +25,13 @@ import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   Table,
   TableHeader,
   TableBody,
@@ -34,7 +39,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
-import type { AnalyticsSummary, PostView } from "@/lib/blog-db"
+import type { AnalyticsSummary } from "@/lib/blog-db"
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
@@ -98,9 +103,10 @@ export default function AdminBlogAnalyticsPage() {
   }
 
   // Filter logs
+  const recentViews = analytics?.recentViews
   const filteredLogs = React.useMemo(() => {
-    if (!analytics?.recentViews) return []
-    return analytics.recentViews.filter((view) => {
+    if (!recentViews) return []
+    return recentViews.filter((view) => {
       const q = search.toLowerCase().trim()
       const matchesCountry =
         countryFilter === "all" || view.country_code === countryFilter
@@ -115,7 +121,7 @@ export default function AdminBlogAnalyticsPage() {
 
       return matchesCountry && matchesSearch
     })
-  }, [analytics?.recentViews, search, countryFilter])
+  }, [recentViews, search, countryFilter])
 
   const topCountry = analytics?.topCountries?.[0]
 
@@ -142,19 +148,17 @@ export default function AdminBlogAnalyticsPage() {
 
           <div className="flex items-center gap-2">
             {/* Days Filter */}
-            <div className="flex items-center rounded-lg border border-border/60 p-0.5 bg-muted/40 text-xs">
+            <div className="flex items-center rounded-lg border border-border/60 p-0.5 bg-muted/40 text-xs gap-1">
               {[7, 30, 90].map((d) => (
-                <button
+                <Button
                   key={d}
+                  variant={days === d ? "default" : "ghost"}
+                  size="xs"
                   onClick={() => setDays(d)}
-                  className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                    days === d
-                      ? "bg-background text-foreground shadow-xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className="h-6 px-2.5 text-xs font-medium"
                 >
                   {d}d
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -267,7 +271,7 @@ export default function AdminBlogAnalyticsPage() {
                     {/* Visual Progress Bar */}
                     <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-primary rounded-full transition-all duration-500"
+                        className="h-full bg-primary rounded-full transition-[width] duration-500"
                         style={{ width: `${Math.max(c.percentage, 4)}%` }}
                       />
                     </div>
@@ -346,18 +350,22 @@ export default function AdminBlogAnalyticsPage() {
                 />
               </div>
 
-              <select
+              <Select
                 value={countryFilter}
-                onChange={(e) => setCountryFilter(e.target.value)}
-                className="h-8 px-2.5 rounded-md border border-input bg-card text-xs text-foreground focus:outline-hidden"
+                onValueChange={(val) => setCountryFilter(val || "all")}
               >
-                <option value="all">All Countries</option>
-                {analytics?.topCountries?.map((c) => (
-                  <option key={c.country_code} value={c.country_code}>
-                    {c.country} ({c.views})
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="h-8 text-xs bg-card">
+                  <SelectValue placeholder="All Countries" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Countries</SelectItem>
+                  {analytics?.topCountries?.map((c) => (
+                    <SelectItem key={c.country_code} value={c.country_code}>
+                      {c.country} ({c.views})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
               <Button
                 variant="outline"
@@ -433,9 +441,11 @@ export default function AdminBlogAnalyticsPage() {
                         <TableCell>
                           <div className="flex items-center gap-1 font-mono text-xs text-foreground">
                             <span>{displayIp}</span>
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
                               onClick={() => handleCopy(log.ip_address)}
-                              className="text-muted-foreground hover:text-foreground"
+                              className="size-5 text-muted-foreground hover:text-foreground"
                               title="Copy IP"
                             >
                               {copiedIp === log.ip_address ? (
@@ -443,7 +453,7 @@ export default function AdminBlogAnalyticsPage() {
                               ) : (
                                 <Copy className="size-3" />
                               )}
-                            </button>
+                            </Button>
                           </div>
                           <div className="text-[11px] text-muted-foreground truncate max-w-xs">
                             {log.isp_org || "Unknown ISP"}

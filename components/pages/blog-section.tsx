@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import useSWR from "swr"
 import { ArrowUpRight, Clock, BookOpen } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -105,11 +106,12 @@ export function BlogSection() {
                   href={`/blog/${post.slug}`}
                   className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted/40 block"
                 >
-                  <img
+                  <Image
                     src={post.cover_image}
                     alt={post.cover_image_alt || post.title}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
+                    fill
+                    unoptimized
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   />
                   {post.category_name && (
                     <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold tracking-wide bg-background/90 text-foreground backdrop-blur-md border border-border/40">

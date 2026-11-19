@@ -88,7 +88,7 @@ export function HeroSection() {
                 <Badge
                   key={tech.name}
                   variant="outline"
-                  className="px-3 py-1 font-medium transition-all duration-150 border-border/60 bg-card/60 backdrop-blur-xs text-card-foreground shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:-translate-y-px"
+                  className="px-3 py-1 font-medium transition-[transform,colors] duration-150 border-border/60 bg-card/60 backdrop-blur-xs text-card-foreground shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:-translate-y-px"
                 >
                   <span className="font-semibold tracking-tight text-xs">{tech.name}</span>
                   <span className="font-mono text-[11px] opacity-60 ml-1.5">{tech.version}</span>

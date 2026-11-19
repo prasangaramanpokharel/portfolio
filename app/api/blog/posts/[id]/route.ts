@@ -8,7 +8,7 @@ import {
 import { notifyGoogleIndex } from "@/lib/google-indexing"
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -24,8 +24,9 @@ export async function GET(
     }
 
     return NextResponse.json({ post })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to fetch post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -53,8 +54,9 @@ export async function PUT(
     }
 
     return NextResponse.json({ post: updated, message: "Post updated successfully" })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to update post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -83,13 +85,14 @@ export async function PATCH(
 
     const updated = await updatePostAdmin(postId, body)
     return NextResponse.json({ post: updated })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to patch post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -108,7 +111,8 @@ export async function DELETE(
 
     await deletePostAdmin(postId)
     return NextResponse.json({ success: true, message: "Post deleted" })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to delete post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

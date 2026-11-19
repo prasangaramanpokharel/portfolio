@@ -715,7 +715,7 @@ async function seedTrendingBlogs() {
       const tagSlug = tagName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
       
       // Ensure tag exists
-      let tag = await sql`SELECT id FROM tags WHERE slug = ${tagSlug} LIMIT 1`
+      const tag = await sql`SELECT id FROM tags WHERE slug = ${tagSlug} LIMIT 1`
       let tagId: number
 
       if (!tag || tag.length === 0) {
@@ -751,7 +751,7 @@ async function seedTrendingBlogs() {
     WHERE id = 1
   `
 
-  console.log(`\n🎉 Successfully processed all 15 trending posts! Total published in database: ${totalPostsRes[0].count}`)
+  console.log(`\n🎉 Successfully processed all 15 trending posts (${insertedCount} newly inserted)! Total published in database: ${totalPostsRes[0].count}`)
 }
 
 seedTrendingBlogs()

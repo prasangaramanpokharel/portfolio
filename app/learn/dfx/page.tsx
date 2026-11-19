@@ -21,19 +21,21 @@ export default function DfxLearnPage() {
 
   // Load progress from localStorage on mount
   React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setCompletedIds(parsed);
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setCompletedIds(parsed);
+          }
         }
+      } catch (e) {
+        console.error("Failed to load DFX progress from localStorage", e);
+      } finally {
+        setIsLoaded(true);
       }
-    } catch (e) {
-      console.error("Failed to load DFX progress from localStorage", e);
-    } finally {
-      setIsLoaded(true);
-    }
+    });
   }, []);
 
   // Save progress to localStorage

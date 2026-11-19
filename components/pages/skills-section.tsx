@@ -75,7 +75,7 @@ export function SkillsSection() {
             return (
               <Card
                 key={category.title}
-                className="flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 group"
+                className="flex flex-col justify-between border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40 transition-[colors,box-shadow] duration-300 hover:shadow-lg hover:shadow-primary/5 group"
               >
                 <CardHeader className="space-y-2.5 pb-0">
                   {/* Inline PNG Icon & Title */}

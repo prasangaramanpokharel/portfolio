@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, Copy, Terminal, ChevronRight, ChevronLeft } from "lucide-react";
 import { DFX_MODULE_DOCS } from "./dfx-data";
+import { Button } from "@/components/ui/button";
 
 interface DocViewerProps {
   onRunInTerminal: (command: string) => void;
@@ -54,18 +55,22 @@ export function DocViewer({ onRunInTerminal }: DocViewerProps) {
               <span className="font-semibold text-foreground">{lang}</span>
               <div className="flex items-center gap-2">
                 {firstLineCommand && (
-                  <button
+                  <Button
+                    variant="outline"
+                    size="xs"
                     onClick={() => onRunInTerminal(firstLineCommand.trim())}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 hover:bg-success/20 text-success border border-success/20 transition-colors cursor-pointer"
+                    className="gap-1 text-success border-success/20 hover:bg-success/10 h-6 px-2"
                     title="Send command to terminal simulator"
                   >
                     <Terminal className="size-3" />
                     <span>Run</span>
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="outline"
+                  size="xs"
                   onClick={() => handleCopy(fullCode)}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded bg-muted hover:bg-accent text-foreground transition-colors cursor-pointer border border-border"
+                  className="gap-1 h-6 px-2"
                   title="Copy code"
                 >
                   {copiedCode === fullCode ? (
@@ -79,7 +84,7 @@ export function DocViewer({ onRunInTerminal }: DocViewerProps) {
                       <span className="font-sans">Copy</span>
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </div>
             <pre className="p-4 overflow-x-auto leading-relaxed text-foreground">
@@ -144,17 +149,15 @@ export function DocViewer({ onRunInTerminal }: DocViewerProps) {
       {/* Module Navigation Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-4 border-b border-border text-xs font-medium">
         {DFX_MODULE_DOCS.map((doc, idx) => (
-          <button
+          <Button
             key={doc.id}
+            variant={activeModuleIndex === idx ? "default" : "outline"}
+            size="xs"
             onClick={() => setActiveModuleIndex(idx)}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
-              activeModuleIndex === idx
-                ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                : "bg-muted text-muted-foreground hover:text-foreground hover:bg-accent border border-border"
-            }`}
+            className="whitespace-nowrap"
           >
             {idx + 1}. {doc.title.split(":")[0].replace("DFX ", "")}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -178,27 +181,31 @@ export function DocViewer({ onRunInTerminal }: DocViewerProps) {
 
       {/* Next / Previous Module Navigation Footer */}
       <div className="mt-8 pt-5 border-t border-border flex items-center justify-between">
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           disabled={activeModuleIndex === 0}
           onClick={() => setActiveModuleIndex((prev) => Math.max(0, prev - 1))}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-muted text-xs font-medium text-foreground hover:bg-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="gap-1.5"
         >
           <ChevronLeft className="size-4" />
           <span>Previous Module</span>
-        </button>
+        </Button>
 
         <span className="text-xs font-mono text-muted-foreground">
           {activeModuleIndex + 1} of {DFX_MODULE_DOCS.length}
         </span>
 
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           disabled={activeModuleIndex === DFX_MODULE_DOCS.length - 1}
           onClick={() => setActiveModuleIndex((prev) => Math.min(DFX_MODULE_DOCS.length - 1, prev + 1))}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-muted text-xs font-medium text-foreground hover:bg-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="gap-1.5"
         >
           <span>Next Module</span>
           <ChevronRight className="size-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );

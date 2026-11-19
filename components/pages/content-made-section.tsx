@@ -85,7 +85,7 @@ export function ContentMadeSection() {
           {contentVideos.map((video) => (
             <div
               key={video.id}
-              className="group flex flex-col items-center space-y-5 rounded-3xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 sm:p-6 transition-all duration-300 hover:border-border hover:bg-card/80 hover:shadow-xl"
+              className="group flex flex-col items-center space-y-5 rounded-3xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 sm:p-6 transition-[colors,box-shadow] duration-300 hover:border-border hover:bg-card/80 hover:shadow-xl"
             >
               {/* iPhone Device Mockup with Video Autoplay */}
               <div className="w-full max-w-[280px] sm:max-w-[300px] md:max-w-[320px] mx-auto drop-shadow-2xl transition-transform duration-300 group-hover:scale-[1.02]">

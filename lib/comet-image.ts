@@ -124,8 +124,9 @@ export async function generateCometImage(
     }
 
     return null
-  } catch (error: any) {
-    console.error("[CometAPI] Image generation exception:", error.message || error)
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.error("[CometAPI] Image generation exception:", message)
     return null
   }
 }

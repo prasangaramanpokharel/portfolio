@@ -2,7 +2,7 @@ import fs from "fs/promises"
 import path from "path"
 import { z } from "zod"
 import { sql } from "@/lib/db"
-import { discoverLiveTrendingTopics, type LiveTrendTopic } from "@/lib/trends/live-trend-discovery"
+import { discoverLiveTrendingTopics } from "@/lib/trends/live-trend-discovery"
 
 export interface GeneratedBlogData {
   title: string
@@ -102,7 +102,7 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
     SELECT title FROM posts ORDER BY id DESC LIMIT 80;
   `
   const existingTitles = new Set(
-    (existingRows as any[]).map((r) => r.title.toLowerCase().trim())
+    (existingRows as { title: string }[]).map((r) => r.title.toLowerCase().trim())
   )
 
   // 2. Discover Real-time Trending Topics from Google Trends & Twitter / X feeds
@@ -321,7 +321,7 @@ export async function executeAiArticleGeneration(params: {
         const fullPrompt = `${systemPrompt}\n\n${userPrompt}\n\nReturn strictly valid JSON matching the schema.`
         const run = await box.agent.run({
           prompt: fullPrompt,
-          responseSchema: BlogSchema as any,
+          responseSchema: BlogSchema as unknown as Parameters<typeof box.agent.run>[0]["responseSchema"],
         })
 
         if (run && run.result) {

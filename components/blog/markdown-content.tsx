@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Check, Copy, ExternalLink, Square, CheckSquare } from "lucide-react"
+import { Check, Copy, ExternalLink } from "lucide-react"
 import { slugifyHeading } from "@/lib/markdown-utils"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableHeader,
@@ -29,9 +30,11 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
     <div className="relative my-6 rounded-xl overflow-hidden border border-border/70 bg-zinc-950 text-zinc-100 shadow-xl">
       <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-white/5 text-xs text-zinc-400 font-mono">
         <span>{language || "code"}</span>
-        <button
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+          className="gap-1.5 bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white h-7 px-2.5"
           title="Copy code"
         >
           {copied ? (
@@ -45,7 +48,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
               <span className="text-[11px] font-sans">Copy</span>
             </>
           )}
-        </button>
+        </Button>
       </div>
       <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed selection:bg-primary/30">
         <code>{code}</code>

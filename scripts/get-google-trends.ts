@@ -53,8 +53,9 @@ export async function fetchGoogleTrends(geo: string = 'US'): Promise<GoogleTrend
     }
 
     return items;
-  } catch (err: any) {
-    console.error(`Failed to fetch Google Trends for ${geo}:`, err.message || err);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`Failed to fetch Google Trends for ${geo}:`, message);
     return [];
   }
 }

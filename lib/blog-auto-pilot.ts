@@ -238,12 +238,13 @@ export async function executeAutoPilotPublish(
     })
 
     return { success: true, post: newPost }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Auto-Pilot generation error:", error)
+    const message = error instanceof Error ? error.message : "Unknown error during autonomous generation"
     await updateBlogSettings({
       auto_publish_status: "error",
-      last_error_message: error.message || "Unknown error during autonomous generation",
+      last_error_message: message,
     })
-    return { success: false, error: error.message }
+    return { success: false, error: message }
   }
 }

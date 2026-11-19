@@ -3,7 +3,6 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  MessageSquare,
   CheckCircle2,
   XCircle,
   Trash2,
@@ -15,7 +14,6 @@ import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import {
   Table,
   TableHeader,
@@ -39,7 +37,7 @@ export default function AdminBlogCommentsPage() {
     { revalidateOnFocus: false, dedupingInterval: 10000 }
   )
 
-  const comments: Comment[] = data?.comments || []
+  const comments: Comment[] = React.useMemo(() => data?.comments || [], [data?.comments])
 
   const fetchComments = () => {
     mutate()
@@ -179,16 +177,18 @@ export default function AdminBlogCommentsPage() {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      <button
+                      <Button
+                        variant={cm.is_approved ? "secondary" : "outline"}
+                        size="xs"
                         onClick={() => handleToggleApproval(cm.id)}
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
+                        className={`rounded-full text-xs font-medium h-6 px-2.5 ${
                           cm.is_approved
-                            ? "bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25"
-                            : "bg-amber-500/15 text-amber-500 hover:bg-amber-500/25"
+                            ? "text-emerald-500 bg-emerald-500/15 hover:bg-emerald-500/25 border-0"
+                            : "text-amber-500 bg-amber-500/15 hover:bg-amber-500/25 border-0"
                         }`}
                       >
                         {cm.is_approved ? "Approved" : "Pending"}
-                      </button>
+                      </Button>
                     </TableCell>
 
                     <TableCell className="text-right">

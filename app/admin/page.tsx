@@ -2,37 +2,38 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
   Shield,
   Lock,
   Mail,
   Search,
   RefreshCw,
-  LogOut,
   Database,
   ArrowLeft,
-  CheckCircle2,
-  Clock,
   Sparkles,
   ExternalLink,
   Trash2,
   Eye,
-  MessageSquare,
   AlertCircle,
-  FolderArchive,
-  Layers,
   Inbox,
   FileText,
   Plus,
   Globe,
-  TrendingUp,
   ArrowUpRight,
-  MoreVertical,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Table,
   TableHeader,
@@ -42,6 +43,7 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import type { Inquiry } from "@/lib/db"
+import type { Post } from "@/lib/blog-db"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { AutoPilotHeaderControl } from "@/components/admin/auto-pilot-header-control"
 import useSWR from "swr"
@@ -90,7 +92,9 @@ export default function AdminDashboardPage() {
   }, [])
 
   React.useEffect(() => {
-    checkSession()
+    queueMicrotask(() => {
+      checkSession()
+    })
   }, [checkSession])
 
   // Overview data from unified API
@@ -167,7 +171,7 @@ export default function AdminDashboardPage() {
         mutateInquiries()
         mutateOverview()
         if (selectedInquiry?.id === id) {
-          setSelectedInquiry((prev) => (prev ? { ...prev, status: newStatus as any } : null))
+          setSelectedInquiry((prev) => (prev ? { ...prev, status: newStatus as Inquiry["status"] } : null))
         }
       }
     } catch (err) {
@@ -232,8 +236,8 @@ export default function AdminDashboardPage() {
       } else {
         alert(json.error || "Failed to index with Google")
       }
-    } catch (err: any) {
-      alert("Indexing error: " + err.message)
+    } catch (err: unknown) {
+      alert("Indexing error: " + (err instanceof Error ? err.message : String(err)))
     } finally {
       setIsIndexing(false)
     }
@@ -412,12 +416,14 @@ export default function AdminDashboardPage() {
               <Globe className="size-4 shrink-0 text-emerald-500" />
               <span>{indexFeedback}</span>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => setIndexFeedback(null)}
-              className="text-muted-foreground hover:text-foreground text-xs cursor-pointer"
+              className="text-muted-foreground hover:text-foreground text-xs h-6 px-2"
             >
               Dismiss
-            </button>
+            </Button>
           </div>
         )}
 
@@ -489,7 +495,7 @@ export default function AdminDashboardPage() {
               </Badge>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Neon Postgres • Scale-to-Zero Compute
+              {neonInfo?.database ? `Neon Postgres • ${neonInfo.database}` : "Neon Postgres • Scale-to-Zero Compute"}
             </p>
           </Card>
         </div>
@@ -519,17 +525,15 @@ export default function AdminDashboardPage() {
                   { id: "contacted", label: "Contacted" },
                   { id: "accepted", label: "Accepted" },
                 ].map((tab) => (
-                  <button
+                  <Button
                     key={tab.id}
+                    variant={statusFilter === tab.id ? "secondary" : "ghost"}
+                    size="xs"
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      statusFilter === tab.id
-                        ? "bg-card text-foreground shadow-xs font-semibold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    className="h-6 px-2.5 text-xs font-medium"
                   >
                     {tab.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -593,17 +597,23 @@ export default function AdminDashboardPage() {
 
                         {/* Status selector */}
                         <TableCell className="py-2.5">
-                          <select
+                          <Select
                             value={inq.status}
-                            onChange={(e) => handleStatusChange(inq.id, e.target.value)}
-                            className="text-xs bg-background border border-border/70 rounded-lg px-2 py-1 font-medium cursor-pointer"
+                            onValueChange={(val) => {
+                              if (val) handleStatusChange(inq.id, val)
+                            }}
                           >
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="accepted">Accepted</option>
-                            <option value="completed">Completed</option>
-                            <option value="archived">Archived</option>
-                          </select>
+                            <SelectTrigger className="h-7 text-xs bg-background font-medium">
+                              <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="new">New</SelectItem>
+                              <SelectItem value="contacted">Contacted</SelectItem>
+                              <SelectItem value="accepted">Accepted</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="archived">Archived</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </TableCell>
 
                         {/* Action buttons */}
@@ -649,7 +659,7 @@ export default function AdminDashboardPage() {
                 {recentPosts.length === 0 ? (
                   <p className="text-xs text-muted-foreground py-4 text-center">No posts found</p>
                 ) : (
-                  recentPosts.map((post: any) => (
+                  recentPosts.map((post: Post) => (
                     <div
                       key={post.id}
                       className="flex items-start gap-3 p-2 rounded-xl hover:bg-muted/40 transition-colors"
@@ -657,10 +667,12 @@ export default function AdminDashboardPage() {
                       {/* Post Cover Thumbnail */}
                       <div className="size-11 rounded-lg overflow-hidden shrink-0 bg-muted border border-border/50 relative">
                         {post.cover_image ? (
-                          <img
+                          <Image
                             src={post.cover_image}
                             alt={post.title}
-                            className="size-full object-cover"
+                            fill
+                            unoptimized
+                            className="object-cover"
                           />
                         ) : (
                           <FileText className="size-5 m-auto text-muted-foreground" />
@@ -784,12 +796,12 @@ export default function AdminDashboardPage() {
                 {/* Internal Admin Notes */}
                 <div className="space-y-1.5 pt-2">
                   <label className="font-semibold text-foreground">Internal Notes:</label>
-                  <textarea
+                  <Textarea
                     rows={3}
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
                     placeholder="Add notes about client calls, proposals, or next steps..."
-                    className="w-full text-xs p-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs p-2.5 bg-background font-sans"
                   />
                   <div className="flex items-center justify-between pt-1">
                     <Button

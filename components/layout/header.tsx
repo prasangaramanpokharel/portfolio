@@ -36,7 +36,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 left-0 right-0 z-50 py-3.5 transition-all duration-300 bg-background/85 backdrop-blur-md border-b",
+        "sticky top-0 left-0 right-0 z-50 py-3.5 transition-colors duration-300 bg-background/85 backdrop-blur-md border-b",
         scrolled
           ? "border-border/60 shadow-sm"
           : "border-border/20"

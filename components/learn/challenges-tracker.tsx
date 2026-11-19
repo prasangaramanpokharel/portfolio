@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, Circle, Trophy, ArrowRight, RotateCcw } from "lucide-react";
 import { DFX_CHALLENGES } from "./dfx-data";
+import { Button } from "@/components/ui/button";
 
 interface ChallengesTrackerProps {
   completedIds: string[];
@@ -46,14 +47,16 @@ export function ChallengesTracker({
           </p>
         </div>
 
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           onClick={onResetProgress}
-          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-md bg-muted hover:bg-accent text-muted-foreground hover:text-foreground border border-border transition-colors cursor-pointer"
+          className="gap-1 text-muted-foreground hover:text-foreground"
           title="Reset your challenge progress"
         >
           <RotateCcw className="size-3" />
           <span>Reset</span>
-        </button>
+        </Button>
       </div>
 
       {/* Stats Bar */}
@@ -79,7 +82,7 @@ export function ChallengesTracker({
       {/* Progress Bar */}
       <div className="w-full bg-muted h-2 rounded-full overflow-hidden mb-5">
         <div
-          className="bg-primary h-full transition-all duration-500 ease-out"
+          className="bg-primary h-full transition-[width] duration-500 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -95,13 +98,14 @@ export function ChallengesTracker({
               {nextChallenge.order}. {nextChallenge.title}
             </p>
           </div>
-          <button
+          <Button
+            size="xs"
             onClick={() => onSelectCommand(nextChallenge.sampleCommand)}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 cursor-pointer"
+            className="gap-1 font-semibold shrink-0"
           >
             <span>Run Next</span>
             <ArrowRight className="size-3" />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -114,7 +118,7 @@ export function ChallengesTracker({
           return (
             <div
               key={challenge.id}
-              className={`p-3 rounded-xl border transition-all ${
+              className={`p-3 rounded-xl border transition-colors ${
                 isDone
                   ? "bg-success/5 border-success/30 text-foreground"
                   : isCurrent
@@ -146,18 +150,16 @@ export function ChallengesTracker({
                   </div>
                 </div>
 
-                <button
+                <Button
+                  size="xs"
+                  variant={isDone ? "outline" : "default"}
                   onClick={() => onSelectCommand(challenge.sampleCommand)}
-                  className={`shrink-0 flex items-center gap-1 px-2 py-1 text-xs font-mono font-medium rounded-md transition-colors cursor-pointer ${
-                    isDone
-                      ? "bg-muted hover:bg-accent text-foreground border border-border"
-                      : "bg-primary text-primary-foreground hover:bg-primary/90"
-                  }`}
+                  className="shrink-0 gap-1 font-mono"
                   title="Insert this command into the terminal"
                 >
                   <span>{isDone ? "Re-run" : "Run"}</span>
                   <ArrowRight className="size-3" />
-                </button>
+                </Button>
               </div>
 
               {/* Code snippet suggestion */}

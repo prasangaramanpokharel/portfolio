@@ -43,10 +43,11 @@ export async function GET(req: NextRequest) {
         },
       }
     )
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("GET /api/blog/latest error:", error)
+    const message = error instanceof Error ? error.message : "Failed to fetch latest posts"
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to fetch latest posts" },
+      { success: false, error: message },
       { status: 500 }
     )
   }

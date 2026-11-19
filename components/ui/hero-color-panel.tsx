@@ -470,7 +470,7 @@ export function HeroColorPanelsBadges({
         const defaultBadge = (
           <Badge
             className={cn(
-              "group relative px-3.5 py-1.5 font-medium transition-all duration-150",
+              "group relative px-3.5 py-1.5 font-medium transition-[transform,colors,box-shadow] duration-150",
               "border-border/50 bg-card text-card-foreground border",
               "shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)]",
               "hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_2px_8px_rgba(0,0,0,0.4)]"

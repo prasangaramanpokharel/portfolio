@@ -2,10 +2,8 @@
  * Neon Function: Inquiry Processor
  * Processes and validates incoming project inquiries and status checks
  */
-export default {
+const inquiriesHandler = {
   async fetch(request: Request): Promise<Response> {
-    const url = new URL(request.url);
-
     if (request.method === "GET") {
       return new Response(
         JSON.stringify({
@@ -46,3 +44,5 @@ export default {
     return new Response("Method not allowed", { status: 405 });
   },
 };
+
+export default inquiriesHandler;

@@ -3,17 +3,18 @@
 import * as React from "react"
 import { Play, Pause, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
 
 declare global {
   interface Window {
     LiniqoLive?: {
       api: string
-      def: (slug: string, d: any) => void
-      load: (slug: string, src?: any) => Promise<any>
+      def: (slug: string, d: unknown) => void
+      load: (slug: string, src?: unknown) => Promise<unknown>
       mount: (
         el: HTMLElement,
-        d: any,
+        d: unknown,
         options?: {
           accent?: string
           line?: string
@@ -25,13 +26,13 @@ declare global {
         }
       ) => {
         set: (val: number) => void
-        paint: (opts: Record<string, any>) => void
+        paint: (opts: Record<string, unknown>) => void
         play: (on: boolean) => boolean
         scroll: (p: number) => void
         isScroll: boolean
         destroy: () => void
       }
-      at: (range: any, i: number) => any
+      at: (range: unknown, i: number) => unknown
       scan: (root?: HTMLElement | Document) => void
       base: string
     }
@@ -98,7 +99,14 @@ export function LiniqoLiveFigure({
   ...rest
 }: LiniqoLiveFigureProps) {
   const containerRef = React.useRef<HTMLDivElement>(null)
-  const handleRef = React.useRef<any>(null)
+  const handleRef = React.useRef<{
+    set: (val: number) => void
+    paint: (opts: Record<string, unknown>) => void
+    play: (on: boolean) => boolean
+    scroll: (p: number) => void
+    isScroll: boolean
+    destroy: () => void
+  } | null>(null)
   const [isPlaying, setIsPlaying] = React.useState(autoPlay)
   const [readout, setReadout] = React.useState<string>("rest")
   const [progress, setProgress] = React.useState<number>(0.5)
@@ -153,29 +161,13 @@ export function LiniqoLiveFigure({
         handleRef.current = null
       }
     }
-  }, [slug, accent, line, bg, theme])
+  }, [slug, accent, line, bg, theme, autoPlay, progress])
 
   const togglePlay = () => {
     if (!handleRef.current) return
     const nextState = !isPlaying
     handleRef.current.play(nextState)
     setIsPlaying(nextState)
-  }
-
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value)
-    setProgress(val)
-    if (handleRef.current) {
-      if (isPlaying) {
-        handleRef.current.play(false)
-        setIsPlaying(false)
-      }
-      if (handleRef.current.isScroll) {
-        handleRef.current.scroll(val)
-      } else {
-        handleRef.current.set(val)
-      }
-    }
   }
 
   const resetFigure = () => {
@@ -239,14 +231,27 @@ export function LiniqoLiveFigure({
           </Button>
 
           <div className="flex-1 px-1 flex items-center">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
+            <Slider
+              min={0}
+              max={1}
+              step={0.01}
               value={progress}
-              onChange={handleSliderChange}
-              className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+              onValueChange={(val) => {
+                const num = Array.isArray(val) ? val[0] : (val as number)
+                setProgress(num)
+                if (handleRef.current) {
+                  if (isPlaying) {
+                    handleRef.current.play(false)
+                    setIsPlaying(false)
+                  }
+                  if (handleRef.current.isScroll) {
+                    handleRef.current.scroll(num)
+                  } else {
+                    handleRef.current.set(num)
+                  }
+                }
+              }}
+              className="w-full cursor-pointer"
               aria-label="Scrub figure animation"
             />
           </div>

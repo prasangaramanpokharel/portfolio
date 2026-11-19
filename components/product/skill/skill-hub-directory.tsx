@@ -11,20 +11,24 @@ import {
   FileCode2,
   ChevronDown,
   ChevronUp,
-  FolderTree,
-  BookOpen,
-  Filter,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import {
   RAW_CATALOG_DATA,
   CatalogSkill,
   TAXONOMY_LABELS,
   GITHUB_CATALOG_URL,
 } from "./skills-registry"
-import { cn } from "@/lib/utils"
 
 const RAW_BASE = "https://raw.githubusercontent.com/prasangaramanpokharel/skills/main"
 
@@ -127,30 +131,24 @@ export function SkillHubDirectory() {
           </div>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center gap-2 font-mono text-xs">
+          <div className="flex items-center gap-1.5 font-mono text-xs">
             <span className="text-muted-foreground mr-1">View:</span>
-            <button
+            <Button
+              variant={viewMode === "table" ? "secondary" : "ghost"}
+              size="xs"
               onClick={() => setViewMode("table")}
-              className={cn(
-                "px-2.5 py-1 rounded border text-xs transition-colors",
-                viewMode === "table"
-                  ? "bg-muted text-foreground font-bold border-border"
-                  : "text-muted-foreground border-transparent hover:text-foreground"
-              )}
+              className="text-xs font-mono"
             >
               Leaderboard Table
-            </button>
-            <button
+            </Button>
+            <Button
+              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              size="xs"
               onClick={() => setViewMode("grid")}
-              className={cn(
-                "px-2.5 py-1 rounded border text-xs transition-colors",
-                viewMode === "grid"
-                  ? "bg-muted text-foreground font-bold border-border"
-                  : "text-muted-foreground border-transparent hover:text-foreground"
-              )}
+              className="text-xs font-mono"
             >
               Grid Cards
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -177,18 +175,15 @@ export function SkillHubDirectory() {
               const label = TAXONOMY_LABELS[tax] || tax
               const isSelected = activeTab === tax
               return (
-                <button
+                <Button
                   key={tax}
+                  variant={isSelected ? "default" : "secondary"}
+                  size="xs"
                   onClick={() => setActiveTab(tax)}
-                  className={cn(
-                    "px-3 py-1 rounded-md text-xs font-mono transition-colors capitalize",
-                    isSelected
-                      ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
+                  className="capitalize font-mono text-xs h-7"
                 >
                   {label}
-                </button>
+                </Button>
               )
             })}
           </div>
@@ -197,18 +192,18 @@ export function SkillHubDirectory() {
         {/* Mode 1: Table Leaderboard View */}
         {viewMode === "table" ? (
           <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-sm">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-muted/50 border-b border-border/60 text-muted-foreground font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4 w-12 text-center">#</th>
-                  <th className="py-3 px-4">SKILL &amp; PATH</th>
-                  <th className="py-3 px-4 hidden md:table-cell">TAXONOMY</th>
-                  <th className="py-3 px-4 text-center hidden sm:table-cell w-28">RAW SKILL.MD</th>
-                  <th className="py-3 px-4 text-center hidden sm:table-cell w-28">DOCS</th>
-                  <th className="py-3 px-4 text-right w-44">INSTALL</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40 font-mono text-xs">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border/60 hover:bg-transparent">
+                  <TableHead className="py-3 px-4 w-12 text-center font-mono text-[11px]">#</TableHead>
+                  <TableHead className="py-3 px-4 font-mono text-[11px]">SKILL &amp; PATH</TableHead>
+                  <TableHead className="py-3 px-4 hidden md:table-cell font-mono text-[11px]">TAXONOMY</TableHead>
+                  <TableHead className="py-3 px-4 text-center hidden sm:table-cell w-28 font-mono text-[11px]">RAW SKILL.MD</TableHead>
+                  <TableHead className="py-3 px-4 text-center hidden sm:table-cell w-28 font-mono text-[11px]">DOCS</TableHead>
+                  <TableHead className="py-3 px-4 text-right w-44 font-mono text-[11px]">INSTALL</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="font-mono text-xs">
                 {filteredSkills.map((skill, index) => {
                   const isExpanded = expandedSkill === skill.name
                   const installCmd = `npx skillfullstack add ${skill.name}`
@@ -217,59 +212,64 @@ export function SkillHubDirectory() {
 
                   return (
                     <React.Fragment key={skill.name}>
-                      <tr className="hover:bg-muted/30 transition-colors group">
+                      <TableRow className="hover:bg-muted/30 transition-colors group">
                         {/* Index */}
-                        <td className="py-3.5 px-4 text-center text-muted-foreground font-semibold">
+                        <TableCell className="py-3.5 px-4 text-center text-muted-foreground font-semibold">
                           {index + 1}
-                        </td>
+                        </TableCell>
 
                         {/* Skill Name, Version & Description */}
-                        <td className="py-3.5 px-4 space-y-1">
+                        <TableCell className="py-3.5 px-4 space-y-1">
                           <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="sm"
                               onClick={() =>
                                 setExpandedSkill(isExpanded ? null : skill.name)
                               }
-                              className="font-bold text-foreground hover:text-primary transition-colors text-left font-mono"
+                              className="h-auto p-0 font-bold text-foreground hover:text-primary transition-colors text-left font-mono hover:bg-transparent"
                             >
                               {skill.name}
-                            </button>
+                            </Button>
                             <Badge
                               variant="outline"
                               className="text-[10px] h-4 px-1.5 py-0 border-border font-mono"
                             >
                               {skill.version}
                             </Badge>
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
                               onClick={() =>
                                 setExpandedSkill(isExpanded ? null : skill.name)
                               }
-                              className="text-muted-foreground hover:text-foreground text-[10px] ml-1"
+                              className="text-muted-foreground hover:text-foreground text-[10px] ml-1 h-5 w-5 p-0"
+                              aria-label={isExpanded ? "Collapse skill details" : "Expand skill details"}
                             >
                               {isExpanded ? (
                                 <ChevronUp className="w-3 h-3" />
                               ) : (
                                 <ChevronDown className="w-3 h-3" />
                               )}
-                            </button>
+                            </Button>
                           </div>
                           <p className="font-sans text-[11px] text-muted-foreground line-clamp-1 max-w-xl">
                             {skill.description}
                           </p>
-                        </td>
+                        </TableCell>
 
                         {/* Taxonomy */}
-                        <td className="py-3.5 px-4 hidden md:table-cell">
+                        <TableCell className="py-3.5 px-4 hidden md:table-cell">
                           <Badge
                             variant="secondary"
                             className="text-[10px] font-mono py-0.5 capitalize"
                           >
                             {skill.taxonomy}
                           </Badge>
-                        </td>
+                        </TableCell>
 
                         {/* Raw SKILL.md Link */}
-                        <td className="py-3.5 px-4 text-center hidden sm:table-cell">
+                        <TableCell className="py-3.5 px-4 text-center hidden sm:table-cell">
                           <a
                             href={rawSkillUrl}
                             target="_blank"
@@ -280,10 +280,10 @@ export function SkillHubDirectory() {
                             <span>Raw</span>
                             <ExternalLink className="w-2.5 h-2.5" />
                           </a>
-                        </td>
+                        </TableCell>
 
                         {/* Official Docs */}
-                        <td className="py-3.5 px-4 text-center hidden sm:table-cell">
+                        <TableCell className="py-3.5 px-4 text-center hidden sm:table-cell">
                           {skill.docs ? (
                             <a
                               href={skill.docs}
@@ -297,10 +297,10 @@ export function SkillHubDirectory() {
                           ) : (
                             <span className="text-muted-foreground text-[10px]">Bundled</span>
                           )}
-                        </td>
+                        </TableCell>
 
                         {/* Install Action */}
-                        <td className="py-3.5 px-4 text-right">
+                        <TableCell className="py-3.5 px-4 text-right">
                           <Button
                             size="sm"
                             variant="ghost"
@@ -318,13 +318,13 @@ export function SkillHubDirectory() {
                               </span>
                             )}
                           </Button>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
 
                       {/* Expanded Drawer */}
                       {isExpanded && (
-                        <tr className="bg-muted/30">
-                          <td colSpan={6} className="py-4 px-6 space-y-3 font-sans">
+                        <TableRow className="bg-muted/30">
+                          <TableCell colSpan={6} className="py-4 px-6 space-y-3 font-sans">
                             <div className="space-y-1">
                               <span className="text-xs font-semibold text-foreground">Detailed Description</span>
                               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -340,11 +340,13 @@ export function SkillHubDirectory() {
                                 </span>
                                 <div className="flex flex-wrap gap-1.5">
                                   {skill.slashCommands.map((cmd) => (
-                                    <button
+                                    <Button
                                       key={cmd}
+                                      variant="outline"
+                                      size="xs"
                                       onClick={() => handleCopy(cmd)}
                                       title="Click to copy command"
-                                      className="px-2 py-0.5 rounded bg-background border border-border text-foreground hover:border-primary text-xs flex items-center gap-1 transition-colors"
+                                      className="h-6 px-2 text-xs gap-1 font-mono"
                                     >
                                       <span>{cmd}</span>
                                       {copiedText === cmd ? (
@@ -352,7 +354,7 @@ export function SkillHubDirectory() {
                                       ) : (
                                         <Copy className="w-2.5 h-2.5 text-muted-foreground" />
                                       )}
-                                    </button>
+                                    </Button>
                                   ))}
                                 </div>
                               </div>
@@ -375,14 +377,14 @@ export function SkillHubDirectory() {
                                 <span>Verified: {skill.verified_date}</span>
                               </div>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       )}
                     </React.Fragment>
                   )
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           /* Mode 2: Grid Cards View */
@@ -424,13 +426,15 @@ export function SkillHubDirectory() {
                     {skill.slashCommands && skill.slashCommands.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
                         {skill.slashCommands.slice(0, 3).map((cmd) => (
-                          <button
+                          <Button
                             key={cmd}
+                            variant="outline"
+                            size="xs"
                             onClick={() => handleCopy(cmd)}
-                            className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-foreground border border-border/50 hover:border-primary transition-colors"
+                            className="font-mono text-[10px] h-5 px-1.5"
                           >
                             {cmd}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     )}

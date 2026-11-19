@@ -75,10 +75,10 @@ export async function GET() {
       `,
     ])
 
-    const inq = (inquiriesStats as any[])[0] || { total: 0, new: 0, contacted: 0, accepted: 0, completed: 0 }
-    const pst = (postsStats as any[])[0] || { total: 0, published: 0, total_views: 0, total_likes: 0 }
-    const cmt = (commentsStats as any[])[0] || { total: 0, pending: 0 }
-    const views = (recentViews as any[])[0] || { views_24h: 0, unique_visitors_24h: 0, tier1_views_24h: 0 }
+    const inq = (inquiriesStats as Record<string, unknown>[])[0] || { total: 0, new: 0, contacted: 0, accepted: 0, completed: 0 }
+    const pst = (postsStats as Record<string, unknown>[])[0] || { total: 0, published: 0, total_views: 0, total_likes: 0 }
+    const cmt = (commentsStats as Record<string, unknown>[])[0] || { total: 0, pending: 0 }
+    const views = (recentViews as Record<string, unknown>[])[0] || { views_24h: 0, unique_visitors_24h: 0, tier1_views_24h: 0 }
 
     return NextResponse.json({
       success: true,
@@ -106,10 +106,11 @@ export async function GET() {
       recentInquiries,
       recentPosts,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("GET /api/admin/overview error:", error)
+    const message = error instanceof Error ? error.message : "Failed to load admin overview metrics"
     return NextResponse.json(
-      { error: error.message || "Failed to load admin overview metrics" },
+      { error: message },
       { status: 500 }
     )
   }

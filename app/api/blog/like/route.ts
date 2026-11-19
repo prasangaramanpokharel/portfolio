@@ -8,7 +8,8 @@ export async function POST(req: NextRequest) {
 
     const likesCount = await likePost(parseInt(postId, 10))
     return NextResponse.json({ likes_count: likesCount })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to like post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

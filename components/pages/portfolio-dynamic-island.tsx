@@ -5,15 +5,11 @@ import Link from "next/link"
 import {
   Sparkles,
   ArrowUpRight,
-  Code2,
   Terminal,
-  Send,
-  CheckCircle2,
 } from "lucide-react"
 import {
   DynamicContainer,
   DynamicDescription,
-  DynamicDiv,
   DynamicIsland,
   DynamicIslandProvider,
   DynamicTitle,

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Send, Rss, Sparkles, CheckCircle2, ShieldCheck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 const topics = [
   "Go 1.24 Distributed Systems",
@@ -103,13 +104,13 @@ export function NewsletterSection() {
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-2.5">
                     <div>
-                      <input
+                      <Input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@company.com"
-                        className="w-full h-10 px-3 rounded-lg border border-border/70 bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary font-mono transition-colors"
+                        className="w-full h-10 px-3 bg-background text-sm text-foreground font-mono"
                       />
                     </div>
 

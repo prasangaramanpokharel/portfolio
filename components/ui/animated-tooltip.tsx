@@ -3,7 +3,9 @@
 import type React from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useId, useState } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   Avatar,
   AvatarFallback,
@@ -104,7 +106,7 @@ export const AnimatedTooltip = (props: AnimatedTooltipProps) => {
           onPointerMove={sway}
         >
           {item.href ? (
-            <a
+            <Link
               aria-describedby={`${baseId}-${item.id}-designation`}
               aria-labelledby={`${baseId}-${item.id}-name`}
               className={TRIGGER}
@@ -117,12 +119,13 @@ export const AnimatedTooltip = (props: AnimatedTooltipProps) => {
                 {item.image ? <AvatarImage alt="" src={item.image} /> : null}
                 <AvatarFallback>{initialsOf(item.name)}</AvatarFallback>
               </Avatar>
-            </a>
+            </Link>
           ) : (
-            <button
+            <Button
+              variant="ghost"
               aria-describedby={`${baseId}-${item.id}-designation`}
               aria-labelledby={`${baseId}-${item.id}-name`}
-              className={TRIGGER}
+              className={cn(TRIGGER, "size-auto p-0 rounded-full hover:bg-transparent border-0 shadow-none")}
               data-slot="animated-tooltip-trigger"
               onBlur={() => setDismissed(null)}
               onKeyDown={(event) => dismissOnEscape(event, item.id)}
@@ -132,7 +135,7 @@ export const AnimatedTooltip = (props: AnimatedTooltipProps) => {
                 {item.image ? <AvatarImage alt="" src={item.image} /> : null}
                 <AvatarFallback>{initialsOf(item.name)}</AvatarFallback>
               </Avatar>
-            </button>
+            </Button>
           )}
           <span
             className={cn(

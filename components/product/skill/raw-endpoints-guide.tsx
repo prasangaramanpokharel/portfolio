@@ -1,9 +1,18 @@
 "use client"
 
 import * as React from "react"
-import { Globe, Copy, Check, Terminal, ExternalLink, Code2 } from "lucide-react"
+import Image from "next/image"
+import { Globe, Copy, Check, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 export function RawEndpointsGuide() {
   const [copied, setCopied] = React.useState<string | null>(null)
@@ -46,7 +55,9 @@ export function RawEndpointsGuide() {
             </div>
             <div className="p-2.5 rounded bg-muted/60 text-muted-foreground flex items-center justify-between gap-2 overflow-x-auto text-[11px]">
               <span className="truncate">{catalogEndpoint}</span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => handleCopy(catalogEndpoint)}
                 className="text-foreground hover:text-primary shrink-0"
               >
@@ -55,7 +66,7 @@ export function RawEndpointsGuide() {
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -68,7 +79,9 @@ export function RawEndpointsGuide() {
             </div>
             <div className="p-2.5 rounded bg-muted/60 text-muted-foreground flex items-center justify-between gap-2 overflow-x-auto text-[11px]">
               <span className="truncate">{cdnEndpoint}</span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => handleCopy(cdnEndpoint)}
                 className="text-foreground hover:text-primary shrink-0"
               >
@@ -77,7 +90,7 @@ export function RawEndpointsGuide() {
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -89,46 +102,46 @@ export function RawEndpointsGuide() {
           </span>
 
           <div className="overflow-x-auto rounded-xl border border-border/70 bg-card">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-muted/50 border-b border-border/60 text-muted-foreground font-mono text-[11px]">
-                <tr>
-                  <th className="py-2.5 px-3">Resource Type</th>
-                  <th className="py-2.5 px-3">URL Pattern</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40 font-mono text-[11px]">
-                <tr>
-                  <td className="py-2.5 px-3 font-semibold text-foreground">Skill Definition (SKILL.md)</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border/60 hover:bg-transparent">
+                  <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">Resource Type</TableHead>
+                  <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">URL Pattern</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="font-mono text-[11px]">
+                <TableRow>
+                  <TableCell className="py-2.5 px-3 font-semibold text-foreground">Skill Definition (SKILL.md)</TableCell>
+                  <TableCell className="py-2.5 px-3 text-muted-foreground">
                     https://raw.githubusercontent.com/prasangaramanpokharel/skills/main/&#36;&#123;skill.path&#125;/SKILL.md
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 font-semibold text-foreground">Offline Assets Index (README.md)</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="py-2.5 px-3 font-semibold text-foreground">Offline Assets Index (README.md)</TableCell>
+                  <TableCell className="py-2.5 px-3 text-muted-foreground">
                     https://raw.githubusercontent.com/prasangaramanpokharel/skills/main/&#36;&#123;skill.path&#125;/assets/README.md
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 font-semibold text-foreground">Reference Architecture Guide</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="py-2.5 px-3 font-semibold text-foreground">Reference Architecture Guide</TableCell>
+                  <TableCell className="py-2.5 px-3 text-muted-foreground">
                     https://raw.githubusercontent.com/prasangaramanpokharel/skills/main/&#36;&#123;skill.path&#125;/references/&#36;&#123;file&#125;.md
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 font-semibold text-foreground">Diagnostic / Linter Script</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="py-2.5 px-3 font-semibold text-foreground">Diagnostic / Linter Script</TableCell>
+                  <TableCell className="py-2.5 px-3 text-muted-foreground">
                     https://raw.githubusercontent.com/prasangaramanpokharel/skills/main/&#36;&#123;skill.path&#125;/scripts/&#36;&#123;script&#125;.py
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 font-semibold text-foreground">Prompt Evaluation Suite</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="py-2.5 px-3 font-semibold text-foreground">Prompt Evaluation Suite</TableCell>
+                  <TableCell className="py-2.5 px-3 text-muted-foreground">
                     https://raw.githubusercontent.com/prasangaramanpokharel/skills/main/&#36;&#123;skill.path&#125;/evals/evals.json
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </div>
 
@@ -136,25 +149,37 @@ export function RawEndpointsGuide() {
         <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-border/40 text-xs font-mono">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground mr-1">Dynamic Badges:</span>
-            <img
+            <Image
               src="https://img.shields.io/npm/v/skillfullstack.svg?color=38bdf8&style=flat-square"
               alt="npm version"
-              className="h-5"
+              width={100}
+              height={20}
+              unoptimized
+              className="h-5 w-auto"
             />
-            <img
+            <Image
               src="https://img.shields.io/badge/Quality%20Score-100%2F100-brightgreen.svg?style=flat-square"
               alt="Quality Score"
-              className="h-5"
+              width={120}
+              height={20}
+              unoptimized
+              className="h-5 w-auto"
             />
-            <img
+            <Image
               src="https://img.shields.io/badge/Verified%20Skills-25%20Production-blue.svg?style=flat-square"
               alt="Verified Skills"
-              className="h-5"
+              width={140}
+              height={20}
+              unoptimized
+              className="h-5 w-auto"
             />
-            <img
+            <Image
               src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square"
               alt="License MIT"
-              className="h-5"
+              width={80}
+              height={20}
+              unoptimized
+              className="h-5 w-auto"
             />
           </div>
 
@@ -164,7 +189,7 @@ export function RawEndpointsGuide() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold"
           >
-            <span>Browse Full Repository on GitHub</span>
+            <span>Browse Full GitHub Monorepo</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

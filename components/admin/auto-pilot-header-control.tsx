@@ -9,13 +9,13 @@ import {
   AlertCircle,
   Loader2,
   Play,
-  RotateCw,
   ExternalLink,
   ChevronDown,
 } from "lucide-react"
 import useSWR from "swr"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Switch } from "@/components/ui/switch"
 import type { BlogSettings } from "@/lib/blog-db"
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
@@ -122,8 +122,8 @@ export function AutoPilotHeaderControl() {
       } else {
         setFeedbackMsg({ text: result.error || "Failed to update", type: "error" })
       }
-    } catch (err: any) {
-      setFeedbackMsg({ text: err.message, type: "error" })
+    } catch (err: unknown) {
+      setFeedbackMsg({ text: err instanceof Error ? err.message : String(err), type: "error" })
     } finally {
       setIsToggling(false)
       setTimeout(() => setFeedbackMsg(null), 4000)
@@ -145,8 +145,8 @@ export function AutoPilotHeaderControl() {
         mutate({ settings: result.settings }, false)
         setFeedbackMsg({ text: `Interval updated to ${interval}`, type: "success" })
       }
-    } catch (err: any) {
-      setFeedbackMsg({ text: err.message, type: "error" })
+    } catch (err: unknown) {
+      setFeedbackMsg({ text: err instanceof Error ? err.message : String(err), type: "error" })
     } finally {
       setTimeout(() => setFeedbackMsg(null), 3000)
     }
@@ -171,8 +171,8 @@ export function AutoPilotHeaderControl() {
       } else {
         setFeedbackMsg({ text: result.error || "Failed to run", type: "error" })
       }
-    } catch (err: any) {
-      setFeedbackMsg({ text: err.message, type: "error" })
+    } catch (err: unknown) {
+      setFeedbackMsg({ text: err instanceof Error ? err.message : String(err), type: "error" })
     } finally {
       setIsTriggering(false)
       setTimeout(() => setFeedbackMsg(null), 6000)
@@ -226,22 +226,12 @@ export function AutoPilotHeaderControl() {
 
           {/* Toggle Switch */}
           <div className="ml-auto sm:ml-4 flex items-center gap-2">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isAutoModeOn}
+            <Switch
+              checked={isAutoModeOn}
               disabled={isToggling || isLoading}
-              onClick={handleToggle}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                isAutoModeOn ? "bg-emerald-500" : "bg-muted-foreground/30"
-              } ${isToggling ? "opacity-60 cursor-not-allowed" : ""}`}
-            >
-              <span
-                className={`pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                  isAutoModeOn ? "translate-x-5" : "translate-x-0"
-                }`}
-              />
-            </button>
+              onCheckedChange={() => handleToggle()}
+              aria-label="Toggle autonomous blog publishing"
+            />
             <span className="text-xs font-semibold text-foreground/80 hidden sm:inline">
               {isAutoModeOn ? "ON" : "OFF"}
             </span>
@@ -266,21 +256,19 @@ export function AutoPilotHeaderControl() {
             {showIntervalMenu && (
               <div className="absolute right-0 top-full mt-2 z-50 w-52 rounded-xl border border-border/80 bg-popover/95 p-1.5 shadow-xl backdrop-blur-md">
                 {INTERVAL_OPTIONS.map((opt) => (
-                  <button
+                  <Button
                     key={opt.value}
                     type="button"
+                    variant={(settings?.cron_interval || "24h") === opt.value ? "default" : "ghost"}
+                    size="sm"
                     onClick={() => handleIntervalChange(opt.value)}
-                    className={`flex w-full items-center justify-between px-3 py-1.5 text-xs rounded-lg transition-colors text-left cursor-pointer ${
-                      (settings?.cron_interval || "24h") === opt.value
-                        ? "bg-primary text-primary-foreground font-semibold"
-                        : "text-foreground hover:bg-muted"
-                    }`}
+                    className="w-full justify-between h-8 px-3 text-xs"
                   >
                     <span>{opt.label}</span>
                     {(settings?.cron_interval || "24h") === opt.value && (
                       <CheckCircle2 className="size-3.5" />
                     )}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -327,7 +315,7 @@ export function AutoPilotHeaderControl() {
         <div className="mt-3 pt-2.5 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-xs">
           {feedbackMsg ? (
             <div
-              className={`flex items-center gap-1.5 font-medium transition-all ${
+              className={`flex items-center gap-1.5 font-medium transition-colors ${
                 feedbackMsg.type === "success" ? "text-emerald-500" : "text-destructive"
               }`}
             >

@@ -1,9 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { Terminal, Copy, Check, Sparkles } from "lucide-react"
+import { Terminal, Copy, Check } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 const CLI_EXAMPLES = [
   {
@@ -85,17 +93,15 @@ export function CliTerminalGuide() {
             {/* Workflow Tabs */}
             <div className="flex items-center gap-1 p-2 bg-muted/20 border-b border-border/40 overflow-x-auto text-xs font-mono">
               {CLI_EXAMPLES.map((ex) => (
-                <button
+                <Button
                   key={ex.id}
+                  variant={selectedExample.id === ex.id ? "secondary" : "ghost"}
+                  size="xs"
                   onClick={() => setSelectedExample(ex)}
-                  className={`px-3 py-1 rounded-md text-[11px] transition-colors whitespace-nowrap ${
-                    selectedExample.id === ex.id
-                      ? "bg-background text-foreground font-bold shadow-sm border border-border/60"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className="text-[11px] h-7 px-3 whitespace-nowrap"
                 >
                   {ex.label}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -140,58 +146,58 @@ export function CliTerminalGuide() {
             </span>
 
             <div className="overflow-x-auto rounded-xl border border-border/70 bg-card">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-muted/50 border-b border-border/60 text-muted-foreground font-mono text-[11px]">
-                  <tr>
-                    <th className="py-2.5 px-3">Option</th>
-                    <th className="py-2.5 px-3">Flag</th>
-                    <th className="py-2.5 px-3">Description</th>
-                    <th className="py-2.5 px-3">Default</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40 font-mono text-[11px]">
-                  <tr>
-                    <td className="py-2.5 px-3 text-foreground font-bold">--agent</td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-a</td>
-                    <td className="py-2.5 px-3 font-sans text-muted-foreground">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border/60 hover:bg-transparent">
+                    <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">Option</TableHead>
+                    <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">Flag</TableHead>
+                    <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">Description</TableHead>
+                    <TableHead className="py-2.5 px-3 text-muted-foreground font-mono text-[11px]">Default</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="font-mono text-[11px]">
+                  <TableRow>
+                    <TableCell className="py-2.5 px-3 text-foreground font-bold">--agent</TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-a</TableCell>
+                    <TableCell className="py-2.5 px-3 font-sans text-muted-foreground">
                       Target agent environment
-                    </td>
-                    <td className="py-2.5 px-3 text-primary">auto</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 px-3 text-foreground font-bold">--dir</td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-d</td>
-                    <td className="py-2.5 px-3 font-sans text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-primary">auto</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 px-3 text-foreground font-bold">--dir</TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-d</TableCell>
+                    <TableCell className="py-2.5 px-3 font-sans text-muted-foreground">
                       Custom output directory
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">agent path</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 px-3 text-foreground font-bold">--taxonomy</td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-t</td>
-                    <td className="py-2.5 px-3 font-sans text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">agent path</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 px-3 text-foreground font-bold">--taxonomy</TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-t</TableCell>
+                    <TableCell className="py-2.5 px-3 font-sans text-muted-foreground">
                       Filter list by taxonomy
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">all</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 px-3 text-foreground font-bold">--json</td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-</td>
-                    <td className="py-2.5 px-3 font-sans text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">all</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 px-3 text-foreground font-bold">--json</TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-</TableCell>
+                    <TableCell className="py-2.5 px-3 font-sans text-muted-foreground">
                       Machine-readable output
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">false</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 px-3 text-foreground font-bold">--help</td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-h</td>
-                    <td className="py-2.5 px-3 font-sans text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">false</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 px-3 text-foreground font-bold">--help</TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-h</TableCell>
+                    <TableCell className="py-2.5 px-3 font-sans text-muted-foreground">
                       CLI help manual
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">-</td>
-                  </tr>
-                </tbody>
-              </table>
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">-</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>

@@ -18,10 +18,11 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json(generated)
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in generate-ai:", error)
+    const message = error instanceof Error ? error.message : "Failed to generate blog content"
     return NextResponse.json(
-      { error: error.message || "Failed to generate blog content" },
+      { error: message },
       { status: 500 }
     )
   }

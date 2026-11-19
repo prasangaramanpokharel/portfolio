@@ -17,8 +17,9 @@ export async function GET(req: NextRequest) {
     })
 
     return NextResponse.json({ analytics })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching analytics:", error)
-    return NextResponse.json({ error: error.message || "Failed to fetch analytics" }, { status: 500 })
+    const message = error instanceof Error ? error.message : "Failed to fetch analytics"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

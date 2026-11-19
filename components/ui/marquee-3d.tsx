@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps, CSSProperties } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export interface Marquee3DProps extends ComponentProps<"div"> {
@@ -137,15 +138,14 @@ export const Marquee3D = (props: Marquee3DProps) => {
                   style={painted ? { background: tile } : undefined}
                 >
                   {painted ? null : (
-                    <img
+                    <Image
                       alt=""
                       className="size-full object-cover"
                       draggable={false}
                       height={300}
                       src={tile}
                       width={400}
-                      loading="lazy"
-                      decoding="async"
+                      unoptimized
                     />
                   )}
                 </div>

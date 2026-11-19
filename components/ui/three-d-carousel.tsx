@@ -15,6 +15,7 @@ import {
   useTransform,
   animate,
 } from "motion/react"
+import Image from "next/image"
 import {
   ChevronLeft,
   ChevronRight,
@@ -24,7 +25,6 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 export const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect
@@ -234,15 +234,13 @@ const Carousel = memo(
               }}
               onClick={() => handleClick(item, i)}
             >
-              <div className="group/item relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-border/80 bg-card/90 shadow-2xl backdrop-blur-md transition-all duration-300 hover:border-primary/80 hover:shadow-primary/20 hover:scale-105 cursor-pointer">
-                <img
+              <div className="group/item relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-border/80 bg-card/90 shadow-2xl backdrop-blur-md transition-[transform,colors,box-shadow] duration-300 hover:border-primary/80 hover:shadow-primary/20 hover:scale-105 cursor-pointer">
+                <Image
                   src={item.src}
                   alt={item.title}
-                  className="size-full object-cover object-top select-none pointer-events-none"
-                  loading="lazy"
-                  decoding="async"
-                  width={400}
-                  height={250}
+                  fill
+                  unoptimized
+                  className="object-cover object-top select-none pointer-events-none"
                 />
 
                 {/* Gradient overlay with caption */}
@@ -397,10 +395,12 @@ export function ThreeDPhotoCarousel({ cards }: ThreeDPhotoCarouselProps) {
 
               {/* Image Viewport */}
               <div className="relative w-full h-[55vh] sm:h-[65vh] bg-black/90 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-                <img
+                <Image
                   src={activeItem.src}
                   alt={activeItem.caption}
-                  className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
+                  fill
+                  unoptimized
+                  className="object-contain p-2 sm:p-4 shadow-2xl"
                 />
               </div>
             </motion.div>

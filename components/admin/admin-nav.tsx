@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { Button } from "@/components/ui/button"
 import {
   LayoutDashboard,
   FileText,
@@ -13,9 +14,7 @@ import {
   ExternalLink,
   BarChart3,
   Shield,
-  Layers,
   Database,
-  Globe,
   LogOut,
 } from "lucide-react"
 
@@ -138,14 +137,16 @@ export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; admi
               <p className="text-[10px] text-muted-foreground truncate font-mono">{adminEmail}</p>
             </div>
             {onLogout && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={onLogout}
                 title="Sign out of Admin Console"
-                className="size-7 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center transition-colors cursor-pointer"
+                className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
               >
                 <LogOut className="size-3.5" />
-              </button>
+              </Button>
             )}
           </div>
         )}

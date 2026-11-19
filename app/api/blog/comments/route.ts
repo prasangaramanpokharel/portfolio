@@ -24,8 +24,9 @@ export async function GET(req: NextRequest) {
 
     const comments = await getPostComments(parseInt(postId, 10))
     return NextResponse.json({ comments })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to fetch comments"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -56,8 +57,9 @@ export async function POST(req: NextRequest) {
       comment: newComment,
       message: "Comment published successfully!",
     })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to add comment"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -68,8 +70,9 @@ export async function PATCH(req: NextRequest) {
 
     const updated = await toggleCommentApproval(parseInt(id, 10))
     return NextResponse.json({ comment: updated })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to toggle comment approval"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -81,7 +84,8 @@ export async function DELETE(req: NextRequest) {
 
     await deleteCommentAdmin(parseInt(id, 10))
     return NextResponse.json({ success: true, message: "Comment deleted" })
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to delete comment"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

@@ -6,7 +6,7 @@ import { syncQStashSchedule, getQStashScheduleStatus } from "@/lib/upstash-sched
 // Allow up to 300s for AI reasoning + Qwen/FLUX image generation without Vercel timeout
 export const maxDuration = 300
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const settings = await getBlogSettings()
 
@@ -37,10 +37,11 @@ export async function GET(req: NextRequest) {
     const qstashStatus = await getQStashScheduleStatus()
 
     return NextResponse.json({ settings, qstashStatus })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("GET /api/blog/auto-pilot error:", error)
+    const message = error instanceof Error ? error.message : "Failed to fetch auto-pilot settings"
     return NextResponse.json(
-      { error: error.message || "Failed to fetch auto-pilot settings" },
+      { error: message },
       { status: 500 }
     )
   }
@@ -89,16 +90,17 @@ export async function PATCH(req: NextRequest) {
       settings: updated,
       qstash: qstashResult,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("PATCH /api/blog/auto-pilot error:", error)
+    const message = error instanceof Error ? error.message : "Failed to update auto-pilot settings"
     return NextResponse.json(
-      { error: error.message || "Failed to update auto-pilot settings" },
+      { error: message },
       { status: 500 }
     )
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
     // Admin manual trigger: forces execution immediately
     const result = await executeAutoPilotPublish(true)
@@ -114,10 +116,11 @@ export async function POST(req: NextRequest) {
       post: result.post,
       settings,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("POST /api/blog/auto-pilot error:", error)
+    const message = error instanceof Error ? error.message : "Failed to execute auto-pilot publish"
     return NextResponse.json(
-      { error: error.message || "Failed to execute auto-pilot publish" },
+      { error: message },
       { status: 500 }
     )
   }

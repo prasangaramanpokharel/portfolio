@@ -97,9 +97,10 @@ export async function syncQStashSchedule(
     })
 
     return { success: true, scheduleId: created.scheduleId }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("syncQStashSchedule error:", error)
-    return { success: false, error: error.message || "Failed to sync QStash schedule" }
+    const message = error instanceof Error ? error.message : "Failed to sync QStash schedule"
+    return { success: false, error: message }
   }
 }
 

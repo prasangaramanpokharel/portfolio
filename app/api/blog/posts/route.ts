@@ -30,9 +30,10 @@ export async function GET(req: NextRequest) {
     })
 
     return NextResponse.json({ posts, total })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching posts:", error)
-    return NextResponse.json({ error: error.message || "Failed to fetch posts" }, { status: 500 })
+    const message = error instanceof Error ? error.message : "Failed to fetch posts"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
@@ -88,8 +89,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ post, message: "Post created successfully" }, { status: 201 })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error creating post:", error)
-    return NextResponse.json({ error: error.message || "Failed to create post" }, { status: 500 })
+    const message = error instanceof Error ? error.message : "Failed to create post"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
