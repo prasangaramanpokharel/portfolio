@@ -1,50 +1,54 @@
 "use client"
 
 import * as React from "react"
-import { Copy, Check, Sparkles, ArrowUpRight, Terminal } from "lucide-react"
+import { Copy, Check, Sparkles, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { ShineBorder } from "@/components/ui/shine-border"
 
-// Agent Platform Icons (Clean SVG representations matching skills.sh style)
+// Official Vector Brand Icons for Supported AI Coding Agents
 const AGENT_PLATFORMS = [
   {
     name: "Claude Code",
     icon: (
+      // Official Anthropic Vector Glyph
       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm4 0h-2v-4h2v4zm-2-8c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z" />
+        <path d="M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z" />
       </svg>
     ),
   },
   {
     name: "Cursor IDE",
     icon: (
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13H5.5L12 6.5z" />
+      // Official Cursor Isometric Box Vector
+      <svg className="w-5 h-5 fill-current" viewBox="0 0 466.73 532.09">
+        <path d="M457.43 125.94 244.42 2.96a22.13 22.13 0 0 0-22.12 0L9.3 125.94C3.55 129.26 0 135.4 0 142.05v247.99c0 6.65 3.55 12.79 9.3 16.11l213.01 122.98a22.13 22.13 0 0 0 22.12 0l213.01-122.98c5.75-3.32 9.3-9.46 9.3-16.11V142.05c0-6.65-3.55-12.79-9.3-16.11zm-13.38 26.05L238.42 508.15c-1.39 2.4-5.06 1.42-5.06-1.36V273.58c0-4.66-2.49-8.97-6.53-11.31L24.87 145.67c-2.4-1.39-1.42-5.06 1.36-5.06h411.26c5.84 0 9.49 6.33 6.57 11.39h-.01Z" />
       </svg>
     ),
   },
   {
     name: "Google Antigravity",
     icon: (
+      // Official Google Gemini / Antigravity Sparkle
       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.8l5.5 3.4v6.8L12 18.4 6.5 15V8.2L12 4.8z" />
+        <path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81" />
       </svg>
     ),
   },
   {
     name: "OpenCode",
     icon: (
+      // OpenCode / Terminal Code Braces
       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z" />
+        <path d="M8.7 16.6 3.4 12l5.3-4.6L7.3 6 0 12l7.3 6 1.4-1.4zm6.6 0 5.3-4.6-5.3-4.6L16.7 6 24 12l-7.3 6-1.4-1.4z" />
       </svg>
     ),
   },
   {
     name: "Windsurf",
     icon: (
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M4 18l8-14 8 14H4zm8-10.8L7.3 16h9.4L12 7.2z" />
+      // Official Windsurf IDE Vector Logo
+      <svg className="w-5 h-5 fill-current" viewBox="0 0 1024 1024">
+        <path d="M897.246 286.869H889.819C850.735 286.808 819.017 318.46 819.017 357.539V515.589C819.017 547.15 792.93 572.716 761.882 572.716C743.436 572.716 725.02 563.433 714.093 547.85L552.673 317.304C539.28 298.16 517.486 286.747 493.895 286.747C457.094 286.747 423.976 318.034 423.976 356.657V515.619C423.976 547.181 398.103 572.746 366.842 572.746C348.335 572.746 329.949 563.463 319.021 547.881L138.395 289.882C134.316 284.038 125.154 286.93 125.154 294.052V431.892C125.154 438.862 127.285 445.619 131.272 451.34L309.037 705.2C319.539 720.204 335.033 731.344 352.9 735.392C397.616 745.557 438.77 711.135 438.77 667.278V508.406C438.77 476.845 464.339 451.279 495.904 451.279H495.995C515.02 451.279 532.857 460.562 543.785 476.145L705.235 706.661C718.659 725.835 739.327 737.218 763.983 737.218C801.606 737.218 833.841 705.9 833.841 667.308V508.376C833.841 476.815 859.41 451.249 890.975 451.249H897.276C901.233 451.249 904.43 448.053 904.43 444.097V294.021C904.43 290.065 901.233 286.869 897.276 286.869H897.246Z" />
       </svg>
     ),
   },
@@ -56,7 +60,7 @@ const AGENT_PLATFORMS = [
 
 export function SkillHeroSection() {
   const [copied, setCopied] = React.useState(false)
-  const defaultCommand = "npx skillfullstack init"
+  const defaultCommand = "npx skillfullstack add nextjs"
 
   const handleCopy = () => {
     navigator.clipboard.writeText(defaultCommand)
@@ -174,7 +178,7 @@ export function SkillHeroSection() {
             </div>
           </div>
 
-          {/* Available for These Agents */}
+          {/* Available for These Agents with Official Brand SVGs */}
           <div className="lg:col-span-6 space-y-2">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground block">
               AVAILABLE FOR THESE AGENTS
@@ -184,10 +188,10 @@ export function SkillHeroSection() {
               {AGENT_PLATFORMS.map((agent) => (
                 <div
                   key={agent.name}
-                  className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors group cursor-default"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors group cursor-default"
                   title={agent.name}
                 >
-                  <div className="p-0.5 rounded group-hover:scale-110 transition-transform">
+                  <div className="p-1 rounded group-hover:scale-110 group-hover:text-primary transition-all">
                     {agent.icon}
                   </div>
                   <span className="text-xs font-mono hidden sm:inline">{agent.name}</span>
