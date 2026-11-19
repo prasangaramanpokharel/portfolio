@@ -5,50 +5,320 @@ import { Copy, Check, Sparkles, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ShineBorder } from "@/components/ui/shine-border"
 
-// Official Vector Brand Icons for Supported AI Coding Agents
+// Exact Official Vector Brand Icons Provided for AI Coding Agents
 const AGENT_PLATFORMS = [
   {
     name: "Claude Code",
     icon: (
-      // Official Anthropic Vector Glyph
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z" />
+      <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 600 600">
+        <path
+          fill="#D97757"
+          fillRule="evenodd"
+          d="M525 273.7h75v77.6h-75V427h-37.2v73H450v-73h-37.2v73H375v-73H225v73h-37.8v-73H150v73h-37.8v-73H75v-75.7H0v-77.6h75V125h450zm-375 0h37.2v-71.1H150zm262.8 0H450v-71.1h-37.2z"
+          clipRule="evenodd"
+        />
       </svg>
     ),
   },
   {
     name: "Cursor IDE",
     icon: (
-      // Official Cursor Isometric Box Vector
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 466.73 532.09">
-        <path d="M457.43 125.94 244.42 2.96a22.13 22.13 0 0 0-22.12 0L9.3 125.94C3.55 129.26 0 135.4 0 142.05v247.99c0 6.65 3.55 12.79 9.3 16.11l213.01 122.98a22.13 22.13 0 0 0 22.12 0l213.01-122.98c5.75-3.32 9.3-9.46 9.3-16.11V142.05c0-6.65-3.55-12.79-9.3-16.11zm-13.38 26.05L238.42 508.15c-1.39 2.4-5.06 1.42-5.06-1.36V273.58c0-4.66-2.49-8.97-6.53-11.31L24.87 145.67c-2.4-1.39-1.42-5.06 1.36-5.06h411.26c5.84 0 9.49 6.33 6.57 11.39h-.01Z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Google Antigravity",
-    icon: (
-      // Official Google Gemini / Antigravity Sparkle
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81" />
+      <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 600 600">
+        <mask
+          id="devicon-cursor-icon-1-a"
+          width="525"
+          height="600"
+          x="37"
+          y="0"
+          maskUnits="userSpaceOnUse"
+          style={{ maskType: "luminance" }}
+        >
+          <path fill="#fff" d="M37 0h525v600H37z" />
+        </mask>
+        <g mask="url(#devicon-cursor-icon-1-a)">
+          <path
+            fill="#72716d"
+            d="m299.5 300 260 150.1a19 19 0 0 1-6.8 6.8l-243 140.4a20 20 0 0 1-20.4 0l-243-140.4a19 19 0 0 1-6.8-6.8z"
+          />
+          <path
+            fill="#55544f"
+            d="M299.5 0v300l-260 150.1A19 19 0 0 1 37 441V159a19 19 0 0 1 9.3-16l243-140.4A20 20 0 0 1 299.5 0"
+          />
+          <path
+            fill="#43413c"
+            d="M559.5 149.9a19 19 0 0 0-6.8-6.8L309.7 2.7A20 20 0 0 0 299.5 0v300l260 150.1a19 19 0 0 0 2.5-9.2V159q0-5-2.5-9.2z"
+          />
+          <path
+            fill="#d6d5d2"
+            d="M541.3 160.4a9 9 0 0 1 0 8.7l-236 408.8c-1.6 2.8-5.8 1.7-5.8-1.5V307a12 12 0 0 0-1.6-6z"
+          />
+          <path
+            fill="#fff"
+            d="M541.3 160.4 298 300.9a12 12 0 0 0-4.4-4.4L60.2 161.8c-2.8-1.6-1.6-5.8 1.5-5.8h472c3.4 0 6.2 1.8 7.6 4.4"
+          />
+        </g>
       </svg>
     ),
   },
   {
     name: "OpenCode",
     icon: (
-      // OpenCode / Terminal Code Braces
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-        <path d="M8.7 16.6 3.4 12l5.3-4.6L7.3 6 0 12l7.3 6 1.4-1.4zm6.6 0 5.3-4.6-5.3-4.6L16.7 6 24 12l-7.3 6-1.4-1.4z" />
+      <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 600 600">
+        <g fillRule="evenodd">
+          <path fill="#CFCECD" d="M420 480H180V240h240z" />
+          <path
+            className="fill-zinc-800 dark:fill-zinc-200"
+            d="M420 120H180v360h240zm120 480H60V0h480z"
+          />
+        </g>
+      </svg>
+    ),
+  },
+  {
+    name: "Google Antigravity",
+    icon: (
+      <svg className="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 600 600">
+        <mask
+          id="devicon-google-antigravity-icon-12-a"
+          width="618"
+          height="579.4"
+          x="0"
+          y="23.6"
+          maskUnits="userSpaceOnUse"
+        >
+          <path
+            fill="#fff"
+            d="M543.8 563.8c33.5 25.1 83.7 8.4 37.7-37.7-138.2-134-108.9-502.5-280.6-502.5S158.5 392.1 20.4 526.1C-30 576.4 24.6 589 58 563.8c129.8-88 121.4-242.9 242.8-242.9s113 155 242.9 242.9"
+          />
+        </mask>
+        <g mask="url(#devicon-google-antigravity-icon-12-a)">
+          <g filter="url(#devicon-google-antigravity-icon-13-b)">
+            <path
+              fill="#FFE432"
+              d="M-25.5-101.2C-35.6-11.4 41.7 71.1 147.3 83.1S346.8 32 357-57.7 289.8-230 184.2-242-15.3-191-25.5-101.2"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-14-c)">
+            <path
+              fill="#FC413D"
+              d="M381.7 192.3c26.5 114 142.3 184.4 258.7 157.3 116.5-27 189.4-141.3 163-255.2C776.8-19.6 661-90 544.5-63S355.3 78.4 381.7 192.3"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-15-d)">
+            <path
+              fill="#00B95C"
+              d="M-311 268.7c33.4 117.6 184 177.8 336.3 134.5s248.6-173.7 215.2-291.3S56.5-66-95.8-22.6s-248.7 173.8-215.3 291.3"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-16-e)">
+            <path
+              fill="#00B95C"
+              d="M-311 268.7c33.4 117.6 184 177.8 336.3 134.5s248.6-173.7 215.2-291.3S56.5-66-95.8-22.6s-248.7 173.8-215.3 291.3"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-17-f)">
+            <path
+              fill="#00B95C"
+              d="M-190.2 366.2c83.8 85.6 228.2 80.2 322.4-12.1 94.3-92.3 102.7-236.5 18.9-322C67.3-53.7-77.1-48.3-171.3 44c-94.3 92.3-102.7 236.5-18.9 322"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-18-g)">
+            <path
+              fill="#3186FF"
+              d="M248.3 689c26 112.1 134.6 182.6 242.5 157.6 108-25.1 174.3-136.3 148.3-248.3S504.5 415.7 396.6 440.8 222.3 577 248.3 689"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-19-h)">
+            <path
+              fill="#FBBC04"
+              d="M64.3-206C9.8-84.6 69.4 60.4 197.5 117.9S473.5 123.5 528 2s-5-266.3-133.2-323.7-276-5.7-330.5 115.7"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-20-i)">
+            <path
+              fill="#3186FF"
+              d="M-81.7 965.8C-213.6 914 12 487.8 68 345s208.4-216.6 340.3-164.8 288.4 337 232.3 479.9S50.3 1017.6-81.7 965.8"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-21-j)">
+            <path
+              fill="#749BFF"
+              d="M717.7 435.4c-35.3 41.2-127.5 20.2-205.8-47-78.4-67.1-113.3-155-78-196.2s127.5-20.2 205.9 47c78.4 67.1 113.3 155 78 196.2"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-22-k)">
+            <path
+              fill="#FC413D"
+              d="M454 225.5c145.3 98.3 312.6 104.8 373.7 14.5S820.6-3.2 675.3-101.5s-312.6-104.7-373.7-14.4 7.2 243.2 152.5 341.4"
+            />
+          </g>
+          <g filter="url(#devicon-google-antigravity-icon-23-l)">
+            <path
+              fill="#FFEE48"
+              d="M-22.9 65.7c-36 86.8-24.2 174.2 26.3 195.1S124 228.3 160 141.5s24.2-174.2-26.3-195.1S13.1-21.1-22.9 65.7"
+            />
+          </g>
+        </g>
+        <defs>
+          <filter
+            id="devicon-google-antigravity-icon-13-b"
+            width="495.9"
+            height="439.7"
+            x="-82.2"
+            y="-299.3"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="27.9" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-14-c"
+            width="972.5"
+            height="964.1"
+            x="106.3"
+            y="-338.7"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="135" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-15-d"
+            width="1023.9"
+            height="912.9"
+            x="-547.2"
+            y="-266.1"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="114.8" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-16-e"
+            width="1023.9"
+            height="912.9"
+            x="-547.2"
+            y="-266.1"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="114.8" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-17-f"
+            width="915.8"
+            height="914.9"
+            x="-477.5"
+            y="-258.3"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="114.8" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-18-g"
+            width="838.3"
+            height="852.2"
+            x="24.5"
+            y="217.6"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="109.1" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-19-h"
+            width="899.5"
+            height="881.9"
+            x="-153.6"
+            y="-542.9"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="98.8" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-20-i"
+            width="1127.8"
+            height="1163.1"
+            x="-299"
+            y="-12.9"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="88.3" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-21-j"
+            width="627.4"
+            height="601.4"
+            x="262.1"
+            y="13.1"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="79" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-22-k"
+            width="837.7"
+            height="750.2"
+            x="145.8"
+            y="-313.1"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="66.7" />
+          </filter>
+          <filter
+            id="devicon-google-antigravity-icon-23-l"
+            width="554.8"
+            height="653.8"
+            x="-208.9"
+            y="-223.3"
+            colorInterpolationFilters="sRGB"
+            filterUnits="userSpaceOnUse"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+            <feGaussianBlur result="effect1_foregroundBlur_111_52" stdDeviation="82.6" />
+          </filter>
+        </defs>
       </svg>
     ),
   },
   {
     name: "Windsurf",
     icon: (
-      // Official Windsurf IDE Vector Logo
-      <svg className="w-5 h-5 fill-current" viewBox="0 0 1024 1024">
-        <path d="M897.246 286.869H889.819C850.735 286.808 819.017 318.46 819.017 357.539V515.589C819.017 547.15 792.93 572.716 761.882 572.716C743.436 572.716 725.02 563.433 714.093 547.85L552.673 317.304C539.28 298.16 517.486 286.747 493.895 286.747C457.094 286.747 423.976 318.034 423.976 356.657V515.619C423.976 547.181 398.103 572.746 366.842 572.746C348.335 572.746 329.949 563.463 319.021 547.881L138.395 289.882C134.316 284.038 125.154 286.93 125.154 294.052V431.892C125.154 438.862 127.285 445.619 131.272 451.34L309.037 705.2C319.539 720.204 335.033 731.344 352.9 735.392C397.616 745.557 438.77 711.135 438.77 667.278V508.406C438.77 476.845 464.339 451.279 495.904 451.279H495.995C515.02 451.279 532.857 460.562 543.785 476.145L705.235 706.661C718.659 725.835 739.327 737.218 763.983 737.218C801.606 737.218 833.841 705.9 833.841 667.308V508.376C833.841 476.815 859.41 451.249 890.975 451.249H897.276C901.233 451.249 904.43 448.053 904.43 444.097V294.021C904.43 290.065 901.233 286.869 897.276 286.869H897.246Z" />
+      <svg
+        className="w-5 h-5 fill-current text-foreground"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 600 600"
+      >
+        <path
+          d="M594.5 125.1h-5.7a54.7 54.7 0 0 0-54.5 54.9v122.8a44.5 44.5 0 0 1-44 44.4 46 46 0 0 1-36.8-19.3L329.2 148.8A55 55 0 0 0 284 125a55 55 0 0 0-53.9 54.3v123.5a44.3 44.3 0 0 1-80.8 25L10.2 127.5A5.6 5.6 0 0 0 0 130.8v107.1q.1 8.2 4.7 15.1l136.9 197.2a54.2 54.2 0 0 0 99.9-29.5V297.3a44 44 0 0 1 44-44.3c14.7 0 28.4 7.2 36.8 19.3l124.3 179A54 54 0 0 0 492 475c29 0 53.8-24.3 53.8-54.3V297.2a44 44 0 0 1 44-44.3h4.8c3 0 5.5-2.5 5.5-5.6V130.6a5.5 5.5 0 0 0-5.5-5.5z"
+          clipRule="evenodd"
+        />
       </svg>
     ),
   },
@@ -178,7 +448,7 @@ export function SkillHeroSection() {
             </div>
           </div>
 
-          {/* Available for These Agents with Official Brand SVGs */}
+          {/* Available for These Agents with Official Exact SVGs */}
           <div className="lg:col-span-6 space-y-2">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground block">
               AVAILABLE FOR THESE AGENTS
@@ -191,7 +461,7 @@ export function SkillHeroSection() {
                   className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors group cursor-default"
                   title={agent.name}
                 >
-                  <div className="p-1 rounded group-hover:scale-110 group-hover:text-primary transition-all">
+                  <div className="p-0.5 rounded group-hover:scale-110 transition-transform flex items-center justify-center">
                     {agent.icon}
                   </div>
                   <span className="text-xs font-mono hidden sm:inline">{agent.name}</span>
