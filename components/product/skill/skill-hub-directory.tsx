@@ -6,7 +6,7 @@ import {
   Copy,
   Check,
   ExternalLink,
-  Terminal,
+  Download,
   Sparkles,
   FileCode2,
   ChevronDown,
@@ -28,6 +28,7 @@ import {
   CatalogSkill,
   TAXONOMY_LABELS,
   GITHUB_CATALOG_URL,
+  getSkillCommands,
 } from "./skills-registry"
 
 const RAW_BASE = "https://raw.githubusercontent.com/prasangaramanpokharel/skills/main"
@@ -50,14 +51,21 @@ export function SkillHubDirectory() {
       })
       .then((data) => {
         if (data && Array.isArray(data.skills)) {
-          const merged = data.skills.map((s: CatalogSkill) => {
+          const merged = data.skills.map((s: Partial<CatalogSkill> & { name: string; commands?: string[] }) => {
             const existing = RAW_CATALOG_DATA.find((e) => e.name === s.name)
+            const commands = getSkillCommands({
+              name: s.name,
+              commands: s.commands,
+              slashCommands: existing?.slashCommands,
+            })
             return {
+              ...existing,
               ...s,
-              slashCommands: existing?.slashCommands || [],
+              commands,
+              slashCommands: commands,
               downloads: existing?.downloads || "1.0M",
               sparkline: existing?.sparkline || [30, 50, 70, 85, 95, 110],
-            }
+            } as CatalogSkill
           })
           setSkills(merged)
         }
@@ -105,6 +113,8 @@ export function SkillHubDirectory() {
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.taxonomy.toLowerCase().includes(q) ||
+        (item.commands &&
+          item.commands.some((cmd) => cmd.toLowerCase().includes(q))) ||
         (item.slashCommands &&
           item.slashCommands.some((cmd) => cmd.toLowerCase().includes(q)))
 
@@ -312,8 +322,8 @@ export function SkillHubDirectory() {
                                 <Check className="w-3 h-3" /> Copied
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1">
-                                <Terminal className="w-3 h-3 text-primary" />
+                              <span className="inline-flex items-center gap-1.5">
+                                <Download className="w-3 h-3 text-primary" />
                                 <span>Install</span>
                               </span>
                             )}
@@ -333,20 +343,20 @@ export function SkillHubDirectory() {
                             </div>
 
                             {/* Slash Commands */}
-                            {skill.slashCommands && skill.slashCommands.length > 0 && (
+                            {(skill.commands || skill.slashCommands) && (
                               <div className="space-y-1.5 font-mono">
                                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
                                   Native Slash Commands (Click to copy)
                                 </span>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {skill.slashCommands.map((cmd) => (
+                                  {(skill.commands || skill.slashCommands).map((cmd) => (
                                     <Button
                                       key={cmd}
                                       variant="outline"
                                       size="xs"
                                       onClick={() => handleCopy(cmd)}
                                       title="Click to copy command"
-                                      className="h-6 px-2 text-xs gap-1 font-mono"
+                                      className="h-6 px-2 text-xs gap-1 font-mono hover:border-primary/50"
                                     >
                                       <span>{cmd}</span>
                                       {copiedText === cmd ? (
@@ -423,15 +433,15 @@ export function SkillHubDirectory() {
                       {skill.description}
                     </p>
 
-                    {skill.slashCommands && skill.slashCommands.length > 0 && (
+                    {(skill.commands || skill.slashCommands) && (
                       <div className="flex flex-wrap gap-1 pt-1">
-                        {skill.slashCommands.slice(0, 3).map((cmd) => (
+                        {(skill.commands || skill.slashCommands).slice(0, 3).map((cmd) => (
                           <Button
                             key={cmd}
                             variant="outline"
                             size="xs"
                             onClick={() => handleCopy(cmd)}
-                            className="font-mono text-[10px] h-5 px-1.5"
+                            className="font-mono text-[10px] h-5 px-1.5 hover:border-primary/50"
                           >
                             {cmd}
                           </Button>
@@ -458,7 +468,16 @@ export function SkillHubDirectory() {
                       onClick={() => handleCopy(installCmd)}
                       className="h-7 px-2 font-mono text-[11px]"
                     >
-                      {isCopied ? "✓ Copied" : "Install"}
+                      {isCopied ? (
+                        <span className="text-emerald-500 inline-flex items-center gap-1 font-semibold">
+                          <Check className="w-3 h-3" /> Copied
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Download className="w-3 h-3 text-primary" />
+                          <span>Install</span>
+                        </span>
+                      )}
                     </Button>
                   </div>
                 </div>
