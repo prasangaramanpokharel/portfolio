@@ -46,6 +46,22 @@ export function getICBucketClient(): BucketClient {
   return cachedClient
 }
 
+export function inferImageContentType(filePath: string): string {
+  const ext = filePath.split(".").pop()?.toLowerCase() || ""
+  const map: Record<string, string> = {
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    svg: "image/svg+xml",
+    avif: "image/avif",
+    bmp: "image/bmp",
+    ico: "image/x-icon",
+  }
+  return map[ext] || "application/octet-stream"
+}
+
 export interface UploadFileOptions {
   path: string
   data: Uint8Array | Buffer
@@ -68,7 +84,7 @@ export interface UploadFileResult {
 export async function uploadToBucket({
   path,
   data,
-  contentType = "application/octet-stream",
+  contentType,
   bucketName,
 }: UploadFileOptions): Promise<UploadFileResult> {
   const config = getICBucketConfig()
@@ -77,6 +93,7 @@ export async function uploadToBucket({
 
   // Ensure path starts with "/"
   const normalizedPath = path.startsWith("/") ? path : `/${path}`
+  const finalContentType = contentType || inferImageContentType(normalizedPath)
 
   // Convert Buffer to Uint8Array if needed
   const uint8Data =
@@ -89,7 +106,7 @@ export async function uploadToBucket({
       bucketId: targetBucket,
       path: normalizedPath,
       data: uint8Data,
-      contentType,
+      contentType: finalContentType,
       apiKey: config.apiKey,
     })
 
@@ -121,6 +138,145 @@ export async function uploadToBucket({
       path: normalizedPath,
       error: error instanceof Error ? error.message : String(error),
     }
+  }
+}
+
+/**
+ * Fetches an image from a remote URL (e.g. CometAPI, Pexels, CDN)
+ * and permanently saves it to the ICPay bucket.
+ */
+export async function persistUrlToBucket(
+  remoteUrl: string,
+  destinationPath: string,
+  contentType?: string,
+  bucketName?: string
+): Promise<UploadFileResult> {
+  try {
+    const res = await fetch(remoteUrl)
+    if (!res.ok) {
+      throw new Error(`Failed to fetch remote image from ${remoteUrl} (${res.status})`)
+    }
+
+    const arrayBuffer = await res.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+    const inferredType =
+      contentType ||
+      res.headers.get("content-type") ||
+      inferImageContentType(destinationPath)
+
+    return await uploadToBucket({
+      path: destinationPath,
+      data: buffer,
+      contentType: inferredType,
+      bucketName,
+    })
+  } catch (error) {
+    const config = getICBucketConfig()
+    return {
+      success: false,
+      url: `${config.baseUrl}${destinationPath}`,
+      path: destinationPath,
+      error: error instanceof Error ? error.message : String(error),
+    }
+  }
+}
+
+export interface BulkUploadItem {
+  path: string
+  data: Uint8Array | Buffer
+  contentType?: string
+}
+
+export interface BulkUploadSummary {
+  success: boolean
+  total: number
+  uploaded: number
+  failed: number
+  results: UploadFileResult[]
+}
+
+/**
+ * Uploads multiple files concurrently with bounded parallelism.
+ */
+export async function bulkUploadToBucket(
+  items: BulkUploadItem[],
+  concurrency: number = 4,
+  bucketName?: string
+): Promise<BulkUploadSummary> {
+  const results: UploadFileResult[] = []
+  let uploaded = 0
+  let failed = 0
+
+  // Chunk items into batches
+  for (let i = 0; i < items.length; i += concurrency) {
+    const batch = items.slice(i, i + concurrency)
+    const batchPromises = batch.map(async (item) => {
+      const res = await uploadToBucket({
+        path: item.path,
+        data: item.data,
+        contentType: item.contentType,
+        bucketName,
+      })
+      if (res.success) {
+        uploaded++
+      } else {
+        failed++
+      }
+      return res
+    })
+
+    const batchResults = await Promise.all(batchPromises)
+    results.push(...batchResults)
+  }
+
+  return {
+    success: failed === 0,
+    total: items.length,
+    uploaded,
+    failed,
+    results,
+  }
+}
+
+/**
+ * Downloads a list of remote image URLs and uploads them in bulk to the bucket.
+ */
+export async function bulkPersistUrlsToBucket(
+  items: Array<{ url: string; destinationPath: string; contentType?: string }>,
+  concurrency: number = 3,
+  bucketName?: string
+): Promise<BulkUploadSummary> {
+  const results: UploadFileResult[] = []
+  let uploaded = 0
+  let failed = 0
+
+  for (let i = 0; i < items.length; i += concurrency) {
+    const batch = items.slice(i, i + concurrency)
+    const batchPromises = batch.map(async (item) => {
+      const res = await persistUrlToBucket(
+        item.url,
+        item.destinationPath,
+        item.contentType,
+        bucketName
+      )
+      if (res.success) {
+        uploaded++
+      } else {
+        failed++
+      }
+      return res
+    })
+
+    const batchResults = await Promise.all(batchPromises)
+    results.push(...batchResults)
+  }
+
+  return {
+    success: failed === 0,
+    total: items.length,
+    uploaded,
+    failed,
+    results,
   }
 }
 

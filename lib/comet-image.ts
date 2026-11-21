@@ -64,9 +64,23 @@ export async function generateCometImage(
 
       const json = await response.json()
       if (json.data && json.data.length > 0 && json.data[0].url) {
-        const imageUrl = json.data[0].url
-        console.log(`✅ [CometAPI] Qwen-Image-3.0 successfully generated: ${imageUrl}`)
-        return imageUrl
+        const rawImageUrl = json.data[0].url
+        console.log(`✅ [CometAPI] Qwen-Image-3.0 successfully generated: ${rawImageUrl}`)
+
+        // Automatically persist to on-chain ICPay Bucket (ICBucket)
+        try {
+          const { persistUrlToBucket } = await import("@/lib/icpay-bucket")
+          const filename = `qwen-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`
+          const saved = await persistUrlToBucket(rawImageUrl, `/blog/covers/${filename}`)
+          if (saved.success) {
+            console.log(`✅ [ICBucket] Persisted Qwen AI image to ICBucket: ${saved.url}`)
+            return saved.url
+          }
+        } catch (bucketErr) {
+          console.warn("[ICBucket] Could not persist Qwen image, falling back to raw URL:", bucketErr)
+        }
+
+        return rawImageUrl
       }
 
       console.warn("[CometAPI] Qwen-Image-3.0 returned no image URL in payload:", json)
@@ -102,8 +116,23 @@ export async function generateCometImage(
     const taskId = submitData.id || submitData.task_id
     if (!taskId) return null
 
+    const handleFluxResult = async (sampleUrl: string) => {
+      try {
+        const { persistUrlToBucket } = await import("@/lib/icpay-bucket")
+        const filename = `flux-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`
+        const saved = await persistUrlToBucket(sampleUrl, `/blog/covers/${filename}`)
+        if (saved.success) {
+          console.log(`✅ [ICBucket] Persisted FLUX AI image to ICBucket: ${saved.url}`)
+          return saved.url
+        }
+      } catch (err) {
+        console.warn("[ICBucket] Could not persist FLUX image, falling back to raw sample:", err)
+      }
+      return sampleUrl
+    }
+
     if (submitData.result?.sample || submitData.sample) {
-      return submitData.result?.sample || submitData.sample
+      return await handleFluxResult(submitData.result?.sample || submitData.sample)
     }
 
     const pollUrl = submitData.polling_url || `https://api.cometapi.com/flux/v1/get_result?id=${taskId}`
@@ -117,7 +146,8 @@ export async function generateCometImage(
       if (!pollRes.ok) continue
       const pollData = await pollRes.json()
       if (pollData.status === "Ready") {
-        return pollData.result?.sample || pollData.sample
+        const sample = pollData.result?.sample || pollData.sample
+        return await handleFluxResult(sample)
       } else if (pollData.status === "Request Moderated" || pollData.status === "Error") {
         return null
       }
