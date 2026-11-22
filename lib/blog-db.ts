@@ -148,144 +148,148 @@ let isSchemaEnsured = false
  */
 export async function ensureBlogSchema() {
   if (isSchemaEnsured) return
-  await sql`
-    CREATE TABLE IF NOT EXISTS authors (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(150) NOT NULL,
-      slug VARCHAR(150) UNIQUE NOT NULL,
-      email VARCHAR(255) UNIQUE,
-      avatar_url TEXT,
-      role VARCHAR(100) DEFAULT 'Full Stack Developer',
-      bio TEXT,
-      twitter_handle VARCHAR(100),
-      github_handle VARCHAR(100),
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+  try {
+    await sql`
+      CREATE TABLE IF NOT EXISTS authors (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        slug VARCHAR(150) UNIQUE NOT NULL,
+        email VARCHAR(255) UNIQUE,
+        avatar_url TEXT,
+        role VARCHAR(100) DEFAULT 'Full Stack Developer',
+        bio TEXT,
+        twitter_handle VARCHAR(100),
+        github_handle VARCHAR(100),
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS categories (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(100) NOT NULL UNIQUE,
-      slug VARCHAR(100) NOT NULL UNIQUE,
-      description TEXT,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS categories (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL UNIQUE,
+        slug VARCHAR(100) NOT NULL UNIQUE,
+        description TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS posts (
-      id SERIAL PRIMARY KEY,
-      title VARCHAR(255) NOT NULL,
-      slug VARCHAR(255) UNIQUE NOT NULL,
-      excerpt TEXT NOT NULL,
-      content TEXT NOT NULL,
-      cover_image TEXT NOT NULL,
-      cover_image_alt VARCHAR(255),
-      cover_image_credit VARCHAR(255),
-      author_id INT NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
-      category_id INT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
-      published BOOLEAN DEFAULT false,
-      featured BOOLEAN DEFAULT false,
-      reading_time_minutes INT DEFAULT 5,
-      views_count INT DEFAULT 0,
-      likes_count INT DEFAULT 0,
-      seo_title VARCHAR(255),
-      seo_description TEXT,
-      seo_keywords TEXT,
-      published_at TIMESTAMPTZ,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS posts (
+        id SERIAL PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        slug VARCHAR(255) UNIQUE NOT NULL,
+        excerpt TEXT NOT NULL,
+        content TEXT NOT NULL,
+        cover_image TEXT NOT NULL,
+        cover_image_alt VARCHAR(255),
+        cover_image_credit VARCHAR(255),
+        author_id INT NOT NULL REFERENCES authors(id) ON DELETE RESTRICT,
+        category_id INT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+        published BOOLEAN DEFAULT false,
+        featured BOOLEAN DEFAULT false,
+        reading_time_minutes INT DEFAULT 5,
+        views_count INT DEFAULT 0,
+        likes_count INT DEFAULT 0,
+        seo_title VARCHAR(255),
+        seo_description TEXT,
+        seo_keywords TEXT,
+        published_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS tags (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(80) NOT NULL UNIQUE,
-      slug VARCHAR(80) NOT NULL UNIQUE,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS tags (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(80) NOT NULL UNIQUE,
+        slug VARCHAR(80) NOT NULL UNIQUE,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS post_tags (
-      post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-      tag_id INT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
-      PRIMARY KEY (post_id, tag_id)
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS post_tags (
+        post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        tag_id INT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+        PRIMARY KEY (post_id, tag_id)
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS comments (
-      id SERIAL PRIMARY KEY,
-      post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-      author_name VARCHAR(120) NOT NULL,
-      author_email VARCHAR(255) NOT NULL,
-      content TEXT NOT NULL,
-      is_approved BOOLEAN DEFAULT true,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS comments (
+        id SERIAL PRIMARY KEY,
+        post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        author_name VARCHAR(120) NOT NULL,
+        author_email VARCHAR(255) NOT NULL,
+        content TEXT NOT NULL,
+        is_approved BOOLEAN DEFAULT true,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS post_views (
-      id SERIAL PRIMARY KEY,
-      post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-      ip_address VARCHAR(45) NOT NULL,
-      country VARCHAR(100),
-      country_code VARCHAR(10),
-      city VARCHAR(120),
-      region VARCHAR(120),
-      latitude DOUBLE PRECISION,
-      longitude DOUBLE PRECISION,
-      timezone VARCHAR(100),
-      isp_org VARCHAR(200),
-      is_mobile BOOLEAN DEFAULT false,
-      is_vpn BOOLEAN DEFAULT false,
-      user_agent TEXT,
-      referrer TEXT,
-      viewed_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS post_views (
+        id SERIAL PRIMARY KEY,
+        post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        ip_address VARCHAR(45) NOT NULL,
+        country VARCHAR(100),
+        country_code VARCHAR(10),
+        city VARCHAR(120),
+        region VARCHAR(120),
+        latitude DOUBLE PRECISION,
+        longitude DOUBLE PRECISION,
+        timezone VARCHAR(100),
+        isp_org VARCHAR(200),
+        is_mobile BOOLEAN DEFAULT false,
+        is_vpn BOOLEAN DEFAULT false,
+        user_agent TEXT,
+        referrer TEXT,
+        viewed_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS blog_settings (
-      id SERIAL PRIMARY KEY,
-      auto_mode BOOLEAN DEFAULT false,
-      cron_interval VARCHAR(50) DEFAULT '24h',
-      last_run_at TIMESTAMPTZ,
-      next_run_at TIMESTAMPTZ,
-      target_category_id INT REFERENCES categories(id) ON DELETE SET NULL,
-      source_attribution BOOLEAN DEFAULT true,
-      auto_publish_status VARCHAR(50) DEFAULT 'idle',
-      last_error_message TEXT,
-      last_post_id INT REFERENCES posts(id) ON DELETE SET NULL,
-      total_auto_published INT DEFAULT 0,
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
+    await sql`
+      CREATE TABLE IF NOT EXISTS blog_settings (
+        id SERIAL PRIMARY KEY,
+        auto_mode BOOLEAN DEFAULT false,
+        cron_interval VARCHAR(50) DEFAULT '24h',
+        last_run_at TIMESTAMPTZ,
+        next_run_at TIMESTAMPTZ,
+        target_category_id INT REFERENCES categories(id) ON DELETE SET NULL,
+        source_attribution BOOLEAN DEFAULT true,
+        auto_publish_status VARCHAR(50) DEFAULT 'idle',
+        last_error_message TEXT,
+        last_post_id INT REFERENCES posts(id) ON DELETE SET NULL,
+        total_auto_published INT DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `
 
-  await sql`
-    INSERT INTO blog_settings (id, auto_mode, cron_interval, auto_publish_status)
-    VALUES (1, false, '24h', 'idle')
-    ON CONFLICT (id) DO NOTHING;
-  `
+    await sql`
+      INSERT INTO blog_settings (id, auto_mode, cron_interval, auto_publish_status)
+      VALUES (1, false, '24h', 'idle')
+      ON CONFLICT (id) DO NOTHING;
+    `
 
-  // Indexes for query performance & scalability
-  await sql`CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_posts_category_id ON posts(category_id);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published, published_at DESC);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_post_id ON post_views(post_id);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_dedup ON post_views(post_id, ip_address, viewed_at DESC);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_country ON post_views(country_code);`
-  await sql`CREATE INDEX IF NOT EXISTS idx_post_views_time ON post_views(viewed_at DESC);`
-  isSchemaEnsured = true
+    // Indexes for query performance & scalability
+    await sql`CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_posts_category_id ON posts(category_id);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published, published_at DESC);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_categories_slug ON categories(slug);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_post_views_post_id ON post_views(post_id);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_post_views_dedup ON post_views(post_id, ip_address, viewed_at DESC);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_post_views_country ON post_views(country_code);`
+    await sql`CREATE INDEX IF NOT EXISTS idx_post_views_time ON post_views(viewed_at DESC);`
+    isSchemaEnsured = true
+  } catch (err: any) {
+    console.warn("[blog-db] Note: ensureBlogSchema bypassed or failed:", err?.message || err)
+  }
 }
 
 /**
@@ -339,10 +343,98 @@ export async function getPublishedPosts(params?: {
   limit?: number
   offset?: number
 }): Promise<{ posts: Post[]; total: number }> {
-  await ensureBlogSchema()
-  const { categorySlug, search, limit = 20, offset = 0 } = params || {}
+  try {
+    await ensureBlogSchema()
+    const { categorySlug, search, limit = 20, offset = 0 } = params || {}
 
-  if (categorySlug && categorySlug !== "all") {
+    if (categorySlug && categorySlug !== "all") {
+      const rows = await sql`
+        SELECT 
+          p.id,
+          p.title,
+          p.slug,
+          p.excerpt,
+          p.cover_image,
+          p.cover_image_alt,
+          p.cover_image_credit,
+          p.author_id,
+          p.category_id,
+          p.published,
+          p.featured,
+          p.reading_time_minutes,
+          p.views_count,
+          p.likes_count,
+          p.published_at,
+          p.created_at,
+          p.updated_at,
+          a.name as author_name,
+          a.avatar_url as author_avatar,
+          a.role as author_role,
+          c.name as category_name,
+          c.slug as category_slug,
+          COUNT(cm.id)::int as comment_count
+        FROM posts p
+        JOIN authors a ON p.author_id = a.id
+        JOIN categories c ON p.category_id = c.id
+        LEFT JOIN comments cm ON cm.post_id = p.id AND cm.is_approved = true
+        WHERE p.published = true AND c.slug = ${categorySlug}
+        GROUP BY p.id, a.id, c.id
+        ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `
+      const countResult = await sql`
+        SELECT COUNT(*)::int as total
+        FROM posts p
+        JOIN categories c ON p.category_id = c.id
+        WHERE p.published = true AND c.slug = ${categorySlug}
+      `
+      return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+    }
+
+    if (search && search.trim() !== "") {
+      const term = `%${search.trim()}%`
+      const rows = await sql`
+        SELECT 
+          p.id,
+          p.title,
+          p.slug,
+          p.excerpt,
+          p.cover_image,
+          p.cover_image_alt,
+          p.cover_image_credit,
+          p.author_id,
+          p.category_id,
+          p.published,
+          p.featured,
+          p.reading_time_minutes,
+          p.views_count,
+          p.likes_count,
+          p.published_at,
+          p.created_at,
+          p.updated_at,
+          a.name as author_name,
+          a.avatar_url as author_avatar,
+          a.role as author_role,
+          c.name as category_name,
+          c.slug as category_slug,
+          COUNT(cm.id)::int as comment_count
+        FROM posts p
+        JOIN authors a ON p.author_id = a.id
+        JOIN categories c ON p.category_id = c.id
+        LEFT JOIN comments cm ON cm.post_id = p.id AND cm.is_approved = true
+        WHERE p.published = true AND (p.title ILIKE ${term} OR p.excerpt ILIKE ${term} OR p.content ILIKE ${term})
+        GROUP BY p.id, a.id, c.id
+        ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+        LIMIT ${limit} OFFSET ${offset}
+      `
+      const countResult = await sql`
+        SELECT COUNT(*)::int as total
+        FROM posts p
+        WHERE p.published = true AND (p.title ILIKE ${term} OR p.excerpt ILIKE ${term} OR p.content ILIKE ${term})
+      `
+      return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+    }
+
     const rows = await sql`
       SELECT 
         p.id,
@@ -372,158 +464,94 @@ export async function getPublishedPosts(params?: {
       JOIN authors a ON p.author_id = a.id
       JOIN categories c ON p.category_id = c.id
       LEFT JOIN comments cm ON cm.post_id = p.id AND cm.is_approved = true
-      WHERE p.published = true AND c.slug = ${categorySlug}
+      WHERE p.published = true
       GROUP BY p.id, a.id, c.id
       ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
       LIMIT ${limit} OFFSET ${offset}
     `
+
     const countResult = await sql`
-      SELECT COUNT(*)::int as total
-      FROM posts p
-      JOIN categories c ON p.category_id = c.id
-      WHERE p.published = true AND c.slug = ${categorySlug}
+      SELECT COUNT(*)::int as total FROM posts WHERE published = true
     `
+
     return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+  } catch (err: any) {
+    console.warn("[blog-db] getPublishedPosts fallback:", err?.message || err)
+    return { posts: [], total: 0 }
   }
-
-  if (search && search.trim() !== "") {
-    const term = `%${search.trim()}%`
-    const rows = await sql`
-      SELECT 
-        p.id,
-        p.title,
-        p.slug,
-        p.excerpt,
-        p.cover_image,
-        p.cover_image_alt,
-        p.cover_image_credit,
-        p.author_id,
-        p.category_id,
-        p.published,
-        p.featured,
-        p.reading_time_minutes,
-        p.views_count,
-        p.likes_count,
-        p.published_at,
-        p.created_at,
-        p.updated_at,
-        a.name as author_name,
-        a.avatar_url as author_avatar,
-        a.role as author_role,
-        c.name as category_name,
-        c.slug as category_slug,
-        COUNT(cm.id)::int as comment_count
-      FROM posts p
-      JOIN authors a ON p.author_id = a.id
-      JOIN categories c ON p.category_id = c.id
-      LEFT JOIN comments cm ON cm.post_id = p.id AND cm.is_approved = true
-      WHERE p.published = true AND (p.title ILIKE ${term} OR p.excerpt ILIKE ${term} OR p.content ILIKE ${term})
-      GROUP BY p.id, a.id, c.id
-      ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
-      LIMIT ${limit} OFFSET ${offset}
-    `
-    const countResult = await sql`
-      SELECT COUNT(*)::int as total
-      FROM posts p
-      WHERE p.published = true AND (p.title ILIKE ${term} OR p.excerpt ILIKE ${term} OR p.content ILIKE ${term})
-    `
-    return { posts: rows as Post[], total: countResult[0]?.total || 0 }
-  }
-
-  const rows = await sql`
-    SELECT 
-      p.id,
-      p.title,
-      p.slug,
-      p.excerpt,
-      p.cover_image,
-      p.cover_image_alt,
-      p.cover_image_credit,
-      p.author_id,
-      p.category_id,
-      p.published,
-      p.featured,
-      p.reading_time_minutes,
-      p.views_count,
-      p.likes_count,
-      p.published_at,
-      p.created_at,
-      p.updated_at,
-      a.name as author_name,
-      a.avatar_url as author_avatar,
-      a.role as author_role,
-      c.name as category_name,
-      c.slug as category_slug,
-      COUNT(cm.id)::int as comment_count
-    FROM posts p
-    JOIN authors a ON p.author_id = a.id
-    JOIN categories c ON p.category_id = c.id
-    LEFT JOIN comments cm ON cm.post_id = p.id AND cm.is_approved = true
-    WHERE p.published = true
-    GROUP BY p.id, a.id, c.id
-    ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
-    LIMIT ${limit} OFFSET ${offset}
-  `
-
-  const countResult = await sql`
-    SELECT COUNT(*)::int as total FROM posts WHERE published = true
-  `
-
-  return { posts: rows as Post[], total: countResult[0]?.total || 0 }
 }
 
 /**
  * Retrieve categories with active published post count for filter pills.
  */
 export async function getCategoriesWithCounts(): Promise<Category[]> {
-  await ensureBlogSchema()
-  const rows = await sql`
-    SELECT 
-      c.*,
-      COUNT(p.id)::int as post_count
-    FROM categories c
-    LEFT JOIN posts p ON p.category_id = c.id AND p.published = true
-    GROUP BY c.id
-    ORDER BY post_count DESC, c.name ASC
-  `
-  return rows as Category[]
+  try {
+    await ensureBlogSchema()
+    const rows = await sql`
+      SELECT 
+        c.*,
+        COUNT(p.id)::int as post_count
+      FROM categories c
+      LEFT JOIN posts p ON p.category_id = c.id AND p.published = true
+      GROUP BY c.id
+      ORDER BY post_count DESC, c.name ASC
+    `
+    return rows as Category[]
+  } catch (err: any) {
+    console.warn("[blog-db] getCategoriesWithCounts fallback:", err?.message || err)
+    return [
+      { id: 1, name: "React", slug: "react", description: "Modern React 19 architecture, state patterns, and hooks", created_at: "" },
+      { id: 2, name: "UI Frameworks", slug: "ui-frameworks", description: "Design systems, Tailwind CSS v4, component libraries", created_at: "" },
+      { id: 3, name: "Components", slug: "components", description: "Reusable UI primitives, accessible micro-interactions", created_at: "" },
+      { id: 4, name: "Animation", slug: "animation", description: "Motion primitives, spring physics, and scroll experiences", created_at: "" },
+      { id: 5, name: "Landing Page Examples", slug: "landing-page-examples", description: "High-conversion web layouts and teardowns", created_at: "" },
+      { id: 6, name: "Templates", slug: "templates", description: "Production starter kits, boilerplate setups, and CLI tools", created_at: "" },
+      { id: 7, name: "Mobile", slug: "mobile", description: "Responsive mobile web, PWA patterns, and touch viewports", created_at: "" },
+      { id: 8, name: "Portfolio", slug: "portfolio", description: "Developer branding, showcase curation, and resume craft", created_at: "" },
+    ] as Category[]
+  }
 }
 
 /**
  * Get single post by slug for /blog/[slug].
  */
 export async function getPostBySlug(slug: string): Promise<Post | null> {
-  await ensureBlogSchema()
-  const rows = await sql`
-    SELECT 
-      p.*,
-      a.name as author_name,
-      a.avatar_url as author_avatar,
-      a.role as author_role,
-      a.bio as author_bio,
-      a.twitter_handle,
-      a.github_handle,
-      c.name as category_name,
-      c.slug as category_slug
-    FROM posts p
-    JOIN authors a ON p.author_id = a.id
-    JOIN categories c ON p.category_id = c.id
-    WHERE p.slug = ${slug}
-    LIMIT 1
-  `
-  if (!rows[0]) return null
+  try {
+    await ensureBlogSchema()
+    const rows = await sql`
+      SELECT 
+        p.*,
+        a.name as author_name,
+        a.avatar_url as author_avatar,
+        a.role as author_role,
+        a.bio as author_bio,
+        a.twitter_handle,
+        a.github_handle,
+        c.name as category_name,
+        c.slug as category_slug
+      FROM posts p
+      JOIN authors a ON p.author_id = a.id
+      JOIN categories c ON p.category_id = c.id
+      WHERE p.slug = ${slug}
+      LIMIT 1
+    `
+    if (!rows[0]) return null
 
-  const post = rows[0] as Post
+    const post = rows[0] as Post
 
-  // Fetch tags
-  const tagRows = await sql`
-    SELECT t.* FROM tags t
-    JOIN post_tags pt ON pt.tag_id = t.id
-    WHERE pt.post_id = ${post.id}
-  `
-  post.tags = tagRows as Tag[]
+    // Fetch tags
+    const tagRows = await sql`
+      SELECT t.* FROM tags t
+      JOIN post_tags pt ON pt.tag_id = t.id
+      WHERE pt.post_id = ${post.id}
+    `
+    post.tags = tagRows as Tag[]
 
-  return post
+    return post
+  } catch (err: any) {
+    console.warn("[blog-db] getPostBySlug fallback:", err?.message || err)
+    return null
+  }
 }
 
 /**

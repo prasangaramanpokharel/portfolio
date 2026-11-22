@@ -350,7 +350,7 @@ export function SkillHeroSection() {
             <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>npm: skillfullstack@1.0.4</span>
             <span className="text-muted-foreground">•</span>
-            <span>25 Verified Skills</span>
+            <span>31 Verified Skills</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -392,7 +392,7 @@ export function SkillHeroSection() {
             </div>
 
             <p className="font-sans text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed pt-1">
-              Zero-hallucination engineering skills for AI coding agents. 25 enterprise skills, 400+ bundled vendor docs, and native slash commands for Claude Code, Cursor, Antigravity, and Copilot.
+              Zero-hallucination engineering skills for AI coding agents. 31 enterprise skills, 400+ bundled vendor docs, and native slash commands for Claude Code, Cursor, Antigravity, and Copilot.
             </p>
           </div>
 

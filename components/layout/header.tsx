@@ -67,12 +67,12 @@ export function Header() {
                   className={cn(
                     "text-xs lg:text-sm font-medium px-3 py-1.5 rounded-full transition-colors inline-flex items-center gap-1.5",
                     item.highlight
-                      ? "text-primary hover:text-primary font-semibold"
+                      ? "text-primary hover:text-primary font-semibold bg-primary/10 border border-primary/25 shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {item.highlight && (
-                    <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse shrink-0" />
+                    <Sparkles className="w-3.5 h-3.5 text-primary fill-primary/20 animate-pulse shrink-0" />
                   )}
                   <span>{item.name}</span>
                 </Link>

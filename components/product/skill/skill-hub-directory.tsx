@@ -136,7 +136,7 @@ export function SkillHubDirectory() {
               Find &amp; Inspect Agent Skills
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Official catalog of 25 production skills. Copy install commands or read raw <code className="text-foreground font-mono">SKILL.md</code> endpoints directly.
+              Official catalog of {skills.length} verified production skills. Copy install commands or read raw <code className="text-foreground font-mono">SKILL.md</code> endpoints directly.
             </p>
           </div>
 
@@ -343,32 +343,35 @@ export function SkillHubDirectory() {
                             </div>
 
                             {/* Slash Commands */}
-                            {(skill.commands || skill.slashCommands) && (
-                              <div className="space-y-1.5 font-mono">
-                                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                                  Native Slash Commands (Click to copy)
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {(skill.commands || skill.slashCommands).map((cmd) => (
-                                    <Button
-                                      key={cmd}
-                                      variant="outline"
-                                      size="xs"
-                                      onClick={() => handleCopy(cmd)}
-                                      title="Click to copy command"
-                                      className="h-6 px-2 text-xs gap-1 font-mono hover:border-primary/50"
-                                    >
-                                      <span>{cmd}</span>
-                                      {copiedText === cmd ? (
-                                        <Check className="w-2.5 h-2.5 text-emerald-500" />
-                                      ) : (
-                                        <Copy className="w-2.5 h-2.5 text-muted-foreground" />
-                                      )}
-                                    </Button>
-                                  ))}
+                            {(() => {
+                              const commandsList = getSkillCommands(skill)
+                              return commandsList.length > 0 ? (
+                                <div className="space-y-1.5 font-mono">
+                                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                                    Native Slash Commands (Click to copy)
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {commandsList.map((cmd) => (
+                                      <Button
+                                        key={cmd}
+                                        variant="outline"
+                                        size="xs"
+                                        onClick={() => handleCopy(cmd)}
+                                        title="Click to copy command"
+                                        className="h-6 px-2 text-xs gap-1 font-mono hover:border-primary/50"
+                                      >
+                                        <span>{cmd}</span>
+                                        {copiedText === cmd ? (
+                                          <Check className="w-2.5 h-2.5 text-emerald-500" />
+                                        ) : (
+                                          <Copy className="w-2.5 h-2.5 text-muted-foreground" />
+                                        )}
+                                      </Button>
+                                    ))}
+                                  </div>
                                 </div>
-                              </div>
-                            )}
+                              ) : null
+                            })()}
 
                             {/* Raw Endpoints Directory */}
                             <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
@@ -433,21 +436,30 @@ export function SkillHubDirectory() {
                       {skill.description}
                     </p>
 
-                    {(skill.commands || skill.slashCommands) && (
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {(skill.commands || skill.slashCommands).slice(0, 3).map((cmd) => (
-                          <Button
-                            key={cmd}
-                            variant="outline"
-                            size="xs"
-                            onClick={() => handleCopy(cmd)}
-                            className="font-mono text-[10px] h-5 px-1.5 hover:border-primary/50"
-                          >
-                            {cmd}
-                          </Button>
-                        ))}
-                      </div>
-                    )}
+                    {(() => {
+                      const commandsList = getSkillCommands(skill)
+                      return commandsList.length > 0 ? (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {commandsList.slice(0, 3).map((cmd) => (
+                            <Button
+                              key={cmd}
+                              variant="outline"
+                              size="xs"
+                              onClick={() => handleCopy(cmd)}
+                              title="Click to copy command"
+                              className="font-mono text-[10px] h-5 px-1.5 gap-1 hover:border-primary/50"
+                            >
+                              <span>{cmd}</span>
+                              {copiedText === cmd ? (
+                                <Check className="w-2 h-2 text-emerald-500" />
+                              ) : (
+                                <Copy className="w-2 h-2 text-muted-foreground" />
+                              )}
+                            </Button>
+                          ))}
+                        </div>
+                      ) : null
+                    })()}
                   </div>
 
                   <div className="pt-3 border-t border-border/40 flex items-center justify-between gap-2 text-xs font-mono">

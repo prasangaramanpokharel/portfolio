@@ -166,7 +166,7 @@ export function RawEndpointsGuide() {
               className="h-5 w-auto"
             />
             <Image
-              src="https://img.shields.io/badge/Verified%20Skills-25%20Production-blue.svg?style=flat-square"
+              src="https://img.shields.io/badge/Verified%20Skills-31%20Production-blue.svg?style=flat-square"
               alt="Verified Skills"
               width={140}
               height={20}
