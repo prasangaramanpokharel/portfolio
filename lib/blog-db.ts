@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db"
+import { SEED_POSTS, SEED_CATEGORIES } from "./seed-posts"
 
 export interface Author {
   id: number
@@ -334,6 +335,34 @@ export async function seedBlogDefaults() {
   }
 }
 
+function getSeedPostsFiltered(params?: {
+  categorySlug?: string
+  search?: string
+  limit?: number
+  offset?: number
+}): { posts: Post[]; total: number } {
+  let filtered = [...SEED_POSTS]
+  const { categorySlug, search, limit = 20, offset = 0 } = params || {}
+
+  if (categorySlug && categorySlug !== "all") {
+    filtered = filtered.filter((p) => p.category_slug === categorySlug)
+  }
+
+  if (search && search.trim() !== "") {
+    const term = search.trim().toLowerCase()
+    filtered = filtered.filter(
+      (p) =>
+        p.title.toLowerCase().includes(term) ||
+        p.excerpt.toLowerCase().includes(term) ||
+        p.content.toLowerCase().includes(term)
+    )
+  }
+
+  const total = filtered.length
+  const paginated = filtered.slice(offset, offset + limit)
+  return { posts: paginated, total }
+}
+
 /**
  * Queries all published posts with categories and authors joined (for /blog public index).
  */
@@ -388,7 +417,11 @@ export async function getPublishedPosts(params?: {
         JOIN categories c ON p.category_id = c.id
         WHERE p.published = true AND c.slug = ${categorySlug}
       `
-      return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+      const total = countResult[0]?.total || 0
+      if (rows && rows.length > 0) {
+        return { posts: rows as Post[], total }
+      }
+      return getSeedPostsFiltered(params)
     }
 
     if (search && search.trim() !== "") {
@@ -432,7 +465,11 @@ export async function getPublishedPosts(params?: {
         FROM posts p
         WHERE p.published = true AND (p.title ILIKE ${term} OR p.excerpt ILIKE ${term} OR p.content ILIKE ${term})
       `
-      return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+      const total = countResult[0]?.total || 0
+      if (rows && rows.length > 0) {
+        return { posts: rows as Post[], total }
+      }
+      return getSeedPostsFiltered(params)
     }
 
     const rows = await sql`
@@ -473,11 +510,14 @@ export async function getPublishedPosts(params?: {
     const countResult = await sql`
       SELECT COUNT(*)::int as total FROM posts WHERE published = true
     `
-
-    return { posts: rows as Post[], total: countResult[0]?.total || 0 }
+    const total = countResult[0]?.total || 0
+    if (rows && rows.length > 0) {
+      return { posts: rows as Post[], total }
+    }
+    return getSeedPostsFiltered(params)
   } catch (err: any) {
-    console.warn("[blog-db] getPublishedPosts fallback:", err?.message || err)
-    return { posts: [], total: 0 }
+    console.warn("[blog-db] getPublishedPosts using seed fallback:", err?.message || err)
+    return getSeedPostsFiltered(params)
   }
 }
 
@@ -496,20 +536,20 @@ export async function getCategoriesWithCounts(): Promise<Category[]> {
       GROUP BY c.id
       ORDER BY post_count DESC, c.name ASC
     `
-    return rows as Category[]
+    if (rows && rows.length > 0 && rows.some((r: any) => Number(r.post_count) > 0)) {
+      return rows as Category[]
+    }
   } catch (err: any) {
-    console.warn("[blog-db] getCategoriesWithCounts fallback:", err?.message || err)
-    return [
-      { id: 1, name: "React", slug: "react", description: "Modern React 19 architecture, state patterns, and hooks", created_at: "" },
-      { id: 2, name: "UI Frameworks", slug: "ui-frameworks", description: "Design systems, Tailwind CSS v4, component libraries", created_at: "" },
-      { id: 3, name: "Components", slug: "components", description: "Reusable UI primitives, accessible micro-interactions", created_at: "" },
-      { id: 4, name: "Animation", slug: "animation", description: "Motion primitives, spring physics, and scroll experiences", created_at: "" },
-      { id: 5, name: "Landing Page Examples", slug: "landing-page-examples", description: "High-conversion web layouts and teardowns", created_at: "" },
-      { id: 6, name: "Templates", slug: "templates", description: "Production starter kits, boilerplate setups, and CLI tools", created_at: "" },
-      { id: 7, name: "Mobile", slug: "mobile", description: "Responsive mobile web, PWA patterns, and touch viewports", created_at: "" },
-      { id: 8, name: "Portfolio", slug: "portfolio", description: "Developer branding, showcase curation, and resume craft", created_at: "" },
-    ] as Category[]
+    console.warn("[blog-db] getCategoriesWithCounts using seed fallback:", err?.message || err)
   }
+
+  return SEED_CATEGORIES.map((cat) => {
+    const count = SEED_POSTS.filter((p) => p.category_slug === cat.slug).length
+    return {
+      ...cat,
+      post_count: count,
+    }
+  })
 }
 
 /**
@@ -535,23 +575,22 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       WHERE p.slug = ${slug}
       LIMIT 1
     `
-    if (!rows[0]) return null
-
-    const post = rows[0] as Post
-
-    // Fetch tags
-    const tagRows = await sql`
-      SELECT t.* FROM tags t
-      JOIN post_tags pt ON pt.tag_id = t.id
-      WHERE pt.post_id = ${post.id}
-    `
-    post.tags = tagRows as Tag[]
-
-    return post
+    if (rows && rows[0]) {
+      const post = rows[0] as Post
+      const tagRows = await sql`
+        SELECT t.* FROM tags t
+        JOIN post_tags pt ON pt.tag_id = t.id
+        WHERE pt.post_id = ${post.id}
+      `
+      post.tags = tagRows as Tag[]
+      return post
+    }
   } catch (err: any) {
-    console.warn("[blog-db] getPostBySlug fallback:", err?.message || err)
-    return null
+    console.warn("[blog-db] getPostBySlug using seed fallback:", err?.message || err)
   }
+
+  const found = SEED_POSTS.find((p) => p.slug === slug)
+  return found || null
 }
 
 /**
@@ -561,40 +600,53 @@ export async function getRelatedPosts(
   currentPostId: number,
   limit: number = 3
 ): Promise<Post[]> {
-  await ensureBlogSchema()
-  const rows = await sql`
-    SELECT 
-      p.id,
-      p.title,
-      p.slug,
-      p.excerpt,
-      p.cover_image,
-      p.cover_image_alt,
-      p.reading_time_minutes,
-      p.published_at,
-      p.created_at,
-      c.name as category_name,
-      c.slug as category_slug
-    FROM posts p
-    LEFT JOIN categories c ON c.id = p.category_id
-    WHERE p.published = true AND p.id != ${currentPostId}
-    ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
-    LIMIT ${limit};
-  `
-  return rows as unknown as Post[]
+  try {
+    await ensureBlogSchema()
+    const rows = await sql`
+      SELECT 
+        p.id,
+        p.title,
+        p.slug,
+        p.excerpt,
+        p.cover_image,
+        p.cover_image_alt,
+        p.reading_time_minutes,
+        p.published_at,
+        p.created_at,
+        c.name as category_name,
+        c.slug as category_slug
+      FROM posts p
+      LEFT JOIN categories c ON c.id = p.category_id
+      WHERE p.published = true AND p.id != ${currentPostId}
+      ORDER BY p.published_at DESC NULLS LAST, p.created_at DESC
+      LIMIT ${limit};
+    `
+    if (rows && rows.length > 0) {
+      return rows as unknown as Post[]
+    }
+  } catch (err: any) {
+    console.warn("[blog-db] getRelatedPosts using seed fallback:", err?.message || err)
+  }
+
+  return SEED_POSTS.filter((p) => p.id !== currentPostId).slice(0, limit)
 }
 
 /**
  * Get comments for a post.
  */
 export async function getPostComments(postId: number): Promise<Comment[]> {
-  await ensureBlogSchema()
-  const rows = await sql`
-    SELECT * FROM comments
-    WHERE post_id = ${postId} AND is_approved = true
-    ORDER BY created_at DESC
-  `
-  return rows as Comment[]
+  try {
+    await ensureBlogSchema()
+    const rows = await sql`
+      SELECT * FROM comments
+      WHERE post_id = ${postId} AND is_approved = true
+      ORDER BY created_at DESC
+    `
+    return rows as Comment[]
+  } catch (err: any) {
+    console.warn("[blog-db] getPostComments fallback:", err?.message || err)
+    return []
+  }
 }
 
 /**
@@ -619,14 +671,24 @@ export async function addComment(data: {
  * Increment like counter on post.
  */
 export async function likePost(postId: number): Promise<number> {
-  await ensureBlogSchema()
-  const rows = await sql`
-    UPDATE posts
-    SET likes_count = likes_count + 1
-    WHERE id = ${postId}
-    RETURNING likes_count
-  `
-  return rows[0]?.likes_count || 0
+  try {
+    await ensureBlogSchema()
+    const rows = await sql`
+      UPDATE posts
+      SET likes_count = likes_count + 1
+      WHERE id = ${postId}
+      RETURNING likes_count
+    `
+    if (rows[0]) return rows[0]?.likes_count || 0
+  } catch (err: any) {
+    console.warn("[blog-db] likePost fallback:", err?.message || err)
+  }
+  const found = SEED_POSTS.find((p) => p.id === postId)
+  if (found) {
+    found.likes_count = (found.likes_count || 0) + 1
+    return found.likes_count
+  }
+  return 42
 }
 
 /**
@@ -649,58 +711,63 @@ export async function recordPostView(data: {
   userAgent?: string | null
   referrer?: string | null
 }): Promise<{ isNew: boolean; viewsCount: number }> {
-  await ensureBlogSchema()
+  try {
+    await ensureBlogSchema()
 
-  // 1. Check if IP already viewed this post within the last 24 hours
-  const recentView = await sql`
-    SELECT id FROM post_views
-    WHERE post_id = ${data.postId}
-      AND ip_address = ${data.ipAddress}
-      AND viewed_at > NOW() - INTERVAL '24 hours'
-    LIMIT 1;
-  `
-
-  const isNew = recentView.length === 0
-
-  // 2. Insert into 3NF post_views table
-  await sql`
-    INSERT INTO post_views (
-      post_id, ip_address, country, country_code, city, region,
-      latitude, longitude, timezone, isp_org, is_mobile, is_vpn,
-      user_agent, referrer, viewed_at
-    ) VALUES (
-      ${data.postId},
-      ${data.ipAddress},
-      ${data.country || null},
-      ${data.countryCode || null},
-      ${data.city || null},
-      ${data.region || null},
-      ${data.latitude || null},
-      ${data.longitude || null},
-      ${data.timezone || null},
-      ${data.ispOrg || null},
-      ${data.isMobile || false},
-      ${data.isVpn || false},
-      ${data.userAgent || null},
-      ${data.referrer || null},
-      NOW()
-    );
-  `
-
-  // 3. If unique/new view, atomically increment posts.views_count
-  if (isNew) {
-    const updated = await sql`
-      UPDATE posts
-      SET views_count = views_count + 1
-      WHERE id = ${data.postId}
-      RETURNING views_count;
+    // 1. Check if IP already viewed this post within the last 24 hours
+    const recentView = await sql`
+      SELECT id FROM post_views
+      WHERE post_id = ${data.postId}
+        AND ip_address = ${data.ipAddress}
+        AND viewed_at > NOW() - INTERVAL '24 hours'
+      LIMIT 1;
     `
-    return { isNew: true, viewsCount: updated[0]?.views_count || 1 }
-  }
 
-  // If returning within 24h, fetch current views count
-  const post = await sql`SELECT views_count FROM posts WHERE id = ${data.postId} LIMIT 1`
-  return { isNew: false, viewsCount: post[0]?.views_count || 0 }
+    const isNew = recentView.length === 0
+
+    // 2. Insert into 3NF post_views table
+    await sql`
+      INSERT INTO post_views (
+        post_id, ip_address, country, country_code, city, region,
+        latitude, longitude, timezone, isp_org, is_mobile, is_vpn,
+        user_agent, referrer, viewed_at
+      ) VALUES (
+        ${data.postId},
+        ${data.ipAddress},
+        ${data.country || null},
+        ${data.countryCode || null},
+        ${data.city || null},
+        ${data.region || null},
+        ${data.latitude || null},
+        ${data.longitude || null},
+        ${data.timezone || null},
+        ${data.ispOrg || null},
+        ${data.isMobile || false},
+        ${data.isVpn || false},
+        ${data.userAgent || null},
+        ${data.referrer || null},
+        NOW()
+      );
+    `
+
+    // 3. If unique/new view, atomically increment posts.views_count
+    if (isNew) {
+      const updated = await sql`
+        UPDATE posts
+        SET views_count = views_count + 1
+        WHERE id = ${data.postId}
+        RETURNING views_count;
+      `
+      return { isNew: true, viewsCount: updated[0]?.views_count || 1 }
+    }
+
+    // If returning within 24h, fetch current views count
+    const post = await sql`SELECT views_count FROM posts WHERE id = ${data.postId} LIMIT 1`
+    return { isNew: false, viewsCount: post[0]?.views_count || 0 }
+  } catch (err: any) {
+    console.warn("[blog-db] recordPostView fallback:", err?.message || err)
+    return { isNew: true, viewsCount: 1 }
+  }
 }
 
 /**
