@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { BottomBlur } from "@/components/ui/edge-blur"
 import { cn } from "@/lib/utils"
+import { Analytics } from "@vercel/analytics/next"
 
 
 const inter = Inter({
@@ -154,7 +155,7 @@ export default function RootLayout({
             <BottomBlur height={80} />
           </div>
         </ThemeProvider>
-
+        <Analytics />
       </body>
     </html>
   )
