@@ -6,12 +6,16 @@ import {
   togglePublishPostAdmin,
 } from "@/lib/blog-db"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { id } = await params
     const postId = parseInt(id, 10)
     if (isNaN(postId)) {
@@ -35,6 +39,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { id } = await params
     const postId = parseInt(id, 10)
     if (isNaN(postId)) {
@@ -65,6 +72,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { id } = await params
     const postId = parseInt(id, 10)
     if (isNaN(postId)) {
@@ -96,6 +106,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { id } = await params
     const postId = parseInt(id, 10)
     if (isNaN(postId)) {

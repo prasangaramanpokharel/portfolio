@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const body = await req.json().catch(() => ({}))
     const { url, batchAll = false } = body
 

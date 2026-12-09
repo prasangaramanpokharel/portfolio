@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
   } | null>(null)
 
   // Login form state
-  const [email, setEmail] = React.useState("prasangaramanpokharel@gmail.com")
+  const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [loginLoading, setLoginLoading] = React.useState(false)
   const [loginError, setLoginError] = React.useState("")
@@ -300,7 +300,8 @@ export default function AdminDashboardPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
+                  placeholder="Enter admin email"
+                  autoComplete="email"
                   className="bg-background/80"
                 />
               </div>

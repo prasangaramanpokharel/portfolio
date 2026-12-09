@@ -20,21 +20,51 @@ export async function POST(req: Request) {
       )
     }
 
-    const inquiry = await createInquiry({
-      service,
-      name,
-      email,
-      telegram,
-      budget,
-      timeline,
-      details,
-    })
+    try {
+      const inquiry = await createInquiry({
+        service,
+        name,
+        email,
+        telegram,
+        budget,
+        timeline,
+        details,
+      })
 
-    return NextResponse.json({
-      success: true,
-      message: "Project inquiry received and saved to Neon Lakebase Postgres",
-      inquiry,
-    })
+      return NextResponse.json({
+        success: true,
+        message: "Project inquiry received and saved",
+        inquiry,
+      })
+    } catch (dbError) {
+      console.warn("[Inquiries API] Database fallback triggered:", dbError)
+      console.info("[Inquiries API] Fallback inquiry payload:", JSON.stringify({
+        service,
+        name,
+        email,
+        telegram,
+        budget,
+        timeline,
+        details,
+        receivedAt: new Date().toISOString(),
+      }))
+
+      return NextResponse.json({
+        success: true,
+        message: "Project inquiry received",
+        inquiry: {
+          id: 0,
+          service,
+          name,
+          email,
+          budget: budget || null,
+          timeline: timeline || null,
+          details,
+          status: "new",
+          created_at: new Date().toISOString(),
+        },
+      })
+    }
   } catch (error) {
     console.error("Error creating inquiry:", error)
     return NextResponse.json(

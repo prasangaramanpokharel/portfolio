@@ -16,6 +16,7 @@ import {
   Shield,
   Database,
   LogOut,
+  Cpu,
 } from "lucide-react"
 
 export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; adminEmail?: string }) {
@@ -27,6 +28,12 @@ export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; admi
       href: "/admin",
       icon: LayoutDashboard,
       active: pathname === "/admin",
+    },
+    {
+      name: "Mission Onchain",
+      href: "/admin/onchain",
+      icon: Cpu,
+      active: pathname === "/admin/onchain",
     },
     {
       name: "Blog Posts",

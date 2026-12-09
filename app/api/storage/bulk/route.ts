@@ -4,6 +4,7 @@ import {
   bulkPersistUrlsToBucket,
   BulkUploadItem,
 } from "@/lib/icpay-bucket"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export const dynamic = "force-dynamic"
 
@@ -15,6 +16,9 @@ export const dynamic = "force-dynamic"
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const contentType = req.headers.get("content-type") || ""
 
     // Case 1: JSON payload with remote URLs to bulk-persist

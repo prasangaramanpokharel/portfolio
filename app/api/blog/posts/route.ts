@@ -6,6 +6,7 @@ import {
   getAllCategoriesAdmin,
 } from "@/lib/blog-db"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,6 +18,10 @@ export async function GET(req: NextRequest) {
     const offset = parseInt(searchParams.get("offset") || "0", 10)
 
     if (isAdmin) {
+      const isAuthed = await checkAdminAuth()
+      if (!isAuthed) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      }
       const posts = await getAllPostsAdmin()
       const categories = await getAllCategoriesAdmin()
       return NextResponse.json({ posts, categories })
@@ -39,6 +44,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const isAuthed = await checkAdminAuth()
+    if (!isAuthed) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const body = await req.json()
     const {
       title,

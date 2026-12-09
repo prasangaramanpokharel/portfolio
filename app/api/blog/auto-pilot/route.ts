@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server"
 import { getBlogSettings, updateBlogSettings } from "@/lib/blog-db"
 import { executeAutoPilotPublish, calculateNextRunDate } from "@/lib/blog-auto-pilot"
 import { syncQStashSchedule, getQStashScheduleStatus } from "@/lib/upstash-scheduler"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 // Allow up to 300s for AI reasoning + Qwen/FLUX image generation without Vercel timeout
 export const maxDuration = 300
 
 export async function GET() {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const settings = await getBlogSettings()
 
     // Auto-recover stale 'running' status (older than 3 minutes)
@@ -49,6 +53,9 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const body = await req.json()
     const current = await getBlogSettings()
 
@@ -102,6 +109,9 @@ export async function PATCH(req: NextRequest) {
 
 export async function POST() {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     // Admin manual trigger: forces execution immediately
     const result = await executeAutoPilotPublish(true)
 

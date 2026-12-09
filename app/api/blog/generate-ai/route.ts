@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { executeAiArticleGeneration } from "@/lib/blog-prompt-loader"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { topic, category = "General", tone = "expert", keywords = "" } = await req.json()
 
     if (!topic || typeof topic !== "string" || topic.trim().length === 0) {

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import crypto from "crypto"
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "prasangaramanpokharel@gmail.com"
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "PrasangaAdmin2026!"
@@ -9,7 +10,12 @@ export async function checkAdminAuth(): Promise<boolean> {
   const token = cookieStore.get("admin_session")?.value
   if (!token) return false
 
-  return token === Buffer.from(`${ADMIN_EMAIL}:${SECRET}`).toString("base64")
+  const expected = generateAdminSession()
+  const tokenBuf = Buffer.from(token)
+  const expectedBuf = Buffer.from(expected)
+
+  if (tokenBuf.length !== expectedBuf.length) return false
+  return crypto.timingSafeEqual(tokenBuf, expectedBuf)
 }
 
 export function generateAdminSession(): string {
@@ -17,5 +23,20 @@ export function generateAdminSession(): string {
 }
 
 export function validateAdminLogin(email: string, pass: string): boolean {
-  return email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase() && pass === ADMIN_PASSWORD
+  const normalizedInput = email.trim().toLowerCase()
+  const normalizedAdmin = ADMIN_EMAIL.trim().toLowerCase()
+
+  const emailBuf = Buffer.from(normalizedInput)
+  const adminEmailBuf = Buffer.from(normalizedAdmin)
+  const passBuf = Buffer.from(pass)
+  const adminPassBuf = Buffer.from(ADMIN_PASSWORD)
+
+  const emailMatch =
+    emailBuf.length === adminEmailBuf.length &&
+    crypto.timingSafeEqual(emailBuf, adminEmailBuf)
+  const passMatch =
+    passBuf.length === adminPassBuf.length &&
+    crypto.timingSafeEqual(passBuf, adminPassBuf)
+
+  return emailMatch && passMatch
 }

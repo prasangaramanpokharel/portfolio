@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBlogAnalytics } from "@/lib/blog-db"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function GET(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { searchParams } = new URL(req.url)
     const days = parseInt(searchParams.get("days") || "30", 10)
     const postId = searchParams.get("postId") ? parseInt(searchParams.get("postId")!, 10) : undefined

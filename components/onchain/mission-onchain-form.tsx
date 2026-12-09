@@ -1,0 +1,527 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Cpu,
+  Globe,
+  Layers,
+  Server,
+  Share2,
+  ShieldCheck,
+} from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
+import { DEFAULT_ONCHAIN_PLANS, type OnchainPlan } from "@/lib/onchain-config"
+import { cn } from "@/lib/utils"
+
+const ICON_MAP = {
+  globe: Globe,
+  layers: Layers,
+  cpu: Cpu,
+  server: Server,
+} as const
+
+const WEBSITE_CATEGORIES = [
+  "Portfolio / Personal Site",
+  "SaaS / Web Application",
+  "E-Commerce Store",
+  "Landing Page / Product",
+  "Blog / Publication",
+  "Web3 / DAO / Token App",
+  "Business / Corporate",
+  "Other",
+]
+
+export function MissionOnchainForm({
+  shareUrl = "https://prasangapokharel.com.np/platform-onchain/create",
+  showSeoHighlights = false,
+}: {
+  shareUrl?: string
+  showSeoHighlights?: boolean
+}) {
+  const nameId = React.useId()
+  const emailId = React.useId()
+  const existingSwitchId = React.useId()
+  const urlId = React.useId()
+  const categoryId = React.useId()
+  const notesId = React.useId()
+
+  const [plans, setPlans] = React.useState<OnchainPlan[]>(
+    DEFAULT_ONCHAIN_PLANS.filter((p) => p.enabled)
+  )
+  const [selectedPlanId, setSelectedPlanId] = React.useState<string>("fullstack-motoko")
+  const [fullName, setFullName] = React.useState("")
+  const [email, setEmail] = React.useState("")
+  const [hasExistingWebsite, setHasExistingWebsite] = React.useState(false)
+  const [websiteUrl, setWebsiteUrl] = React.useState("")
+  const [websiteCategory, setWebsiteCategory] = React.useState("Portfolio / Personal Site")
+  const [requirementNote, setRequirementNote] = React.useState("")
+
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+  const [submitted, setSubmitted] = React.useState(false)
+
+  React.useEffect(() => {
+    let active = true
+    fetch("/api/onchain/config")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !Array.isArray(data?.plans)) return
+        const enabledPlans = (data.plans as OnchainPlan[]).filter((p) => p.enabled)
+        if (enabledPlans.length > 0) {
+          setPlans(enabledPlans)
+          setSelectedPlanId((prev) =>
+            enabledPlans.some((p) => p.id === prev) ? prev : enabledPlans[0].id
+          )
+        }
+      })
+      .catch(() => {
+        // Keep default plans if config fetch fails
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const selectedPlan = React.useMemo(
+    () => plans.find((p) => p.id === selectedPlanId) ?? plans[0] ?? DEFAULT_ONCHAIN_PLANS[0],
+    [plans, selectedPlanId]
+  )
+
+  const shareOnXHref = React.useMemo(() => {
+    const summaryLines = plans
+      .map((p) => `- ${p.title}: $${p.price}`)
+      .join("\n")
+    const text = encodeURIComponent(
+      `Mission Onchain: Move your website & backend on-chain to ICP.\n\n${summaryLines}\n\nSubmit your project:`
+    )
+    const encodedUrl = encodeURIComponent(shareUrl)
+    return `https://x.com/intent/tweet?text=${text}&url=${encodedUrl}`
+  }, [plans, shareUrl])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMessage(null)
+
+    if (!fullName.trim() || !email.trim() || !requirementNote.trim()) {
+      setErrorMessage("Please complete your full name, email address, and requirement note.")
+      return
+    }
+
+    if (hasExistingWebsite && !websiteUrl.trim()) {
+      setErrorMessage("Please enter your existing website URL or turn off the existing website option.")
+      return
+    }
+
+    setIsSubmitting(true)
+
+    const priceLabel = `$${selectedPlan.price}`
+    const compiledDetails = [
+      `Mission Onchain Package: ${selectedPlan.title} (${priceLabel})`,
+      `Website Category: ${websiteCategory}`,
+      hasExistingWebsite ? `Existing Website URL: ${websiteUrl.trim()}` : "Existing Website: No (New build)",
+      "",
+      "Requirement Note:",
+      requirementNote.trim(),
+    ].join("\n")
+
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: `Mission Onchain - ${selectedPlan.title}`,
+          name: fullName.trim(),
+          email: email.trim(),
+          budget: priceLabel,
+          timeline: "Mission Onchain",
+          details: compiledDetails,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data?.error || "Unable to submit your request right now.")
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Something went wrong while submitting. Please retry."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleReset = () => {
+    setSubmitted(false)
+    setErrorMessage(null)
+    setFullName("")
+    setEmail("")
+    setHasExistingWebsite(false)
+    setWebsiteUrl("")
+    setRequirementNote("")
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col gap-8">
+        {/* Top Navigation Row */}
+        <div className="flex items-center justify-between gap-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/" />}
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span>Back to Portfolio</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={
+              <a
+                href={shareOnXHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <Share2 className="size-4" aria-hidden="true" />
+            <span>Share on X</span>
+          </Button>
+        </div>
+
+        {/* Marketing Spine Header */}
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">Mission Onchain</Badge>
+            <Badge variant="outline">Internet Computer (ICP)</Badge>
+            <Badge variant="outline">Motoko &amp; Rust Canisters</Badge>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Move Your Website &amp; Backend On-Chain
+          </h1>
+
+          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            Affordable, production-ready migration to decentralized ICP asset canisters and smart contract backends with zero monthly cloud server bills. Select a package below and submit your details so I can contact you directly.
+          </p>
+        </header>
+
+        {/* Main Intake Card */}
+        {submitted ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Mission Onchain Request Received</CardTitle>
+              <CardDescription>
+                Thank you, {fullName}. Your details have been recorded and I will contact you at {email} shortly.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <Alert variant="success">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                <AlertTitle>
+                  Selected Package: {selectedPlan.title} (${selectedPlan.price})
+                </AlertTitle>
+                <AlertDescription>
+                  Category: {websiteCategory}
+                  {hasExistingWebsite && websiteUrl ? ` | URL: ${websiteUrl}` : ""}
+                </AlertDescription>
+              </Alert>
+            </CardContent>
+            <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <Button type="button" variant="outline" onClick={handleReset}>
+                Submit Another Request
+              </Button>
+              <Button
+                nativeButton={false}
+                render={
+                  <a
+                    href={shareOnXHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
+                <Share2 className="size-4" aria-hidden="true" />
+                <span>Share Mission Onchain on X</span>
+              </Button>
+            </CardFooter>
+          </Card>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate>
+            <Card>
+              <CardHeader>
+                <CardTitle>Start Your On-Chain Migration</CardTitle>
+                <CardDescription>
+                  Transparent flat pricing for on-chain frontend hosting, Motoko canisters, and Rust backends.
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="flex flex-col gap-6">
+                {/* Package Selector */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-sm font-medium text-foreground">
+                      Select Package &amp; Backend
+                    </Label>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      Selected: ${selectedPlan.price}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {plans.map((plan) => {
+                      const Icon = ICON_MAP[plan.iconName] ?? Globe
+                      const isSelected = plan.id === selectedPlan.id
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          onClick={() => setSelectedPlanId(plan.id)}
+                          aria-pressed={isSelected}
+                          className={cn(
+                            "flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            isSelected
+                              ? "border-primary bg-primary/5"
+                              : "border-border bg-card hover:bg-muted/40"
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <Icon
+                                className={cn(
+                                  "size-4 shrink-0",
+                                  isSelected ? "text-primary" : "text-muted-foreground"
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span className="text-sm font-semibold text-foreground">
+                                {plan.title}
+                              </span>
+                            </div>
+                            <span className="text-sm font-bold text-foreground tabular-nums shrink-0">
+                              ${plan.price}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            {plan.subtitle}
+                          </p>
+
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            {plan.tag ? (
+                              <Badge variant="secondary">{plan.tag}</Badge>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">Flat rate</span>
+                            )}
+                            {isSelected && (
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                                <Check className="size-3.5" aria-hidden="true" />
+                                <span>Selected</span>
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Contact Info */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={nameId}>Full Name</Label>
+                    <Input
+                      id={nameId}
+                      type="text"
+                      placeholder="Your full name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={emailId}>Email Address</Label>
+                    <Input
+                      id={emailId}
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Existing Website Toggle & Category */}
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-3">
+                    <div className="flex flex-col gap-0.5">
+                      <Label htmlFor={existingSwitchId} className="text-sm font-medium">
+                        I already have an existing website
+                      </Label>
+                      <span className="text-xs text-muted-foreground">
+                        Turn on to provide your live URL for on-chain migration.
+                      </span>
+                    </div>
+                    <Switch
+                      id={existingSwitchId}
+                      checked={hasExistingWebsite}
+                      onCheckedChange={setHasExistingWebsite}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {hasExistingWebsite && (
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor={urlId}>Existing Website URL</Label>
+                        <Input
+                          id={urlId}
+                          type="url"
+                          placeholder="https://yourwebsite.com"
+                          value={websiteUrl}
+                          onChange={(e) => setWebsiteUrl(e.target.value)}
+                          required={hasExistingWebsite}
+                        />
+                      </div>
+                    )}
+
+                    <div
+                      className={cn(
+                        "flex flex-col gap-2",
+                        !hasExistingWebsite && "sm:col-span-2"
+                      )}
+                    >
+                      <Label htmlFor={categoryId}>Website Category</Label>
+                      <Select
+                        value={websiteCategory}
+                        onValueChange={(val) => {
+                          if (val) setWebsiteCategory(val)
+                        }}
+                      >
+                        <SelectTrigger id={categoryId} className="w-full">
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {WEBSITE_CATEGORIES.map((category) => (
+                            <SelectItem key={category} value={category}>
+                              {category}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Requirement Note */}
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={notesId}>Requirement Note</Label>
+                  <Textarea
+                    id={notesId}
+                    rows={4}
+                    placeholder="Describe your current stack, features, or what you want moved or built on-chain..."
+                    value={requirementNote}
+                    onChange={(e) => setRequirementNote(e.target.value)}
+                    required
+                  />
+                </div>
+
+                {/* Error Alert */}
+                {errorMessage && (
+                  <Alert variant="destructive" role="status" aria-live="polite">
+                    <AlertTitle>Submission Error</AlertTitle>
+                    <AlertDescription>{errorMessage}</AlertDescription>
+                  </Alert>
+                )}
+              </CardContent>
+
+              <CardFooter className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t pt-4">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-foreground tabular-nums">
+                    Estimated Total: ${selectedPlan.price}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {selectedPlan.title} — I will contact you after review.
+                  </span>
+                </div>
+
+                <Button type="submit" disabled={isSubmitting}>
+                  <span>
+                    {isSubmitting
+                      ? "Submitting..."
+                      : `Submit Request ($${selectedPlan.price})`}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              </CardFooter>
+            </Card>
+          </form>
+        )}
+
+        {showSeoHighlights && (
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>ICP Asset Canisters</CardTitle>
+                <CardDescription>
+                  Serve Next.js, React, and static web assets directly from smart contracts with certified HTTPS.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>Motoko &amp; Rust Backends</CardTitle>
+                <CardDescription>
+                  Choose ergonomic Motoko canisters or high-throughput Rust CDK backends with persistent on-chain state.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle>Reverse Gas Model</CardTitle>
+                <CardDescription>
+                  Visitors browse your decentralized web app with zero wallet popups and zero gas fees.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}

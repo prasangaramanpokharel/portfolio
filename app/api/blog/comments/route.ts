@@ -6,6 +6,7 @@ import {
   toggleCommentApproval,
   deleteCommentAdmin,
 } from "@/lib/blog-db"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,6 +15,9 @@ export async function GET(req: NextRequest) {
     const postId = searchParams.get("postId")
 
     if (isAdmin) {
+      if (!(await checkAdminAuth())) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      }
       const comments = await getAllCommentsAdmin()
       return NextResponse.json({ comments })
     }
@@ -65,6 +69,9 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { id } = await req.json()
     if (!id) return NextResponse.json({ error: "Comment ID required" }, { status: 400 })
 
@@ -78,6 +85,9 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")
     if (!id) return NextResponse.json({ error: "Comment ID required" }, { status: 400 })

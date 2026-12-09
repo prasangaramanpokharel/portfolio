@@ -7,6 +7,7 @@ import {
   getBucketFileUrl,
   getICBucketConfig,
 } from "@/lib/icpay-bucket"
+import { checkAdminAuth } from "@/lib/admin-auth"
 
 export const dynamic = "force-dynamic"
 
@@ -22,6 +23,9 @@ export async function GET(req: NextRequest) {
   const action = searchParams.get("action")
 
   if (action === "list") {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const page = parseInt(searchParams.get("page") || "1", 10)
     const pageSize = parseInt(searchParams.get("pageSize") || "20", 10)
     const listRes = await listBucketFiles(page, pageSize)
@@ -77,6 +81,9 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!(await checkAdminAuth())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
     const formData = await req.formData()
     const file = formData.get("file") as File | null
     const customPath = formData.get("path") as string | null
@@ -131,6 +138,9 @@ export async function POST(req: NextRequest) {
  * Query: ?path=/uploads/file.png
  */
 export async function DELETE(req: NextRequest) {
+  if (!(await checkAdminAuth())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   const { searchParams } = new URL(req.url)
   const path = searchParams.get("path")
 
