@@ -189,9 +189,9 @@ export function MissionOnchainForm({
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col gap-8">
+      <div className="max-w-3xl mx-auto px-3 sm:px-6 py-5 sm:py-12 flex flex-col gap-4 sm:gap-7">
         {/* Top Navigation Row */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -199,7 +199,7 @@ export function MissionOnchainForm({
             render={<Link href="/" />}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to Portfolio</span>
+            <span>Back</span>
           </Button>
 
           <Button
@@ -220,19 +220,21 @@ export function MissionOnchainForm({
         </div>
 
         {/* Marketing Spine Header */}
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <header className="flex flex-col gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <Badge variant="secondary">Mission Onchain</Badge>
             <Badge variant="outline">Internet Computer (ICP)</Badge>
-            <Badge variant="outline">Motoko &amp; Rust Canisters</Badge>
+            <Badge variant="outline" className="hidden sm:inline-flex">
+              Motoko &amp; Rust Canisters
+            </Badge>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
             Move Your Website &amp; Backend On-Chain
           </h1>
 
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Affordable, production-ready migration to decentralized ICP asset canisters and smart contract backends with zero monthly cloud server bills. Select a package below and submit your details so I can contact you directly.
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            Affordable migration to ICP asset canisters and smart contract backends with zero monthly cloud server bills.
           </p>
         </header>
 
@@ -301,9 +303,9 @@ export function MissionOnchainForm({
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="flex flex-col gap-6">
+              <CardContent className="flex flex-col gap-4 sm:gap-6">
                 {/* Package Selector */}
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2.5 sm:gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <Label className="text-sm font-medium text-foreground">
                       Select Package &amp; Backend
@@ -313,7 +315,7 @@ export function MissionOnchainForm({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     {plans.map((plan) => {
                       const Icon = ICON_MAP[plan.iconName] ?? Globe
                       const isSelected = plan.id === selectedPlan.id
@@ -324,14 +326,14 @@ export function MissionOnchainForm({
                           onClick={() => setSelectedPlanId(plan.id)}
                           aria-pressed={isSelected}
                           className={cn(
-                            "flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "flex flex-col gap-1.5 rounded-xl border p-3 sm:p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             isSelected
                               ? "border-primary bg-primary/5"
                               : "border-border bg-card hover:bg-muted/40"
                           )}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
                               <Icon
                                 className={cn(
                                   "size-4 shrink-0",
@@ -339,7 +341,7 @@ export function MissionOnchainForm({
                                 )}
                                 aria-hidden="true"
                               />
-                              <span className="text-sm font-semibold text-foreground">
+                              <span className="text-sm font-semibold text-foreground truncate">
                                 {plan.title}
                               </span>
                             </div>
@@ -348,11 +350,11 @@ export function MissionOnchainForm({
                             </span>
                           </div>
 
-                          <p className="text-xs text-muted-foreground leading-relaxed">
+                          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 sm:line-clamp-none">
                             {plan.subtitle}
                           </p>
 
-                          <div className="flex items-center justify-between gap-2 pt-1">
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
                             {plan.tag ? (
                               <Badge variant="secondary">{plan.tag}</Badge>
                             ) : (
@@ -374,41 +376,46 @@ export function MissionOnchainForm({
                 <Separator />
 
                 {/* Contact Info */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor={nameId}>Full Name</Label>
                     <Input
                       id={nameId}
                       type="text"
+                      autoComplete="name"
                       placeholder="Your full name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
+                      className="text-base sm:text-sm"
                       required
                     />
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-1.5">
                     <Label htmlFor={emailId}>Email Address</Label>
                     <Input
                       id={emailId}
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      className="text-base sm:text-sm"
                       required
                     />
                   </div>
                 </div>
 
                 {/* Existing Website Toggle & Category */}
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-3">
-                    <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-3 sm:gap-4">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-2.5 sm:p-3">
+                    <div className="flex flex-col gap-0.5 min-w-0">
                       <Label htmlFor={existingSwitchId} className="text-sm font-medium">
-                        I already have an existing website
+                        Already have a website?
                       </Label>
                       <span className="text-xs text-muted-foreground">
-                        Turn on to provide your live URL for on-chain migration.
+                        Turn on to enter your live URL.
                       </span>
                     </div>
                     <Switch
@@ -418,16 +425,19 @@ export function MissionOnchainForm({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     {hasExistingWebsite && (
-                      <div className="flex flex-col gap-2">
+                      <div className="flex flex-col gap-1.5">
                         <Label htmlFor={urlId}>Existing Website URL</Label>
                         <Input
                           id={urlId}
                           type="url"
+                          inputMode="url"
+                          autoComplete="url"
                           placeholder="https://yourwebsite.com"
                           value={websiteUrl}
                           onChange={(e) => setWebsiteUrl(e.target.value)}
+                          className="text-base sm:text-sm"
                           required={hasExistingWebsite}
                         />
                       </div>
@@ -435,7 +445,7 @@ export function MissionOnchainForm({
 
                     <div
                       className={cn(
-                        "flex flex-col gap-2",
+                        "flex flex-col gap-1.5",
                         !hasExistingWebsite && "sm:col-span-2"
                       )}
                     >
@@ -449,7 +459,7 @@ export function MissionOnchainForm({
                         <SelectTrigger id={categoryId} className="w-full">
                           <SelectValue placeholder="Select a category" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent align="start">
                           {WEBSITE_CATEGORIES.map((category) => (
                             <SelectItem key={category} value={category}>
                               {category}
@@ -462,14 +472,15 @@ export function MissionOnchainForm({
                 </div>
 
                 {/* Requirement Note */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <Label htmlFor={notesId}>Requirement Note</Label>
                   <Textarea
                     id={notesId}
-                    rows={4}
-                    placeholder="Describe your current stack, features, or what you want moved or built on-chain..."
+                    rows={3}
+                    placeholder="Describe your stack, features, or what you want moved on-chain..."
                     value={requirementNote}
                     onChange={(e) => setRequirementNote(e.target.value)}
+                    className="text-base sm:text-sm"
                     required
                   />
                 </div>
@@ -483,17 +494,17 @@ export function MissionOnchainForm({
                 )}
               </CardContent>
 
-              <CardFooter className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t pt-4">
-                <div className="flex flex-col gap-0.5">
+              <CardFooter className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t pt-4">
+                <div className="flex items-center justify-between sm:flex-col sm:items-start gap-0.5 w-full sm:w-auto">
                   <span className="text-sm font-semibold text-foreground tabular-nums">
-                    Estimated Total: ${selectedPlan.price}
+                    Total: ${selectedPlan.price}
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {selectedPlan.title} — I will contact you after review.
+                  <span className="text-xs text-muted-foreground truncate">
+                    {selectedPlan.title}
                   </span>
                 </div>
 
-                <Button type="submit" disabled={isSubmitting}>
+                <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
                   <span>
                     {isSubmitting
                       ? "Submitting..."

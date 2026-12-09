@@ -5,20 +5,15 @@ import Link from "next/link"
 import { MenuGlassIcon as Menu } from "@thesvg/ui-react/menu"
 import { XGlassIcon as X } from "@thesvg/ui-react/x"
 import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
-import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  {
-    name: "Skills",
-    href: "/skillfullstack",
-    highlight: true,
-  },
+  { name: "Skills", href: "/skillfullstack" },
   { name: "Blog", href: "/blog" },
-  { name: "Learn DFX", href: "/learn/dfx" },
+  { name: "Onchain", href: "/platform-onchain/create" },
   { name: "Resume", href: "/resume" },
   { name: "Project", href: "/project" },
   { name: "Contact", href: "mailto:prasangaramanpokharel@gmail.com" },
@@ -67,16 +62,8 @@ export function Header() {
               <MotionHighlightItem key={item.name} value={item.name} asChild>
                 <Link
                   href={item.href}
-                  className={cn(
-                    "text-xs lg:text-sm font-medium px-3 py-1.5 rounded-full transition-colors inline-flex items-center gap-1.5",
-                    item.highlight
-                      ? "text-primary hover:text-primary font-semibold bg-primary/10 border border-primary/25 shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
+                  className="text-xs lg:text-sm font-medium px-3 py-1.5 rounded-full transition-colors inline-flex items-center text-muted-foreground hover:text-foreground"
                 >
-                  {item.highlight && (
-                    <Sparkles className="w-3.5 h-3.5 text-primary fill-primary/20 animate-pulse shrink-0" />
-                  )}
                   <span>{item.name}</span>
                 </Link>
               </MotionHighlightItem>
@@ -142,16 +129,8 @@ export function Header() {
                 key={item.name}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={cn(
-                  "text-base font-medium px-3 py-2 rounded-lg transition-colors flex items-center gap-2",
-                  item.highlight
-                    ? "text-primary font-semibold bg-primary/10"
-                    : "text-foreground/80 hover:text-primary hover:bg-accent/40"
-                )}
+                className="text-base font-medium px-3 py-2 rounded-lg transition-colors flex items-center text-foreground/80 hover:text-primary hover:bg-accent/40"
               >
-                {item.highlight && (
-                  <Sparkles className="w-4 h-4 text-primary shrink-0" />
-                )}
                 <span>{item.name}</span>
               </Link>
             ))}
