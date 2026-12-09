@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Terminal, Copy, Check } from "lucide-react"
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {

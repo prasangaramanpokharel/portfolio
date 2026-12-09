@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Circle, Trophy, ArrowRight, RotateCcw } from "lucide-react";
+import { CircleCheckGlassIcon as CheckCircle2 } from "@thesvg/ui-react/circle-check"
+import { CircleGlassIcon as Circle } from "@thesvg/ui-react/circle"
+import { TrophyGlassIcon as Trophy } from "@thesvg/ui-react/trophy"
+import { ArrowRightGlassIcon as ArrowRight } from "@thesvg/ui-react/arrow-right"
+import { RotateCcwGlassIcon as RotateCcw } from "@thesvg/ui-react/rotate-ccw"
 import { DFX_CHALLENGES } from "./dfx-data";
 import { Button } from "@/components/ui/button";
 

@@ -2,14 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  Cpu,
-  ExternalLink,
-  Lock,
-  RefreshCw,
-  Save,
-  Trash2,
-} from "lucide-react"
+import { CpuGlassIcon as Cpu } from "@thesvg/ui-react/cpu"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { LockGlassIcon as Lock } from "@thesvg/ui-react/lock"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { SaveGlassIcon as Save } from "@thesvg/ui-react/save"
+import { TrashGlassIcon as Trash2 } from "@thesvg/ui-react/trash"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
 import { Badge } from "@/components/ui/badge"

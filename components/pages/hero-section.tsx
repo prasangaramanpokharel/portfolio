@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { ArrowUpRight, Briefcase } from "lucide-react"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
+import { BriefcaseGlassIcon as Briefcase } from "@thesvg/ui-react/briefcase"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { TextAnimate } from "@/components/ui/text-animate"

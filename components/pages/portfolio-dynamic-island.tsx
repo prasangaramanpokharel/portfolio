@@ -2,11 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  Sparkles,
-  ArrowUpRight,
-  Terminal,
-} from "lucide-react"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
 import {
   DynamicContainer,
   DynamicDescription,

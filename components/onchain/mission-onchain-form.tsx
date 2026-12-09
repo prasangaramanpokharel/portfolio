@@ -2,17 +2,15 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Cpu,
-  Globe,
-  Layers,
-  Server,
-  Share2,
-  ShieldCheck,
-} from "lucide-react"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { ArrowRightGlassIcon as ArrowRight } from "@thesvg/ui-react/arrow-right"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { CpuGlassIcon as Cpu } from "@thesvg/ui-react/cpu"
+import { GlobeGlassIcon as Globe } from "@thesvg/ui-react/globe"
+import { LayersGlassIcon as Layers } from "@thesvg/ui-react/layers"
+import { ServerGlassIcon as Server } from "@thesvg/ui-react/server"
+import { Share2GlassIcon as Share2 } from "@thesvg/ui-react/share-2"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react/circle-check"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -241,23 +239,38 @@ export function MissionOnchainForm({
         {/* Main Intake Card */}
         {submitted ? (
           <Card>
-            <CardHeader>
-              <CardTitle>Mission Onchain Request Received</CardTitle>
-              <CardDescription>
-                Thank you, {fullName}. Your details have been recorded and I will contact you at {email} shortly.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <Alert variant="success">
-                <ShieldCheck className="size-4" aria-hidden="true" />
-                <AlertTitle>
-                  Selected Package: {selectedPlan.title} (${selectedPlan.price})
-                </AlertTitle>
-                <AlertDescription>
+            <CardContent className="pt-6 flex flex-col items-center text-center gap-4">
+              <CircleCheckGlassIcon
+                size={36}
+                className="text-primary"
+                aria-hidden="true"
+              />
+
+              <div className="flex flex-col gap-1">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                  Mission Onchain Request Received
+                </h2>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  Thank you, {fullName}. I will contact you at {email} shortly.
+                </p>
+              </div>
+
+              <div className="w-full max-w-md rounded-xl border border-border bg-muted/30 px-4 py-3 flex flex-col gap-1 text-left">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-foreground">{selectedPlan.title}</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    ${selectedPlan.price}
+                  </span>
+                </div>
+                <span className="text-xs text-muted-foreground">
                   Category: {websiteCategory}
-                  {hasExistingWebsite && websiteUrl ? ` | URL: ${websiteUrl}` : ""}
-                </AlertDescription>
-              </Alert>
+                </span>
+                {hasExistingWebsite && websiteUrl && (
+                  <span className="text-xs text-muted-foreground truncate">
+                    URL: {websiteUrl}
+                  </span>
+                )}
+              </div>
             </CardContent>
             <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <Button type="button" variant="outline" onClick={handleReset}>

@@ -3,25 +3,23 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  Shield,
-  Lock,
-  Mail,
-  Search,
-  RefreshCw,
-  Database,
-  ArrowLeft,
-  Sparkles,
-  ExternalLink,
-  Trash2,
-  Eye,
-  AlertCircle,
-  Inbox,
-  FileText,
-  Plus,
-  Globe,
-  ArrowUpRight,
-} from "lucide-react"
+import { ShieldGlassIcon as Shield } from "@thesvg/ui-react/shield"
+import { LockGlassIcon as Lock } from "@thesvg/ui-react/lock"
+import { MailGlassIcon as Mail } from "@thesvg/ui-react/mail"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { DatabaseGlassIcon as Database } from "@thesvg/ui-react/database"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { TrashGlassIcon as Trash2 } from "@thesvg/ui-react/trash"
+import { EyeGlassIcon as Eye } from "@thesvg/ui-react/eye"
+import { CircleAlertGlassIcon as AlertCircle } from "@thesvg/ui-react/circle-alert"
+import { InboxGlassIcon as Inbox } from "@thesvg/ui-react/inbox"
+import { FileTextGlassIcon as FileText } from "@thesvg/ui-react/file-text"
+import { PlusGlassIcon as Plus } from "@thesvg/ui-react/plus"
+import { GlobeGlassIcon as Globe } from "@thesvg/ui-react/globe"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"

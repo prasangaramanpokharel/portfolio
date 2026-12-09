@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FileText, ArrowLeft, Mail } from "lucide-react"
+import { FileTextGlassIcon as FileText } from "@thesvg/ui-react/file-text"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { MailGlassIcon as Mail } from "@thesvg/ui-react/mail"
 
 export const metadata: Metadata = {
   title: "Terms of Service & Code Disclaimer | Prasanga Pokharel",

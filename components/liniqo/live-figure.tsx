@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Play, Pause, RotateCcw } from "lucide-react"
+import { PlayGlassIcon as Play } from "@thesvg/ui-react/play"
+import { PauseGlassIcon as Pause } from "@thesvg/ui-react/pause"
+import { RotateCcwGlassIcon as RotateCcw } from "@thesvg/ui-react/rotate-ccw"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"

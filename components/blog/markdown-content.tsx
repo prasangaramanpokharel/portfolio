@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Check, Copy, ExternalLink } from "lucide-react"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
 import { slugifyHeading } from "@/lib/markdown-utils"
 import { Button } from "@/components/ui/button"
 import {

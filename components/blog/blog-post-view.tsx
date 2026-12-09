@@ -3,16 +3,14 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  Heart,
-  MessageSquare,
-  Send,
-  Sparkles,
-  ArrowUpRight,
-} from "lucide-react"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { CalendarGlassIcon as Calendar } from "@thesvg/ui-react/calendar"
+import { ClockGlassIcon as Clock } from "@thesvg/ui-react/clock"
+import { HeartGlassIcon as Heart } from "@thesvg/ui-react/heart"
+import { MessageSquareGlassIcon as MessageSquare } from "@thesvg/ui-react/message-square"
+import { SendGlassIcon as Send } from "@thesvg/ui-react/send"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
 import { FaGithub, FaXTwitter, FaLinkedin } from "react-icons/fa6"
 import type { Post, Comment } from "@/lib/blog-db"
 import { MarkdownContent } from "@/components/blog/markdown-content"

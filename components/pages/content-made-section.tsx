@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { ExternalLink, Play, Sparkles } from "lucide-react"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { PlayGlassIcon as Play } from "@thesvg/ui-react/play"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Iphone } from "@/components/ui/iphone"

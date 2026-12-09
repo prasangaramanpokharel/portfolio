@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { Copy, Check, Sparkles, ArrowUpRight } from "lucide-react"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
 import { Button } from "@/components/ui/button"
 import { ShineBorder } from "@/components/ui/shine-border"
 

@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
 import { Badge } from "@/components/ui/badge"
 import {
   CutoutCard,

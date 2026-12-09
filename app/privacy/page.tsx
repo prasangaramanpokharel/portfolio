@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Shield, ArrowLeft, Mail, ExternalLink } from "lucide-react"
+import { ShieldGlassIcon as Shield } from "@thesvg/ui-react/shield"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { MailGlassIcon as Mail } from "@thesvg/ui-react/mail"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Prasanga Pokharel",

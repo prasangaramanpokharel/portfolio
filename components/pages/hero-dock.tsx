@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { FileText, Mail } from "lucide-react"
+import { FileTextGlassIcon as FileText } from "@thesvg/ui-react/file-text"
+import { MailGlassIcon as Mail } from "@thesvg/ui-react/mail"
 import { Dock, DockIcon } from "@/components/ui/dock"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"
 

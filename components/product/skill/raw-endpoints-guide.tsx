@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { Globe, Copy, Check, ExternalLink } from "lucide-react"
+import { GlobeGlassIcon as Globe } from "@thesvg/ui-react/globe"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {

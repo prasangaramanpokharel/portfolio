@@ -1,7 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { HelpCircle, Sparkles, Terminal, ShieldCheck, ArrowUpRight } from "lucide-react"
+import { CircleQuestionMarkGlassIcon as HelpCircle } from "@thesvg/ui-react/circle-question-mark"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
+import { ShieldCheckGlassIcon as ShieldCheck } from "@thesvg/ui-react/shield-check"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
 import {
   Accordion,
   AccordionContent,

@@ -2,7 +2,11 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { ExternalLink, CheckCircle, Maximize2, X, Award } from "lucide-react"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { CircleCheckGlassIcon as CheckCircle } from "@thesvg/ui-react/circle-check"
+import { Maximize2GlassIcon as Maximize2 } from "@thesvg/ui-react/maximize-2"
+import { XGlassIcon as X } from "@thesvg/ui-react/x"
+import { AwardGlassIcon as Award } from "@thesvg/ui-react/award"
 import {
   Card,
   CardAction,

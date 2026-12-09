@@ -2,7 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Terminal, BookOpen, Layers, Award, ChevronRight } from "lucide-react";
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
+import { BookOpenGlassIcon as BookOpen } from "@thesvg/ui-react/book-open"
+import { LayersGlassIcon as Layers } from "@thesvg/ui-react/layers"
+import { AwardGlassIcon as Award } from "@thesvg/ui-react/award"
+import { ChevronRightGlassIcon as ChevronRight } from "@thesvg/ui-react/chevron-right"
 import { Button } from "@/components/ui/button";
 
 interface LearnHeaderProps {

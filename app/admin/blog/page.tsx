@@ -3,18 +3,16 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  Plus,
-  Search,
-  Eye,
-  Heart,
-  MessageSquare,
-  Edit,
-  Trash2,
-  ExternalLink,
-  RefreshCw,
-  Globe,
-} from "lucide-react"
+import { PlusGlassIcon as Plus } from "@thesvg/ui-react/plus"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { EyeGlassIcon as Eye } from "@thesvg/ui-react/eye"
+import { HeartGlassIcon as Heart } from "@thesvg/ui-react/heart"
+import { MessageSquareGlassIcon as MessageSquare } from "@thesvg/ui-react/message-square"
+import { SquarePenGlassIcon as Edit } from "@thesvg/ui-react/square-pen"
+import { TrashGlassIcon as Trash2 } from "@thesvg/ui-react/trash"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { GlobeGlassIcon as Globe } from "@thesvg/ui-react/globe"
 import type { Post, Category } from "@/lib/blog-db"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { AutoPilotHeaderControl } from "@/components/admin/auto-pilot-header-control"

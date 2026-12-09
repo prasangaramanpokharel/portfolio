@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Terminal, Play, Check, Copy, CheckCircle2 } from "lucide-react";
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
+import { PlayGlassIcon as Play } from "@thesvg/ui-react/play"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CircleCheckGlassIcon as CheckCircle2 } from "@thesvg/ui-react/circle-check"
 import { DFX_CHALLENGES, type DfxChallenge } from "./dfx-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

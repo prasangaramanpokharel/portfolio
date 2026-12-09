@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Search, Copy, Check, Terminal } from "lucide-react";
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
 import { DFX_COMMAND_MATRIX } from "./dfx-data";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

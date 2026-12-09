@@ -7,7 +7,10 @@ import { ChallengesTracker } from "@/components/learn/challenges-tracker";
 import { DocViewer } from "@/components/learn/doc-viewer";
 import { CommandMatrix } from "@/components/learn/command-matrix";
 import { DFX_CHALLENGES } from "@/components/learn/dfx-data";
-import { Sparkles, Trophy, CheckCircle, ArrowRight } from "lucide-react";
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { TrophyGlassIcon as Trophy } from "@thesvg/ui-react/trophy"
+import { CircleCheckGlassIcon as CheckCircle } from "@thesvg/ui-react/circle-check"
+import { ArrowRightGlassIcon as ArrowRight } from "@thesvg/ui-react/arrow-right"
 import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "dfx_mastery_progress_v1";

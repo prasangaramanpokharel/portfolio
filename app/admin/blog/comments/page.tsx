@@ -2,14 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  CheckCircle2,
-  XCircle,
-  Trash2,
-  RefreshCw,
-  ExternalLink,
-  Search,
-} from "lucide-react"
+import { CircleCheckGlassIcon as CheckCircle2 } from "@thesvg/ui-react/circle-check"
+import { CircleXGlassIcon as XCircle } from "@thesvg/ui-react/circle-x"
+import { TrashGlassIcon as Trash2 } from "@thesvg/ui-react/trash"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

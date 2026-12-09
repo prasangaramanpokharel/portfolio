@@ -7,7 +7,8 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronLeftGlassIcon as ChevronLeftIcon } from "@thesvg/ui-react/chevron-left"
+import { ChevronRightGlassIcon as ChevronRightIcon } from "@thesvg/ui-react/chevron-right"
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>

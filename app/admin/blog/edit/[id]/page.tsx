@@ -4,17 +4,15 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useParams, useRouter } from "next/navigation"
-import {
-  Image as ImageIcon,
-  Search,
-  Check,
-  Eye,
-  PenTool,
-  Save,
-  ArrowLeft,
-  RefreshCw,
-  ExternalLink,
-} from "lucide-react"
+import { ImageGlassIcon as ImageIcon } from "@thesvg/ui-react/image"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { EyeGlassIcon as Eye } from "@thesvg/ui-react/eye"
+import { PenGlassIcon as PenTool } from "@thesvg/ui-react/pen"
+import { SaveGlassIcon as Save } from "@thesvg/ui-react/save"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { MarkdownContent } from "@/components/blog/markdown-content"
 import { Button } from "@/components/ui/button"

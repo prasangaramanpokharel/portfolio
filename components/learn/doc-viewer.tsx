@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, Terminal, ChevronRight, ChevronLeft } from "lucide-react";
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { TerminalGlassIcon as Terminal } from "@thesvg/ui-react/terminal"
+import { ChevronRightGlassIcon as ChevronRight } from "@thesvg/ui-react/chevron-right"
+import { ChevronLeftGlassIcon as ChevronLeft } from "@thesvg/ui-react/chevron-left"
 import { DFX_MODULE_DOCS } from "./dfx-data";
 import { Button } from "@/components/ui/button";
 

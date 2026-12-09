@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Menu, X, ArrowUpRight, Sparkles } from "lucide-react"
+import { MenuGlassIcon as Menu } from "@thesvg/ui-react/menu"
+import { XGlassIcon as X } from "@thesvg/ui-react/x"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"

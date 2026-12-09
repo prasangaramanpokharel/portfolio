@@ -2,21 +2,19 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  BarChart3,
-  Users,
-  Eye,
-  Globe2,
-  Smartphone,
-  Monitor,
-  ShieldAlert,
-  ShieldCheck,
-  Search,
-  RefreshCw,
-  ExternalLink,
-  Copy,
-  Check,
-} from "lucide-react"
+import { ChartColumnGlassIcon as BarChart3 } from "@thesvg/ui-react/chart-column"
+import { UsersGlassIcon as Users } from "@thesvg/ui-react/users"
+import { EyeGlassIcon as Eye } from "@thesvg/ui-react/eye"
+import { GlobeGlassIcon as Globe2 } from "@thesvg/ui-react/globe"
+import { SmartphoneGlassIcon as Smartphone } from "@thesvg/ui-react/smartphone"
+import { MonitorGlassIcon as Monitor } from "@thesvg/ui-react/monitor"
+import { ShieldAlertGlassIcon as ShieldAlert } from "@thesvg/ui-react/shield-alert"
+import { ShieldCheckGlassIcon as ShieldCheck } from "@thesvg/ui-react/shield-check"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { RefreshCwGlassIcon as RefreshCw } from "@thesvg/ui-react/refresh-cw"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
 import useSWR from "swr"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { AutoPilotHeaderControl } from "@/components/admin/auto-pilot-header-control"

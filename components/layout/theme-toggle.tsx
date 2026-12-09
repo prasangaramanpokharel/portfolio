@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { useTheme } from "next-themes"
-import { Moon, Sun } from "lucide-react"
+import { MoonGlassIcon as Moon } from "@thesvg/ui-react/moon"
+import { SunGlassIcon as Sun } from "@thesvg/ui-react/sun"
 import { Button } from "@/components/ui/button"
 
 const emptySubscribe = () => () => {}

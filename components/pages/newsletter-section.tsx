@@ -2,7 +2,11 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Send, Rss, Sparkles, CheckCircle2, ShieldCheck } from "lucide-react"
+import { SendGlassIcon as Send } from "@thesvg/ui-react/send"
+import { RssGlassIcon as Rss } from "@thesvg/ui-react/rss"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { CircleCheckGlassIcon as CheckCircle2 } from "@thesvg/ui-react/circle-check"
+import { ShieldCheckGlassIcon as ShieldCheck } from "@thesvg/ui-react/shield-check"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

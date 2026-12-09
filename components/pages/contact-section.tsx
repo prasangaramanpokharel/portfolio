@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { ArrowUpRight, FileText } from "lucide-react"
+import { ArrowUpRightGlassIcon as ArrowUpRight } from "@thesvg/ui-react/arrow-up-right"
+import { FileTextGlassIcon as FileText } from "@thesvg/ui-react/file-text"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { GitLabIcon, LinkedInIcon, TelegramIcon } from "@/components/ui/icons"

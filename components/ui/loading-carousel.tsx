@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import Image from "next/image"
 import Autoplay from "embla-carousel-autoplay"
-import { ChevronRight } from "lucide-react"
+import { ChevronRightGlassIcon as ChevronRight } from "@thesvg/ui-react/chevron-right"
 import {
   AnimatePresence,
   motion,

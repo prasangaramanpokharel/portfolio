@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { ThreeDPhotoCarousel } from "@/components/ui/three-d-carousel"
 import { Marquee3D } from "@/components/ui/marquee-3d"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
-import { Sparkles, Layers } from "lucide-react"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { LayersGlassIcon as Layers } from "@thesvg/ui-react/layers"
 
 const showcaseScreenshots = [
   "/showcase/icppay/main.webp",

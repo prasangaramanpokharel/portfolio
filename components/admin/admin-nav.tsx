@@ -4,20 +4,18 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import {
-  LayoutDashboard,
-  FileText,
-  PlusCircle,
-  MessageSquare,
-  Sparkles,
-  ArrowLeft,
-  ExternalLink,
-  BarChart3,
-  Shield,
-  Database,
-  LogOut,
-  Cpu,
-} from "lucide-react"
+import { LayoutDashboardGlassIcon as LayoutDashboard } from "@thesvg/ui-react/layout-dashboard"
+import { FileTextGlassIcon as FileText } from "@thesvg/ui-react/file-text"
+import { CirclePlusGlassIcon as PlusCircle } from "@thesvg/ui-react/circle-plus"
+import { MessageSquareGlassIcon as MessageSquare } from "@thesvg/ui-react/message-square"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { ChartColumnGlassIcon as BarChart3 } from "@thesvg/ui-react/chart-column"
+import { ShieldGlassIcon as Shield } from "@thesvg/ui-react/shield"
+import { DatabaseGlassIcon as Database } from "@thesvg/ui-react/database"
+import { LogOutGlassIcon as LogOut } from "@thesvg/ui-react/log-out"
+import { CpuGlassIcon as Cpu } from "@thesvg/ui-react/cpu"
 
 export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; adminEmail?: string }) {
   const pathname = usePathname()

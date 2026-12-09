@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check } from "lucide-react"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,

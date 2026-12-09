@@ -1,17 +1,15 @@
 "use client"
 
 import * as React from "react"
-import {
-  Search,
-  Copy,
-  Check,
-  ExternalLink,
-  Download,
-  Sparkles,
-  FileCode2,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react"
+import { SearchGlassIcon as Search } from "@thesvg/ui-react/search"
+import { CopyGlassIcon as Copy } from "@thesvg/ui-react/copy"
+import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { DownloadGlassIcon as Download } from "@thesvg/ui-react/download"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { FileCodeGlassIcon as FileCode2 } from "@thesvg/ui-react/file-code"
+import { ChevronDownGlassIcon as ChevronDown } from "@thesvg/ui-react/chevron-down"
+import { ChevronUpGlassIcon as ChevronUp } from "@thesvg/ui-react/chevron-up"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

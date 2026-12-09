@@ -16,13 +16,11 @@ import {
   animate,
 } from "motion/react"
 import Image from "next/image"
-import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Maximize2,
-  X,
-} from "lucide-react"
+import { ChevronLeftGlassIcon as ChevronLeft } from "@thesvg/ui-react/chevron-left"
+import { ChevronRightGlassIcon as ChevronRight } from "@thesvg/ui-react/chevron-right"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { Maximize2GlassIcon as Maximize2 } from "@thesvg/ui-react/maximize-2"
+import { XGlassIcon as X } from "@thesvg/ui-react/x"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 

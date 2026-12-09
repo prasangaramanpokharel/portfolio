@@ -2,16 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  Sparkles,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Play,
-  ExternalLink,
-  ChevronDown,
-} from "lucide-react"
+import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
+import { ClockGlassIcon as Clock } from "@thesvg/ui-react/clock"
+import { CircleCheckGlassIcon as CheckCircle2 } from "@thesvg/ui-react/circle-check"
+import { CircleAlertGlassIcon as AlertCircle } from "@thesvg/ui-react/circle-alert"
+import { LoaderGlassIcon as Loader2 } from "@thesvg/ui-react/loader"
+import { PlayGlassIcon as Play } from "@thesvg/ui-react/play"
+import { ExternalLinkGlassIcon as ExternalLink } from "@thesvg/ui-react/external-link"
+import { ChevronDownGlassIcon as ChevronDown } from "@thesvg/ui-react/chevron-down"
 import useSWR from "swr"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
