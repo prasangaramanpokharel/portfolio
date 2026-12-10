@@ -32,6 +32,10 @@ export async function GET(req: Request) {
           describe,
           tables: describe?.tables || [],
           cacheEntries: db.cache.size(),
+          live: {
+            enabled: db.live,
+            intervalMs: db.liveIntervalMs,
+          },
         },
       })
     }

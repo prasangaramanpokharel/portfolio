@@ -49,6 +49,7 @@ interface IcpdbTelemetry {
   } | null
   tables?: { name: string; rowCount: number }[]
   cacheEntries?: number
+  live?: { enabled: boolean; intervalMs: number }
 }
 
 interface BenchmarkResult {
@@ -64,6 +65,7 @@ export default function AdminSiteSectionsPage() {
   const [telemetry, setTelemetry] = React.useState<IcpdbTelemetry | null>(null)
   const [benchmark, setBenchmark] = React.useState<BenchmarkResult | null>(null)
   const [isBulkRunning, setIsBulkRunning] = React.useState(false)
+  const [liveSync, setLiveSync] = React.useState(false)
   const [subscribers, setSubscribers] = React.useState<{ email: string; subscribed_at: string }[]>([])
 
   const [isLoading, setIsLoading] = React.useState(true)
@@ -117,6 +119,21 @@ export default function AdminSiteSectionsPage() {
         setIsLoading(false)
       })
   }, [loadSections])
+
+  React.useEffect(() => {
+    if (!liveSync || !isAuthenticated) return
+    const interval = telemetry?.live?.intervalMs || 3000
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch("/api/site/sections?telemetry=true")
+        const json = await res.json()
+        if (json?.icpdb) setTelemetry(json.icpdb)
+      } catch {
+        // ignore transient polling errors
+      }
+    }, interval)
+    return () => clearInterval(timer)
+  }, [liveSync, isAuthenticated, telemetry?.live?.intervalMs])
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" })
@@ -379,8 +396,11 @@ export default function AdminSiteSectionsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Database className="size-4 text-primary" aria-hidden="true" />
                   <span className="text-xs font-medium text-foreground">
-                    ICPDB v0.1.4: {telemetry.health?.status || "ok"}
+                    ICPDB v0.1.5: {telemetry.health?.status || "ok"}
                   </span>
+                  <Badge variant={telemetry.live?.enabled ? "default" : "outline"} className="tabular-nums">
+                    Live: {telemetry.live?.enabled ? `ON (${telemetry.live.intervalMs}ms)` : "OFF"}
+                  </Badge>
                   <Badge variant="secondary">
                     {telemetry.describe?.tableCount ?? telemetry.tables?.length ?? 0} Tables
                   </Badge>
@@ -406,6 +426,16 @@ export default function AdminSiteSectionsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 pr-2 border-r border-border/50">
+                    <Switch
+                      id="live-sync-toggle"
+                      checked={liveSync}
+                      onCheckedChange={setLiveSync}
+                    />
+                    <Label htmlFor="live-sync-toggle" className="text-xs cursor-pointer">
+                      Live Poll
+                    </Label>
+                  </div>
                   <Button
                     type="button"
                     variant="outline"
