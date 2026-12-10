@@ -1,13 +1,11 @@
 import { MetadataRoute } from "next"
-import { sql } from "@/lib/db"
-import { SEED_POSTS } from "@/lib/seed-posts"
+import { getPublishedPosts } from "@/lib/blog-db"
 
 export const revalidate = 3600 // Cache and revalidate every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://prasangapokharel.com.np"
 
-  // High-priority core site routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
@@ -60,35 +58,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   try {
-    const posts = await sql`
-      SELECT slug, updated_at, published_at 
-      FROM posts 
-      WHERE published = true 
-      ORDER BY id DESC;
-    `
-
-    if (posts && posts.length > 0) {
-      const postRoutes: MetadataRoute.Sitemap = (
-        posts as Array<{ slug: string; updated_at?: string; published_at?: string }>
-      ).map((post) => ({
-        url: `${baseUrl}/blog/${post.slug}`,
-        lastModified: new Date(post.updated_at || post.published_at || Date.now()),
-        changeFrequency: "weekly",
-        priority: 0.8,
-      }))
-
-      return [...staticRoutes, ...postRoutes]
-    }
+    const { posts } = await getPublishedPosts({ limit: 100 })
+    const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.updated_at || post.published_at || Date.now()),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }))
+    return [...staticRoutes, ...postRoutes]
   } catch (error) {
-    console.error("Error generating dynamic sitemap from DB, using seed fallback:", error)
+    console.error("Error generating dynamic sitemap from ICPDB:", error)
+    return staticRoutes
   }
-
-  const seedRoutes: MetadataRoute.Sitemap = SEED_POSTS.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.updated_at || post.published_at || Date.now()),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }))
-
-  return [...staticRoutes, ...seedRoutes]
 }

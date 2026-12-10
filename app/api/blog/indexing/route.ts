@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { sql } from "@/lib/db"
+import { getPublishedPosts } from "@/lib/blog-db"
 import { notifyGoogleIndex } from "@/lib/google-indexing"
 import { checkAdminAuth } from "@/lib/admin-auth"
 
@@ -29,10 +29,8 @@ export async function POST(req: NextRequest) {
         `${baseUrl}/resume`,
       ]
 
-      const rows = await sql`
-        SELECT slug FROM posts WHERE published = true ORDER BY id DESC;
-      `
-      const postUrls = (rows as { slug: string }[]).map((r) => `${baseUrl}/blog/${r.slug}`)
+      const { posts } = await getPublishedPosts({ limit: 100 })
+      const postUrls = posts.map((r) => `${baseUrl}/blog/${r.slug}`)
       const allUrls = [...coreUrls, ...postUrls]
 
       const results = []

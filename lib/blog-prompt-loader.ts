@@ -1,7 +1,7 @@
 import fs from "fs/promises"
 import path from "path"
 import { z } from "zod"
-import { sql } from "@/lib/db"
+import { getAllPostsAdmin } from "@/lib/blog-db"
 import { discoverLiveTrendingTopics } from "@/lib/trends/live-trend-discovery"
 
 export interface GeneratedBlogData {
@@ -98,11 +98,9 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
   keywords: string
 }> {
   // 1. Query existing post titles from database to avoid repeating
-  const existingRows = await sql`
-    SELECT title FROM posts ORDER BY id DESC LIMIT 80;
-  `
+  const existingPosts = await getAllPostsAdmin()
   const existingTitles = new Set(
-    (existingRows as { title: string }[]).map((r) => r.title.toLowerCase().trim())
+    existingPosts.slice(0, 80).map((r) => r.title.toLowerCase().trim())
   )
 
   // 2. Discover Real-time Trending Topics from Google Trends & Twitter / X feeds

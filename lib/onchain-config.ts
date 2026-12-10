@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { getIcpdb, type IcpdbRowEnvelope } from "@/lib/icpdb"
 
 export interface OnchainPlan {
   id: string
@@ -48,25 +48,21 @@ export const DEFAULT_ONCHAIN_PLANS: OnchainPlan[] = [
 
 let memoryFallbackPlans: OnchainPlan[] = DEFAULT_ONCHAIN_PLANS
 
-async function ensureOnchainConfigTable() {
-  await sql`
-    CREATE TABLE IF NOT EXISTS onchain_settings (
-      id INT PRIMARY KEY DEFAULT 1,
-      plans JSONB NOT NULL,
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    );
-  `
-}
-
 export async function getOnchainPlans(): Promise<OnchainPlan[]> {
   try {
-    await ensureOnchainConfigTable()
-    const rows = await sql`
-      SELECT plans FROM onchain_settings WHERE id = 1 LIMIT 1;
-    `
-    if (rows && rows[0] && Array.isArray(rows[0].plans)) {
-      memoryFallbackPlans = rows[0].plans as OnchainPlan[]
-      return memoryFallbackPlans
+    const db = getIcpdb()
+    const res = await db.getRowByPk("onchain_settings", "1")
+    const env = res.data as unknown as IcpdbRowEnvelope
+    const raw = (env?.values ?? res.data) as Record<string, unknown>
+    if (raw?.plans_json) {
+      const parsed =
+        typeof raw.plans_json === "string"
+          ? JSON.parse(raw.plans_json)
+          : raw.plans_json
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        memoryFallbackPlans = parsed as OnchainPlan[]
+        return memoryFallbackPlans
+      }
     }
   } catch (err) {
     console.warn("[onchain-config] Using fallback plans:", err)
@@ -77,16 +73,14 @@ export async function getOnchainPlans(): Promise<OnchainPlan[]> {
 export async function saveOnchainPlans(plans: OnchainPlan[]): Promise<OnchainPlan[]> {
   memoryFallbackPlans = plans
   try {
-    await ensureOnchainConfigTable()
-    const jsonPlans = JSON.stringify(plans)
-    await sql`
-      INSERT INTO onchain_settings (id, plans, updated_at)
-      VALUES (1, ${jsonPlans}::jsonb, NOW())
-      ON CONFLICT (id) DO UPDATE
-      SET plans = ${jsonPlans}::jsonb, updated_at = NOW();
-    `
+    const db = getIcpdb()
+    await db.putRowByPk("onchain_settings", "1", {
+      id: "1",
+      plans_json: JSON.stringify(plans),
+      updated_at: new Date().toISOString(),
+    })
   } catch (err) {
-    console.warn("[onchain-config] Saved to memory fallback (DB error):", err)
+    console.warn("[onchain-config] Saved to memory fallback (ICPDB error):", err)
   }
   return memoryFallbackPlans
 }

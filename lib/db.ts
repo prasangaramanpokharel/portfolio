@@ -1,10 +1,4 @@
-import { neon } from "@neondatabase/serverless"
-
-const databaseUrl =
-  process.env.DATABASE_URL ||
-  "postgresql://neondb_owner:npg_jMxpDbFkP4q2@ep-aged-truth-b4ugvgnp-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-
-export const sql = neon(databaseUrl)
+import { getIcpdb, icpdbQueryRows, type IcpdbRowEnvelope } from "@/lib/icpdb"
 
 export interface Inquiry {
   id: number
@@ -21,6 +15,23 @@ export interface Inquiry {
   updated_at: string
 }
 
+function mapRowToInquiry(raw: Record<string, unknown>): Inquiry {
+  return {
+    id: Number(raw.id),
+    service: String(raw.service || ""),
+    name: String(raw.name || ""),
+    email: String(raw.email || ""),
+    telegram: raw.telegram ? String(raw.telegram) : null,
+    budget: raw.budget ? String(raw.budget) : null,
+    timeline: raw.timeline ? String(raw.timeline) : null,
+    details: String(raw.details || ""),
+    status: (raw.status as Inquiry["status"]) || "new",
+    notes: raw.notes ? String(raw.notes) : null,
+    created_at: String(raw.created_at || new Date().toISOString()),
+    updated_at: String(raw.updated_at || new Date().toISOString()),
+  }
+}
+
 export async function createInquiry(data: {
   service: string
   name: string
@@ -30,76 +41,71 @@ export async function createInquiry(data: {
   timeline?: string
   details: string
 }): Promise<Inquiry> {
-  const result = await sql`
-    INSERT INTO inquiries (
-      service, name, email, telegram, budget, timeline, details, status, updated_at
-    )
-    VALUES (
-      ${data.service},
-      ${data.name},
-      ${data.email},
-      ${data.telegram || null},
-      ${data.budget || null},
-      ${data.timeline || null},
-      ${data.details},
-      'new',
-      NOW()
-    )
-    RETURNING *
-  `
-  return result[0] as Inquiry
+  const db = getIcpdb()
+  const idNum = Date.now()
+  const idStr = String(idNum)
+  const now = new Date().toISOString()
+
+  const values = {
+    id: idStr,
+    service: data.service,
+    name: data.name,
+    email: data.email,
+    telegram: data.telegram || null,
+    budget: data.budget || null,
+    timeline: data.timeline || null,
+    details: data.details,
+    status: "new",
+    notes: null,
+    created_at: now,
+    updated_at: now,
+  }
+
+  await db.putRowByPk("inquiries", idStr, values)
+  return mapRowToInquiry(values)
 }
 
 export async function getInquiries(params?: {
   status?: string
   search?: string
 }): Promise<Inquiry[]> {
-  const { status, search } = params || {}
+  try {
+    const rows = await icpdbQueryRows("inquiries", { limit: 200 })
+    let list = rows.map(mapRowToInquiry)
 
-  if (status && search) {
-    const term = `%${search}%`
-    const rows = await sql`
-      SELECT * FROM inquiries
-      WHERE status = ${status}
-        AND (name ILIKE ${term} OR email ILIKE ${term} OR service ILIKE ${term} OR details ILIKE ${term})
-      ORDER BY created_at DESC
-    `
-    return rows as Inquiry[]
+    if (params?.status && params.status !== "all") {
+      list = list.filter((i) => i.status === params.status)
+    }
+
+    if (params?.search && params.search.trim() !== "") {
+      const term = params.search.trim().toLowerCase()
+      list = list.filter(
+        (i) =>
+          i.name.toLowerCase().includes(term) ||
+          i.email.toLowerCase().includes(term) ||
+          i.service.toLowerCase().includes(term) ||
+          i.details.toLowerCase().includes(term)
+      )
+    }
+
+    list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    return list
+  } catch (err) {
+    console.warn("[db] getInquiries fallback:", err)
+    return []
   }
-
-  if (status) {
-    const rows = await sql`
-      SELECT * FROM inquiries
-      WHERE status = ${status}
-      ORDER BY created_at DESC
-    `
-    return rows as Inquiry[]
-  }
-
-  if (search) {
-    const term = `%${search}%`
-    const rows = await sql`
-      SELECT * FROM inquiries
-      WHERE name ILIKE ${term} OR email ILIKE ${term} OR service ILIKE ${term} OR details ILIKE ${term}
-      ORDER BY created_at DESC
-    `
-    return rows as Inquiry[]
-  }
-
-  const rows = await sql`
-    SELECT * FROM inquiries
-    ORDER BY created_at DESC
-  `
-  return rows as Inquiry[]
 }
 
 export async function getInquiryById(id: number): Promise<Inquiry | null> {
-  const rows = await sql`
-    SELECT * FROM inquiries
-    WHERE id = ${id}
-    LIMIT 1
-  `
-  return (rows[0] as Inquiry) || null
+  try {
+    const db = getIcpdb()
+    const res = await db.getRowByPk("inquiries", String(id))
+    const env = res.data as unknown as IcpdbRowEnvelope
+    const raw = (env?.values ?? res.data) as Record<string, unknown>
+    return mapRowToInquiry(raw)
+  } catch {
+    return null
+  }
 }
 
 export async function updateInquiryStatus(
@@ -107,23 +113,34 @@ export async function updateInquiryStatus(
   status: string,
   notes?: string
 ): Promise<Inquiry | null> {
-  const rows = await sql`
-    UPDATE inquiries
-    SET status = ${status},
-        notes = COALESCE(${notes ?? null}, notes),
-        updated_at = NOW()
-    WHERE id = ${id}
-    RETURNING *
-  `
-  return (rows[0] as Inquiry) || null
+  try {
+    const db = getIcpdb()
+    const patch: Record<string, unknown> = {
+      status,
+      updated_at: new Date().toISOString(),
+    }
+    if (notes !== undefined) {
+      patch.notes = notes
+    }
+    const res = await db.patchRowByPk("inquiries", String(id), patch)
+    const env = res as unknown as IcpdbRowEnvelope
+    const raw = (env?.values ?? res) as Record<string, unknown>
+    return mapRowToInquiry(raw)
+  } catch (err) {
+    console.warn("[db] updateInquiryStatus error:", err)
+    return null
+  }
 }
 
 export async function deleteInquiry(id: number): Promise<boolean> {
-  await sql`
-    DELETE FROM inquiries
-    WHERE id = ${id}
-  `
-  return true
+  try {
+    const db = getIcpdb()
+    await db.deleteRowByPk("inquiries", String(id))
+    return true
+  } catch (err) {
+    console.warn("[db] deleteInquiry error:", err)
+    return false
+  }
 }
 
 export async function getInquiryStats(): Promise<{
@@ -133,22 +150,12 @@ export async function getInquiryStats(): Promise<{
   accepted: number
   completed: number
 }> {
-  const rows = await sql`
-    SELECT
-      COUNT(*)::int AS total,
-      COUNT(*) FILTER (WHERE status = 'new')::int AS new,
-      COUNT(*) FILTER (WHERE status = 'contacted')::int AS contacted,
-      COUNT(*) FILTER (WHERE status = 'accepted')::int AS accepted,
-      COUNT(*) FILTER (WHERE status = 'completed')::int AS completed
-    FROM inquiries
-  `
-  return (
-    (rows[0] as {
-      total: number
-      new: number
-      contacted: number
-      accepted: number
-      completed: number
-    }) || { total: 0, new: 0, contacted: 0, accepted: 0, completed: 0 }
-  )
+  const list = await getInquiries()
+  return {
+    total: list.length,
+    new: list.filter((i) => i.status === "new").length,
+    contacted: list.filter((i) => i.status === "contacted").length,
+    accepted: list.filter((i) => i.status === "accepted").length,
+    completed: list.filter((i) => i.status === "completed").length,
+  }
 }
