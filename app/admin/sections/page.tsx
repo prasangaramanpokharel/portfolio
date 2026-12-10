@@ -34,8 +34,26 @@ import { cn } from "@/lib/utils"
 
 interface IcpdbTelemetry {
   health?: { status: string; engine: string }
+  stats?: {
+    queries: number
+    xactCommits: number
+    xactRollbacks: number
+    cacheHits: number
+    cacheMisses: number
+    rowsInserted: number
+  } | null
+  describe?: {
+    databaseId: string
+    tableCount: number
+    totalRows: number
+  } | null
   tables?: { name: string; rowCount: number }[]
   cacheEntries?: number
+}
+
+interface BenchmarkResult {
+  network: { count: number; p50Ms: number; p95Ms: number; p99Ms: number; rps: number }
+  l1Cache: { count: number; p50Ms: number; p95Ms: number; p99Ms: number; rps: number }
 }
 
 export default function AdminSiteSectionsPage() {
@@ -44,6 +62,8 @@ export default function AdminSiteSectionsPage() {
   const [sections, setSections] = React.useState<SiteSectionRecord[]>([])
   const [selectedId, setSelectedId] = React.useState<string>("hero")
   const [telemetry, setTelemetry] = React.useState<IcpdbTelemetry | null>(null)
+  const [benchmark, setBenchmark] = React.useState<BenchmarkResult | null>(null)
+  const [isBulkRunning, setIsBulkRunning] = React.useState(false)
   const [subscribers, setSubscribers] = React.useState<{ email: string; subscribed_at: string }[]>([])
 
   const [isLoading, setIsLoading] = React.useState(true)
@@ -212,6 +232,65 @@ export default function AdminSiteSectionsPage() {
     }
   }
 
+  const handleBulkAction = async (action: "enable_all" | "disable_all" | "reset_all") => {
+    setIsBulkRunning(true)
+    setNotice(null)
+    try {
+      const res = await fetch("/api/site/sections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json?.error || "Bulk action failed")
+      if (Array.isArray(json?.sections)) {
+        setSections(json.sections)
+      }
+      const label =
+        action === "enable_all"
+          ? "Enabled all 10 landing sections via ICPDB patch."
+          : action === "disable_all"
+            ? "Disabled all 10 landing sections via ICPDB patch."
+            : "Reset all 10 landing sections to defaults via ICPDB upsert."
+      setNotice({ type: "success", text: label })
+    } catch (err) {
+      setNotice({
+        type: "destructive",
+        text: err instanceof Error ? err.message : "Bulk action failed",
+      })
+    } finally {
+      setIsBulkRunning(false)
+    }
+  }
+
+  const handleRunBenchmark = async () => {
+    setIsBulkRunning(true)
+    setNotice(null)
+    try {
+      const res = await fetch("/api/site/sections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "benchmark" }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json?.error || "Benchmark failed")
+      if (json?.benchmark) {
+        setBenchmark(json.benchmark)
+      }
+      setNotice({
+        type: "success",
+        text: "Completed live ICPDB network vs L1 cache read benchmark.",
+      })
+    } catch (err) {
+      setNotice({
+        type: "destructive",
+        text: err instanceof Error ? err.message : "Benchmark failed",
+      })
+    } finally {
+      setIsBulkRunning(false)
+    }
+  }
+
   if (isAuthenticated === null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -292,29 +371,92 @@ export default function AdminSiteSectionsPage() {
           </div>
         </div>
 
-        {/* ICPDB Engine Telemetry */}
+        {/* ICPDB Engine Telemetry & Bulk Actions */}
         {telemetry && (
           <Card size="sm">
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-1">
-              <div className="flex items-center gap-2">
-                <Database className="size-4 text-primary" aria-hidden="true" />
-                <span className="text-xs font-medium text-foreground">
-                  ICPDB Engine: {telemetry.health?.status || "ok"}
-                </span>
-                <Badge variant="secondary">
-                  {telemetry.tables?.length || 0} Tables
-                </Badge>
-                <Badge variant="outline" className="tabular-nums">
-                  L1 Cache: {telemetry.cacheEntries ?? 0} entries
-                </Badge>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {(telemetry.tables || []).slice(0, 6).map((t) => (
-                  <span key={t.name} className="text-xs text-muted-foreground tabular-nums">
-                    {t.name}: {t.rowCount}
+            <CardContent className="flex flex-col gap-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Database className="size-4 text-primary" aria-hidden="true" />
+                  <span className="text-xs font-medium text-foreground">
+                    ICPDB v0.1.4: {telemetry.health?.status || "ok"}
                   </span>
-                ))}
+                  <Badge variant="secondary">
+                    {telemetry.describe?.tableCount ?? telemetry.tables?.length ?? 0} Tables
+                  </Badge>
+                  <Badge variant="outline" className="tabular-nums">
+                    {telemetry.describe?.totalRows ?? 0} Total Rows
+                  </Badge>
+                  <Badge variant="outline" className="tabular-nums">
+                    L1 Cache: {telemetry.cacheEntries ?? 0}
+                  </Badge>
+                  {telemetry.stats && (
+                    <>
+                      <Badge variant="outline" className="tabular-nums">
+                        Queries: {telemetry.stats.queries}
+                      </Badge>
+                      <Badge variant="outline" className="tabular-nums">
+                        Commits: {telemetry.stats.xactCommits}
+                      </Badge>
+                      <Badge variant="outline" className="tabular-nums">
+                        Hits: {telemetry.stats.cacheHits}
+                      </Badge>
+                    </>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkRunning}
+                    onClick={() => handleBulkAction("enable_all")}
+                  >
+                    Enable All
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkRunning}
+                    onClick={() => handleBulkAction("disable_all")}
+                  >
+                    Disable All
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkRunning}
+                    onClick={() => handleBulkAction("reset_all")}
+                  >
+                    Reset All
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={isBulkRunning}
+                    onClick={handleRunBenchmark}
+                  >
+                    {isBulkRunning ? "Running..." : "Run Benchmark"}
+                  </Button>
+                </div>
               </div>
+
+              {benchmark && (
+                <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border/50 text-xs text-muted-foreground tabular-nums">
+                  <span>
+                    <strong className="text-foreground">Network ({benchmark.network.count}x):</strong>{" "}
+                    p50 {benchmark.network.p50Ms.toFixed(1)}ms / p95 {benchmark.network.p95Ms.toFixed(1)}ms ({Math.round(benchmark.network.rps)} req/s)
+                  </span>
+                  <span>
+                    <strong className="text-foreground">L1 Cache ({benchmark.l1Cache.count}x):</strong>{" "}
+                    p50 {benchmark.l1Cache.p50Ms.toFixed(4)}ms / p95 {benchmark.l1Cache.p95Ms.toFixed(4)}ms ({Math.round(benchmark.l1Cache.rps).toLocaleString()} req/s)
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

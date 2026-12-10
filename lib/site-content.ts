@@ -500,7 +500,7 @@ export async function getSiteSection(id: SectionId): Promise<SiteSectionRecord> 
   const fallback = DEFAULT_SITE_SECTIONS.find((s) => s.id === id) || DEFAULT_SITE_SECTIONS[0]
   try {
     const db = getIcpdb()
-    const res = await db.getRowByPk("site_sections", id)
+    const res = await db.getRowByPkSWR("site_sections", id)
     const env = res.data as unknown as IcpdbRowEnvelope
     const raw = (env?.values ?? res.data) as Record<string, unknown>
     return mapRawToSection(raw)
@@ -543,9 +543,40 @@ export async function saveSiteSection(
 export async function subscribeNewsletter(email: string): Promise<{ subscribed: boolean; email: string }> {
   const normalized = email.trim().toLowerCase()
   const db = getIcpdb()
-  await db.putRowByPk("newsletter_subscribers", normalized, {
+  await db.upsertRow("newsletter_subscribers", {
     email: normalized,
     subscribed_at: new Date().toISOString(),
   })
   return { subscribed: true, email: normalized }
+}
+
+export async function bulkToggleSiteSections(enabled: boolean): Promise<SiteSectionRecord[]> {
+  const db = getIcpdb()
+  const now = new Date().toISOString()
+  await Promise.all(
+    DEFAULT_SITE_SECTIONS.map((s) =>
+      db.patchRowByPk("site_sections", s.id, {
+        enabled,
+        updated_at: now,
+      })
+    )
+  )
+  return getAllSiteSections()
+}
+
+export async function bulkResetSiteSections(): Promise<SiteSectionRecord[]> {
+  const db = getIcpdb()
+  const now = new Date().toISOString()
+  const rows = DEFAULT_SITE_SECTIONS.map((s) => ({
+    id: s.id,
+    label: s.label,
+    badge: s.badge,
+    title: s.title,
+    subtitle: s.subtitle,
+    enabled: s.enabled,
+    data_json: JSON.stringify(s.data),
+    updated_at: now,
+  }))
+  await Promise.all(rows.map((row) => db.upsertRow("site_sections", row)))
+  return DEFAULT_SITE_SECTIONS.map((s) => ({ ...s, updated_at: now }))
 }
