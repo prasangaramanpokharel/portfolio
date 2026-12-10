@@ -75,11 +75,17 @@ export function BlogPostView({ post, relatedPosts = [] }: BlogPostViewProps) {
     }
   }, [post.id])
 
-  // SWR for automatic deduping, background caching and revalidation
+  // Live SWR for automatic deduping, background caching, and live 3s polling
+  const liveEnabled = process.env.NEXT_PUBLIC_ICPDB_LIVE !== "false"
+  const liveIntervalMs = Number(process.env.NEXT_PUBLIC_ICPDB_LIVE_INTERVAL_MS || 3000)
   const { data: commentsData, mutate: mutateComments, isLoading: isLoadingComments } = useSWR(
     `/api/blog/comments?postId=${post.id}`,
     fetcher,
-    { revalidateOnFocus: false, dedupingInterval: 15000 }
+    {
+      refreshInterval: liveEnabled ? liveIntervalMs : 0,
+      revalidateOnFocus: true,
+      dedupingInterval: 1500,
+    }
   )
   const comments: Comment[] = commentsData?.comments || []
 

@@ -24,15 +24,22 @@ import type { Comment } from "@/lib/blog-db"
 
 import useSWR from "swr"
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json())
+const fetcher = (url: string) => fetch(url, { cache: "no-store" }).then((res) => res.json())
+const LIVE_ENABLED = process.env.NEXT_PUBLIC_ICPDB_LIVE !== "false"
+const LIVE_INTERVAL_MS = Number(process.env.NEXT_PUBLIC_ICPDB_LIVE_INTERVAL_MS || 3000)
 
 export default function AdminBlogCommentsPage() {
   const [search, setSearch] = React.useState("")
+  const [liveMode, setLiveMode] = React.useState(LIVE_ENABLED)
 
   const { data, isLoading, mutate } = useSWR(
     "/api/blog/comments?admin=true",
     fetcher,
-    { revalidateOnFocus: false, dedupingInterval: 10000 }
+    {
+      refreshInterval: liveMode ? LIVE_INTERVAL_MS : 0,
+      revalidateOnFocus: true,
+      dedupingInterval: 1500,
+    }
   )
 
   const comments: Comment[] = React.useMemo(() => data?.comments || [], [data?.comments])
@@ -93,16 +100,32 @@ export default function AdminBlogCommentsPage() {
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchComments}
-            disabled={isLoading}
-            className="border-border/60"
-          >
-            <RefreshCw className={`size-3.5 mr-1.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant={liveMode ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setLiveMode((prev) => !prev)}
+              className="border-border/60 tabular-nums"
+            >
+              <span
+                className={`size-2 rounded-full mr-1.5 ${
+                  liveMode ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground/40"
+                }`}
+              />
+              <span>{liveMode ? `Live (${LIVE_INTERVAL_MS / 1000}s)` : "Live Paused"}</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchComments}
+              disabled={isLoading}
+              className="border-border/60"
+            >
+              <RefreshCw className={`size-3.5 mr-1.5 ${isLoading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
+            </Button>
+          </div>
         </div>
 
         <div className="relative max-w-md">

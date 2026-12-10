@@ -8,6 +8,8 @@ import {
 } from "@/lib/blog-db"
 import { checkAdminAuth } from "@/lib/admin-auth"
 
+export const dynamic = "force-dynamic"
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
@@ -19,7 +21,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
       }
       const comments = await getAllCommentsAdmin()
-      return NextResponse.json({ comments })
+      return NextResponse.json({ comments }, { headers: { "Cache-Control": "no-store" } })
     }
 
     if (!postId) {
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest) {
     }
 
     const comments = await getPostComments(parseInt(postId, 10))
-    return NextResponse.json({ comments })
+    return NextResponse.json({ comments }, { headers: { "Cache-Control": "no-store" } })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to fetch comments"
     return NextResponse.json({ error: message }, { status: 500 })
