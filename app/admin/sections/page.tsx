@@ -396,7 +396,7 @@ export default function AdminSiteSectionsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Database className="size-4 text-primary" aria-hidden="true" />
                   <span className="text-xs font-medium text-foreground">
-                    ICPDB v0.1.5: {telemetry.health?.status || "ok"}
+                    ICPDB v0.1.7: {telemetry.health?.status || "ok"}
                   </span>
                   <Badge variant={telemetry.live?.enabled ? "default" : "outline"} className="tabular-nums">
                     Live: {telemetry.live?.enabled ? `ON (${telemetry.live.intervalMs}ms)` : "OFF"}

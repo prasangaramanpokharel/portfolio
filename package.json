@@ -25,7 +25,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "icpay-bucket": "^1.3.0",
-    "icpdb-sdk": "^0.1.6",
+    "icpdb-sdk": "^0.1.7",
     "motion": "^14.1.0",
     "next": "^16.4.3",
     "next-themes": "^0.4.6",
