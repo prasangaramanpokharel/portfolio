@@ -9,6 +9,7 @@ import {
   CutoutCorner,
   cutoutCardSurfaceClassName,
 } from "@/components/ui/cutout-card"
+import type { SiteSectionRecord, PackagesSectionData } from "@/lib/site-content"
 
 const packages = [
   {
@@ -69,26 +70,31 @@ const packages = [
   },
 ]
 
-export function PackagesSection() {
+export function PackagesSection({ section }: { section?: SiteSectionRecord<PackagesSectionData> }) {
+  const items = section?.data?.items?.length ? section.data.items : packages
+  const badge = section?.badge || "Open Source"
+  const title = section?.title || "Published Packages & Libraries"
+  const subtitle = section?.subtitle || "Tools, SDKs, and libraries published to npm, Packagist, and the open source community to accelerate developer productivity."
+
   return (
     <section id="packages" className="py-20 md:py-28 border-t border-border/40 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
-            Open Source
+            {badge}
           </Badge>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Published Packages &amp; Libraries
+            {title}
           </h2>
           <p className="text-muted-foreground text-sm sm:text-base">
-            Tools, SDKs, and libraries published to npm, Packagist, and the open source community to accelerate developer productivity.
+            {subtitle}
           </p>
         </div>
 
         {/* Packages Grid using CutoutCard */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {packages.map((pkg) => (
+          {items.map((pkg) => (
             <div key={pkg.name} className="relative flex flex-col h-full">
               <CutoutCard
                 className={`${cutoutCardSurfaceClassName} flex flex-col justify-between h-full p-6 relative border-border/60 bg-card/60 backdrop-blur-md hover:border-primary/40`}

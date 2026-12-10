@@ -1,6 +1,7 @@
 "use client"
 
 import { ScrollVelocityContainer, ScrollVelocityRow } from "@/components/ui/scroll-based-velocity"
+import type { SiteSectionRecord, VelocitySectionData } from "@/lib/site-content"
 
 interface MarqueeItem {
   iconClass: string
@@ -25,13 +26,14 @@ const techItems: MarqueeItem[] = [
   { iconClass: "devicon-gitlab-plain colored", label: "GitLab CI" },
 ]
 
-export function VelocityBanner() {
+export function VelocityBanner({ section }: { section?: SiteSectionRecord<VelocitySectionData> }) {
+  const items = section?.data?.items?.length ? section.data.items : techItems
   return (
     <div className="py-4 sm:py-4.5 overflow-hidden border-y border-border/40 bg-muted/15 backdrop-blur-xs select-none">
       <ScrollVelocityContainer>
         <ScrollVelocityRow baseVelocity={2.0} direction={1}>
           <div className="flex items-center gap-4 mx-2">
-            {techItems.map((item, idx) => (
+            {items.map((item, idx) => (
               <div
                 key={idx}
                 className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-border/60 bg-card/60 backdrop-blur-md shadow-xs hover:border-primary/40 transition-colors"

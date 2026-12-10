@@ -10,6 +10,7 @@ import { ShieldCheckGlassIcon as ShieldCheck } from "@thesvg/ui-react/shield-che
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { NewsletterSectionData, SiteSectionRecord } from "@/lib/site-content"
 
 const topics = [
   "Go 1.24 Distributed Systems",
@@ -19,9 +20,12 @@ const topics = [
   "Real-Time Protocols",
 ]
 
-export function NewsletterSection() {
+export function NewsletterSection({ section }: { section?: SiteSectionRecord<NewsletterSectionData> }) {
   const [email, setEmail] = React.useState("")
   const [status, setStatus] = React.useState<"idle" | "loading" | "success" | "error">("idle")
+  const badgeText = section?.badge || "Engineering Dispatch"
+  const heading = section?.title || "Stay ahead of modern systems architecture"
+  const digestLabel = section?.data?.digestLabel || "Weekly Architectural Digest"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,7 +33,12 @@ export function NewsletterSection() {
 
     setStatus("loading")
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600))
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      if (!res.ok) throw new Error("Failed")
       setStatus("success")
       setEmail("")
     } catch {
@@ -46,16 +55,16 @@ export function NewsletterSection() {
             <div className="lg:col-span-7 space-y-3.5">
               <div className="inline-flex items-center gap-2">
                 <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
-                  Engineering Dispatch
+                  {badgeText}
                 </Badge>
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
                   <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Weekly Architectural Digest
+                  {digestLabel}
                 </span>
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
-                Stay ahead of modern systems architecture
+                {heading}
               </h2>
 
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-xl">

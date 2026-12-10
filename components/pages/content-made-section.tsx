@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Iphone } from "@/components/ui/iphone"
 import { TikTokIcon } from "@/components/ui/icons"
+import type { SiteSectionRecord, ContentSectionData } from "@/lib/site-content"
 
 interface ContentVideo {
   id: string
@@ -49,7 +50,12 @@ const contentVideos: ContentVideo[] = [
   },
 ]
 
-export function ContentMadeSection() {
+export function ContentMadeSection({ section }: { section?: SiteSectionRecord<ContentSectionData> }) {
+  const items = section?.data?.items?.length ? section.data.items : contentVideos
+  const badge = section?.badge || "Short-Form Media"
+  const title = section?.title || "Content Made"
+  const subtitle = section?.subtitle || "High-retention viral sports breakdowns and short-form storytelling created for TikTok. All videos autoplay live in mobile viewport mockups."
+
   return (
     <section id="content-made" className="py-20 md:py-28 border-t border-border/40 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -58,13 +64,13 @@ export function ContentMadeSection() {
           <div className="space-y-3 max-w-2xl">
             <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
               <Sparkles className="size-3 mr-1 text-primary" />
-              <span>Short-Form Media</span>
+              <span>{badge}</span>
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              Content Made
+              {title}
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              High-retention viral sports breakdowns and short-form storytelling created for TikTok. All videos autoplay live in mobile viewport mockups.
+              {subtitle}
             </p>
           </div>
 
@@ -84,7 +90,7 @@ export function ContentMadeSection() {
 
         {/* 3-Column Phone Showcase Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 items-start">
-          {contentVideos.map((video) => (
+          {items.map((video) => (
             <div
               key={video.id}
               className="group flex flex-col items-center space-y-5 rounded-3xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 sm:p-6 transition-[colors,box-shadow] duration-300 hover:border-border hover:bg-card/80 hover:shadow-xl"

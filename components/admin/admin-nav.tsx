@@ -16,6 +16,7 @@ import { ShieldGlassIcon as Shield } from "@thesvg/ui-react/shield"
 import { DatabaseGlassIcon as Database } from "@thesvg/ui-react/database"
 import { LogOutGlassIcon as LogOut } from "@thesvg/ui-react/log-out"
 import { CpuGlassIcon as Cpu } from "@thesvg/ui-react/cpu"
+import { LayersGlassIcon as Layers } from "@thesvg/ui-react/layers"
 
 export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; adminEmail?: string }) {
   const pathname = usePathname()
@@ -32,6 +33,12 @@ export function AdminNav({ onLogout, adminEmail }: { onLogout?: () => void; admi
       href: "/admin/onchain",
       icon: Cpu,
       active: pathname === "/admin/onchain",
+    },
+    {
+      name: "Site Sections",
+      href: "/admin/sections",
+      icon: Layers,
+      active: pathname === "/admin/sections",
     },
     {
       name: "Blog Posts",

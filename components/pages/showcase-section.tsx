@@ -8,6 +8,7 @@ import { Marquee3D } from "@/components/ui/marquee-3d"
 import { MotionHighlight, MotionHighlightItem } from "@/components/ui/motion-highlight"
 import { SparklesGlassIcon as Sparkles } from "@thesvg/ui-react/sparkles"
 import { LayersGlassIcon as Layers } from "@thesvg/ui-react/layers"
+import type { SiteSectionRecord, ShowcaseSectionData } from "@/lib/site-content"
 
 const showcaseScreenshots = [
   "/showcase/icppay/main.webp",
@@ -28,8 +29,12 @@ const showcaseScreenshots = [
   "/showcase/Resturant/7.webp",
 ]
 
-export function ShowcaseSection() {
+export function ShowcaseSection({ section }: { section?: SiteSectionRecord<ShowcaseSectionData> }) {
   const [viewMode, setViewMode] = React.useState<"cylinder" | "marquee">("marquee")
+  const screenshots = section?.data?.screenshots?.length ? section.data.screenshots : showcaseScreenshots
+  const badge = section?.badge || "Screens & UI"
+  const title = section?.title || "Production Showcase Gallery"
+  const subtitle = section?.subtitle || "Real screenshots from live web platforms, crypto dApps, and AI dashboards built and launched. Browse interactively via the 3D cylinder or explore the infinite 3D perspective wall."
 
   return (
     <section id="showcase" className="py-20 md:py-28 border-t border-border/40 relative overflow-hidden bg-background">
@@ -38,13 +43,13 @@ export function ShowcaseSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
-              Screens &amp; UI
+              {badge}
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              Production Showcase Gallery
+              {title}
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Real screenshots from live web platforms, crypto dApps, and AI dashboards built and launched. Browse interactively via the 3D cylinder or explore the infinite 3D perspective wall.
+              {subtitle}
             </p>
           </div>
 
@@ -97,7 +102,7 @@ export function ShowcaseSection() {
         ) : (
           <div className="w-full max-w-6xl mx-auto h-[550px] sm:h-[620px] rounded-3xl border border-border/50 bg-card/30 backdrop-blur-md overflow-hidden relative shadow-lg [mask-image:radial-gradient(ellipse_at_center,black_70%,transparent_100%)]">
             <Marquee3D
-              images={showcaseScreenshots}
+              images={screenshots}
               columns={4}
               duration={24}
               pauseOnHover={true}

@@ -23,6 +23,7 @@ import {
   cutoutCardSurfaceClassName,
   CutoutCorner,
 } from "@/components/ui/cutout-card"
+import type { SiteSectionRecord, ProjectsSectionData } from "@/lib/site-content"
 
 export interface Project {
   title: string
@@ -106,8 +107,12 @@ const projects: Project[] = [
   },
 ]
 
-export function ProjectsSection() {
+export function ProjectsSection({ section }: { section?: SiteSectionRecord<ProjectsSectionData> }) {
   const [viewMode, setViewMode] = React.useState<"3d" | "grid">("3d")
+  const items = section?.data?.items?.length ? section.data.items : projects
+  const badge = section?.badge || "Portfolio"
+  const title = section?.title || "Selected Work & Client Builds"
+  const subtitle = section?.subtitle || "A selection of web apps, platforms, and backend infrastructure built for production use."
 
   return (
     <section id="projects" className="py-20 md:py-28 border-t border-border/40 relative">
@@ -116,13 +121,13 @@ export function ProjectsSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
-              Portfolio
+              {badge}
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              Selected Work &amp; Client Builds
+              {title}
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base">
-              A selection of web apps, platforms, and backend infrastructure built for production use.
+              {subtitle}
             </p>
           </div>
 
@@ -179,7 +184,7 @@ export function ProjectsSection() {
         {/* Dynamic Projects Presentation */}
         {viewMode === "3d" ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects.map((project) => (
+            {items.map((project) => (
               <Pin3D
                 key={project.title}
                 href={project.link}
@@ -234,7 +239,7 @@ export function ProjectsSection() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {projects.map((project) => (
+            {items.map((project) => (
               <div key={project.title} className="relative flex flex-col h-full">
                 <CutoutCard className={`${cutoutCardSurfaceClassName} flex flex-col h-full`}>
                   <CutoutCardMedia className="h-52 sm:h-56">

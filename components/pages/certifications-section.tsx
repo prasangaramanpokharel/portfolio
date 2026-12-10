@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import type { SiteSectionRecord, CertificationsSectionData } from "@/lib/site-content"
 
 interface Certification {
   title: string
@@ -61,8 +62,12 @@ const certs: Certification[] = [
   },
 ]
 
-export function CertificationsSection() {
+export function CertificationsSection({ section }: { section?: SiteSectionRecord<CertificationsSectionData> }) {
   const [selectedCert, setSelectedCert] = React.useState<Certification | null>(null)
+  const items = section?.data?.items?.length ? section.data.items : certs
+  const badge = section?.badge || "Credentials"
+  const title = section?.title || "Professional Certifications"
+  const subtitle = section?.subtitle || "Formal technical credentials from Google, Meta, and industry institutions. Click any certificate to inspect full resolution."
 
   return (
     <section id="certifications" className="py-20 md:py-28 border-t border-border/40 relative">
@@ -70,19 +75,19 @@ export function CertificationsSection() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <Badge variant="outline" className="text-primary border-primary/30 uppercase tracking-wider text-xs">
-            Credentials
+            {badge}
           </Badge>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Professional Certifications
+            {title}
           </h2>
           <p className="text-muted-foreground text-sm sm:text-base">
-            Formal technical credentials from Google, Meta, and industry institutions. Click any certificate to inspect full resolution.
+            {subtitle}
           </p>
         </div>
 
         {/* Certs Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {certs.map((cert) => (
+          {items.map((cert) => (
             <Card
               key={cert.title}
               className="relative flex flex-col justify-between overflow-hidden border-border/60 bg-card/60 backdrop-blur-md pt-0 hover:border-primary/50 transition-[colors,box-shadow] duration-300 hover:shadow-xl hover:shadow-primary/5 group"
