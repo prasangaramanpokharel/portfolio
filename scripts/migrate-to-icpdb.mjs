@@ -6,9 +6,13 @@ import dotenv from "dotenv"
 dotenv.config({ path: ".env.local" })
 dotenv.config({ path: ".env" })
 
-const url = process.env.ICPDB_REST_URL || "https://hri7g-eyaaa-aaaaa-qh23a-cai.raw.icp0.io"
-const databaseId = process.env.ICPDB_DATABASE_ID || "db_607639788996369003"
-const token = process.env.ICPDB_AUTH_TOKEN || "Prasanga_user:pwd_607640979881978004"
+const url = process.env.ICPDB_REST_URL
+const databaseId = process.env.ICPDB_DATABASE_ID
+const token = process.env.ICPDB_AUTH_TOKEN
+
+if (!url || !databaseId || !token) {
+  throw new Error("Missing ICPDB_REST_URL, ICPDB_DATABASE_ID, or ICPDB_AUTH_TOKEN in .env / .env.local")
+}
 
 const db = ICPDBClient.connect({ url, databaseId, token })
 
