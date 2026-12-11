@@ -32,13 +32,13 @@ import {
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -1108,235 +1108,253 @@ function LeadsCrmContent() {
           </div>
         </Card>
 
-        {/* Add / Edit Lead Dialog */}
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
+        {/* Add / Edit Lead Drawer */}
+        <Sheet open={dialogOpen} onOpenChange={setDialogOpen}>
+          <SheetContent side="right" className="w-full sm:max-w-xl p-0 flex flex-col gap-0">
+            <SheetHeader className="px-6 py-4 border-b border-border/50 shrink-0">
+              <SheetTitle>
                 {form.id ? "Edit Agency Lead" : "Add Agency Lead"}
-              </DialogTitle>
-              <DialogDescription>
+              </SheetTitle>
+              <SheetDescription>
                 Save agency details, audit notes, and flexible onchain pricing into ICPDB.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSaveLead} className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <Label>Business / Agency Name *</Label>
-                  <Input
-                    required
-                    value={form.business_name || ""}
-                    onChange={(e) => setForm({ ...form, business_name: e.target.value })}
-                    placeholder="Northfield Digital Agency"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Website URL</Label>
-                  <div className="relative">
-                    <Globe
-                      className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
+              </SheetDescription>
+            </SheetHeader>
+            <form onSubmit={handleSaveLead} className="flex-1 flex flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Business / Agency Name *</Label>
                     <Input
-                      value={form.website || ""}
-                      onChange={(e) => setForm({ ...form, website: e.target.value })}
-                      placeholder="https://agency.com"
-                      className="pl-8"
+                      required
+                      value={form.business_name || ""}
+                      onChange={(e) => setForm({ ...form, business_name: e.target.value })}
+                      placeholder="Northfield Digital Agency"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Website URL</Label>
+                    <div className="relative">
+                      <Globe
+                        className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
+                        aria-hidden="true"
+                      />
+                      <Input
+                        value={form.website || ""}
+                        onChange={(e) => setForm({ ...form, website: e.target.value })}
+                        placeholder="https://agency.com"
+                        className="pl-8"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Category / Niche</Label>
+                    <Input
+                      value={form.category || ""}
+                      onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      placeholder="Web Agency, SaaS, Ecommerce..."
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Location</Label>
+                    <Input
+                      value={form.location || ""}
+                      onChange={(e) => setForm({ ...form, location: e.target.value })}
+                      placeholder="London, UK / Remote"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Contact Name</Label>
+                    <Input
+                      value={form.contact_name || ""}
+                      onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
+                      placeholder="Founder / CTO name"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Email</Label>
+                    <Input
+                      type="email"
+                      value={form.email || ""}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="founder@agency.com"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Phone / WhatsApp</Label>
+                    <Input
+                      value={form.phone || ""}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="+44 7700 900418"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Status</Label>
+                    <Select
+                      value={form.status || "new"}
+                      onValueChange={(v) => {
+                        if (v) setForm({ ...form, status: v as LeadStatus })
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LEAD_STATUS_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Onchain Package</Label>
+                    <Select
+                      value={form.package_type || "frontend_only"}
+                      onValueChange={(v) => {
+                        if (v) {
+                          const opt = LEAD_PACKAGE_OPTIONS.find((p) => p.value === v)
+                          setForm({
+                            ...form,
+                            package_type: v as LeadPackage,
+                            quoted_price: opt ? opt.defaultPrice : form.quoted_price,
+                          })
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LEAD_PACKAGE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Flexible Pricing (USD)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={form.quoted_price ?? 50}
+                      onChange={(e) =>
+                        setForm({ ...form, quoted_price: Number(e.target.value) || 0 })
+                      }
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Audit Score (0-100)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={form.audit_score ?? 50}
+                      onChange={(e) =>
+                        setForm({ ...form, audit_score: Number(e.target.value) || 0 })
+                      }
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Website Audit Note</Label>
+                    <Input
+                      value={form.audit_note || ""}
+                      onChange={(e) => setForm({ ...form, audit_note: e.target.value })}
+                      placeholder="e.g. Slow WordPress / High AWS bill"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Next Action</Label>
+                    <Input
+                      value={form.next_action || ""}
+                      onChange={(e) => setForm({ ...form, next_action: e.target.value })}
+                      placeholder="Send Motoko pitch / Follow-up call"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>Next Action Date</Label>
+                    <Input
+                      type="date"
+                      value={form.next_action_date || ""}
+                      onChange={(e) => setForm({ ...form, next_action_date: e.target.value })}
                     />
                   </div>
                 </div>
+
                 <div className="flex flex-col gap-1.5">
-                  <Label>Category / Niche</Label>
-                  <Input
-                    value={form.category || ""}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    placeholder="Web Agency, SaaS, Ecommerce..."
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Location</Label>
-                  <Input
-                    value={form.location || ""}
-                    onChange={(e) => setForm({ ...form, location: e.target.value })}
-                    placeholder="London, UK / Remote"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Contact Name</Label>
-                  <Input
-                    value={form.contact_name || ""}
-                    onChange={(e) => setForm({ ...form, contact_name: e.target.value })}
-                    placeholder="Founder / CTO name"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Email</Label>
-                  <Input
-                    type="email"
-                    value={form.email || ""}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="founder@agency.com"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Phone / WhatsApp</Label>
-                  <Input
-                    value={form.phone || ""}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="+44 7700 900418"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Status</Label>
-                  <Select
-                    value={form.status || "new"}
-                    onValueChange={(v) => {
-                      if (v) setForm({ ...form, status: v as LeadStatus })
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LEAD_STATUS_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Onchain Package</Label>
-                  <Select
-                    value={form.package_type || "frontend_only"}
-                    onValueChange={(v) => {
-                      if (v) {
-                        const opt = LEAD_PACKAGE_OPTIONS.find((p) => p.value === v)
-                        setForm({
-                          ...form,
-                          package_type: v as LeadPackage,
-                          quoted_price: opt ? opt.defaultPrice : form.quoted_price,
-                        })
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LEAD_PACKAGE_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Flexible Pricing (USD)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={form.quoted_price ?? 50}
-                    onChange={(e) =>
-                      setForm({ ...form, quoted_price: Number(e.target.value) || 0 })
-                    }
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Audit Score (0-100)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={form.audit_score ?? 50}
-                    onChange={(e) =>
-                      setForm({ ...form, audit_score: Number(e.target.value) || 0 })
-                    }
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Website Audit Note</Label>
-                  <Input
-                    value={form.audit_note || ""}
-                    onChange={(e) => setForm({ ...form, audit_note: e.target.value })}
-                    placeholder="e.g. Slow WordPress / High AWS bill"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Next Action</Label>
-                  <Input
-                    value={form.next_action || ""}
-                    onChange={(e) => setForm({ ...form, next_action: e.target.value })}
-                    placeholder="Send Motoko pitch / Follow-up call"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Next Action Date</Label>
-                  <Input
-                    type="date"
-                    value={form.next_action_date || ""}
-                    onChange={(e) => setForm({ ...form, next_action_date: e.target.value })}
+                  <Label>Outreach Notes</Label>
+                  <Textarea
+                    rows={3}
+                    value={form.notes || ""}
+                    onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                    placeholder="Key pain points, decision maker info, custom requirements..."
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label>Outreach Notes</Label>
-                <Textarea
-                  rows={3}
-                  value={form.notes || ""}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Key pain points, decision maker info, custom requirements..."
-                />
-              </div>
-
-              <DialogFooter>
+              <SheetFooter className="px-6 py-4 border-t border-border/50 flex-row justify-end gap-2 shrink-0">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSaving}>
                   {isSaving ? "Saving..." : "Save Agency Lead"}
                 </Button>
-              </DialogFooter>
+              </SheetFooter>
             </form>
-          </DialogContent>
-        </Dialog>
+          </SheetContent>
+        </Sheet>
 
-        {/* Import CSV / JSON Dialog */}
-        <Dialog open={importOpen} onOpenChange={setImportOpen}>
-          <DialogContent className="max-w-xl">
-            <DialogHeader>
-              <DialogTitle>Import Agency Leads (CSV or JSON)</DialogTitle>
-              <DialogDescription>
+        {/* Import CSV / JSON Drawer */}
+        <Sheet open={importOpen} onOpenChange={setImportOpen}>
+          <SheetContent side="right" className="w-full sm:max-w-xl p-0 flex flex-col gap-0">
+            <SheetHeader className="px-6 py-4 border-b border-border/50 shrink-0">
+              <SheetTitle>Import Agency Leads (CSV or JSON)</SheetTitle>
+              <SheetDescription>
                 Upload a `.csv` or `.json` prospect list or paste rows below to bulk-insert into ICPDB.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-3">
+              </SheetDescription>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label>Upload CSV / JSON File</Label>
                 <Input type="file" accept=".csv,.json,.txt" onChange={handleImportFile} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label>Or Paste CSV / JSON</Label>
+                <div className="flex items-center justify-between">
+                  <Label>Or Paste CSV / JSON</Label>
+                  {importText && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        setImportText("")
+                        setImportPreviewCount(0)
+                      }}
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
                 <Textarea
-                  rows={7}
                   value={importText}
                   onChange={(e) => {
                     setImportText(e.target.value)
                     setImportPreviewCount(parseImportInput(e.target.value).length)
                   }}
                   placeholder={`business_name,website,category,location,email,phone,quoted_price\nAcme Web,https://acme.co,Web Agency,NYC,hi@acme.co,+12125550100,120`}
-                  className="font-mono text-xs"
+                  className="h-72 min-h-72 max-h-72 overflow-y-auto resize-none font-mono text-xs"
                 />
               </div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Detected valid leads: {importPreviewCount}</span>
-                <span>Uses ICPDB `bulkInsertRows`</span>
+                <span className="font-medium text-foreground tabular-nums">
+                  Detected valid leads: {importPreviewCount}
+                </span>
+                <span>Bulk insert via ICPDB</span>
               </div>
             </div>
-            <DialogFooter>
+            <SheetFooter className="px-6 py-4 border-t border-border/50 flex-row justify-end gap-2 shrink-0">
               <Button type="button" variant="outline" onClick={() => setImportOpen(false)}>
                 Cancel
               </Button>
@@ -1347,9 +1365,9 @@ function LeadsCrmContent() {
               >
                 {isSaving ? "Importing..." : `Import ${importPreviewCount} Leads`}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
       </main>
     </div>
   )
