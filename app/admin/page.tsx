@@ -51,10 +51,10 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json())
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean | null>(null)
   const [adminUser, setAdminUser] = React.useState<{ email: string } | null>(null)
-  const [neonInfo, setNeonInfo] = React.useState<{
-    projectId: string
-    branch: string
-    database: string
+  const [icpdbInfo, setIcpdbInfo] = React.useState<{
+    engine: string
+    databaseId: string
+    sdk: string
   } | null>(null)
 
   // Login form state
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
       if (res.ok && data.authenticated) {
         setIsAuthenticated(true)
         setAdminUser(data.user)
-        setNeonInfo(data.neon)
+        setIcpdbInfo(data.database)
       } else {
         setIsAuthenticated(false)
       }
@@ -247,7 +247,7 @@ export default function AdminDashboardPage() {
       <div className="min-h-[70vh] flex items-center justify-center">
         <div className="flex items-center gap-3 text-muted-foreground text-sm font-medium">
           <RefreshCw className="size-4 animate-spin text-primary" />
-          <span>Connecting to Neon Lakebase Postgres...</span>
+          <span>Connecting to ICPDB Mainnet...</span>
         </div>
       </div>
     )
@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
             </div>
             <h1 className="text-2xl font-extrabold text-foreground tracking-tight">Admin Console</h1>
             <p className="text-xs text-muted-foreground">
-              Direct access to Neon Lakebase Postgres project inquiries & object storage
+              Direct access to ICPDB Mainnet project inquiries &amp; ICPay Bucket storage
             </p>
           </div>
 
@@ -272,7 +272,7 @@ export default function AdminDashboardPage() {
           <div className="p-3 rounded-xl border border-border/70 bg-muted/40 text-xs flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-emerald-500" />
-              <span className="font-semibold text-foreground">Neon Lakebase Postgres</span>
+              <span className="font-semibold text-foreground">ICPDB On-Chain Relational</span>
             </div>
             <Badge variant="outline" className="font-mono text-[10px] text-emerald-500 border-emerald-500/30">
               Ready
@@ -484,7 +484,7 @@ export default function AdminDashboardPage() {
           {/* Card 4: AI & DB Infrastructure */}
           <Card className="p-4 border-border/60 bg-card/80 space-y-2 shadow-xs">
             <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>AI & Lakebase Engine</span>
+              <span>AI &amp; ICPDB Engine</span>
               <Sparkles className="size-4 text-purple-500" />
             </div>
             <div className="flex items-baseline justify-between">
@@ -494,7 +494,9 @@ export default function AdminDashboardPage() {
               </Badge>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              {neonInfo?.database ? `Neon Postgres • ${neonInfo.database}` : "Neon Postgres • Scale-to-Zero Compute"}
+              {icpdbInfo?.databaseId
+                ? `ICPDB ${icpdbInfo.sdk} • ${icpdbInfo.databaseId}`
+                : "ICPDB v0.2.1 • 0-Cycle GET"}
             </p>
           </Card>
         </div>
@@ -715,7 +717,7 @@ export default function AdminDashboardPage() {
                 <div className="flex items-center justify-between p-2 rounded-lg bg-background/60 border border-border/40">
                   <span className="flex items-center gap-2 text-muted-foreground">
                     <Database className="size-3.5 text-emerald-500" />
-                    <span>Neon Lakebase Postgres</span>
+                    <span>ICPDB On-Chain Relational</span>
                   </span>
                   <Badge variant="outline" className="text-[10px] text-emerald-500 border-emerald-500/30 font-mono">
                     Connected

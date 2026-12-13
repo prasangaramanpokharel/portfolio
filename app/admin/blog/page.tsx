@@ -277,7 +277,7 @@ export default function AdminBlogPage() {
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-12 text-xs text-muted-foreground">
                     <RefreshCw className="size-4 animate-spin inline-block mr-2" />
-                    Loading articles from Neon Postgres...
+                    Loading articles from ICPDB...
                   </TableCell>
                 </TableRow>
               ) : filteredPosts.length === 0 ? (

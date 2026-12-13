@@ -140,7 +140,7 @@ export default function AdminBlogAnalyticsPage() {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Live telemetry powered by <code>api.ipquery.io</code> and 3NF <code>post_views</code> schema on Neon Postgres.
+              Live telemetry powered by <code>api.ipquery.io</code> and 3NF <code>post_views</code> schema on ICPDB.
             </p>
           </div>
 
@@ -392,7 +392,7 @@ export default function AdminBlogAnalyticsPage() {
                   <TableRow>
                     <TableCell colSpan={5} className="text-center py-12 text-xs text-muted-foreground">
                       <RefreshCw className="size-4 animate-spin inline-block mr-2" />
-                      Loading telemetry from Neon Postgres...
+                      Loading telemetry from ICPDB...
                     </TableCell>
                   </TableRow>
                 ) : filteredLogs.length === 0 ? (

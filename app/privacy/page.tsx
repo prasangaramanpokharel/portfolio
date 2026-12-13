@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
               <strong>Direct Interactions:</strong> When you submit a project inquiry via our contact form or leave a comment on a technical article, we collect your name, email address, optional contact handle (such as Telegram), and project or message details.
             </li>
             <li>
-              <strong>Server Logs and Anonymous Analytics:</strong> When you access the Site, our hosting servers (Vercel) and database infrastructure (Neon PostgreSQL) log standard web traffic information including IP address, user-agent string, page referral URLs, and visit timestamps. This data is aggregated and anonymized for security and performance diagnostics.
+              <strong>Server Logs and Anonymous Analytics:</strong> When you access the Site, our hosting servers (Vercel) and database infrastructure (ICPDB on Internet Computer) log standard web traffic information including IP address, user-agent string, page referral URLs, and visit timestamps. This data is aggregated and anonymized for security and performance diagnostics.
             </li>
           </ul>
         </section>

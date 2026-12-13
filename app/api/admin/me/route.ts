@@ -10,10 +10,10 @@ export async function GET() {
   return NextResponse.json({
     authenticated: true,
     user: { email: process.env.ADMIN_EMAIL || "prasangaramanpokharel@gmail.com" },
-    neon: {
-      projectId: process.env.NEON_PROJECT_ID || "super-paper-70603320",
-      branch: process.env.NEON_BRANCH || "production",
-      database: "neondb",
+    database: {
+      engine: "ICPDB Mainnet",
+      databaseId: process.env.ICPDB_DATABASE_ID || "db_607639788996369003",
+      sdk: "v0.2.1",
     },
   })
 }

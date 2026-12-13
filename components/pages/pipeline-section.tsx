@@ -84,7 +84,7 @@ const COMPANION_ILLUSTRATIONS = [
   },
   {
     title: "Distributed Data Stack",
-    meta: "Lakebase Postgres & Cache",
+    meta: "ICPDB & L1 Cache",
     desc: "Persistent relational Postgres storage paired with in-memory Redis clusters for sub-millisecond query delivery.",
     component: LiniqoDbStack,
   },
