@@ -49,7 +49,7 @@ async function run() {
     }
 
     console.log("\n4. Public URL:");
-    const cdnUrl = `https://cloud.icpay.app/cloud/${bucketName}/test/hello.txt`;
+    const cdnUrl = `https://cdn.icpay.cloud/cloud/${bucketName}/test/hello.txt`;
     console.log("CDN URL:", cdnUrl);
 
     console.log("\n5. Testing listFiles...");

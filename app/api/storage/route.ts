@@ -4,8 +4,10 @@ import {
   downloadFromBucket,
   deleteFromBucket,
   listBucketFiles,
-  getBucketFileUrl,
+  listBucketFolder,
+  searchBucketFiles,
   getICBucketConfig,
+  inferImageContentType,
 } from "@/lib/icpay-bucket"
 import { checkAdminAuth } from "@/lib/admin-auth"
 
@@ -28,6 +30,16 @@ export async function GET(req: NextRequest) {
     }
     const page = parseInt(searchParams.get("page") || "1", 10)
     const pageSize = parseInt(searchParams.get("pageSize") || "20", 10)
+    const prefix = searchParams.get("prefix")
+    const query = searchParams.get("q")
+    if (query) {
+      const searchRes = await searchBucketFiles(query, page, pageSize)
+      return NextResponse.json(searchRes)
+    }
+    if (prefix) {
+      const folderRes = await listBucketFolder(prefix, page, pageSize)
+      return NextResponse.json(folderRes)
+    }
     const listRes = await listBucketFiles(page, pageSize)
     return NextResponse.json(listRes)
   }
@@ -50,20 +62,7 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  // Guess content type from extension
-  const ext = path.split(".").pop()?.toLowerCase() || ""
-  const mimeMap: Record<string, string> = {
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    webp: "image/webp",
-    gif: "image/gif",
-    svg: "image/svg+xml",
-    pdf: "application/pdf",
-    txt: "text/plain",
-    json: "application/json",
-  }
-  const contentType = mimeMap[ext] || "application/octet-stream"
+  const contentType = inferImageContentType(path)
 
   return new NextResponse(Buffer.from(result.data), {
     headers: {

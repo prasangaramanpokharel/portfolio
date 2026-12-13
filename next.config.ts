@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "www.prasangapokharel.com.np",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.icpay.cloud",
+      },
     ],
   },
   experimental: {

@@ -1,4 +1,10 @@
-import { BucketClient } from "icpay-bucket"
+import {
+  BucketClient,
+  DEFAULT_CANISTER_ID,
+  imageUrl,
+  publicFileUrl,
+  type ImageTransformOptions,
+} from "icpay-bucket"
 
 export interface ICBucketConfig {
   apiKey: string
@@ -11,16 +17,17 @@ export interface ICBucketConfig {
 export function getICBucketConfig(): ICBucketConfig {
   const apiKey =
     process.env.ICPAY_BUCKET_API_KEY ||
+    process.env.ICPAY_BUCKET_API ||
     process.env.IC_API_KEY ||
     ""
 
   const bucketName = process.env.ICPAY_BUCKET_NAME || "aimes"
   const bucketId = process.env.ICPAY_BUCKET_ID || "1795273082803024223-1784"
   const canisterId =
-    process.env.ICPAY_CANISTER_ID || "6vbhm-nqaaa-aaaan-q6muq-cai"
+    process.env.ICPAY_CANISTER_ID || DEFAULT_CANISTER_ID
   const baseUrl =
     process.env.ICPAY_BUCKET_BASE_URL ||
-    `https://cloud.icpay.app/cloud/${bucketName}`
+    `https://cdn.icpay.cloud/cloud/${bucketName}`
 
   return { apiKey, bucketName, bucketId, canisterId, baseUrl }
 }
@@ -58,6 +65,18 @@ export function inferImageContentType(filePath: string): string {
     avif: "image/avif",
     bmp: "image/bmp",
     ico: "image/x-icon",
+    pdf: "application/pdf",
+    txt: "text/plain",
+    md: "text/markdown",
+    json: "application/json",
+    csv: "text/csv",
+    xml: "application/xml",
+    doc: "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    mp4: "video/mp4",
+    webm: "video/webm",
+    mp3: "audio/mpeg",
+    wav: "audio/wav",
   }
   return map[ext] || "application/octet-stream"
 }
@@ -102,6 +121,10 @@ export async function uploadToBucket({
       : new Uint8Array(Buffer.from(data))
 
   try {
+    const cdnUrl = bucketName
+      ? publicFileUrl(config.canisterId, targetBucket, normalizedPath, { gateway: "cdn" })
+      : `${config.baseUrl.replace(/\/$/, "")}${normalizedPath}`
+
     const result = await client.uploadFile({
       bucketId: targetBucket,
       path: normalizedPath,
@@ -109,8 +132,6 @@ export async function uploadToBucket({
       contentType: finalContentType,
       apiKey: config.apiKey,
     })
-
-    const cdnUrl = `${config.baseUrl}${normalizedPath}`
 
     if (result && "ok" in result && result.ok) {
       return {
@@ -329,7 +350,85 @@ export function getBucketFileUrl(path: string, bucketName?: string): string {
   const config = getICBucketConfig()
   const targetBucket = bucketName || config.bucketName
   const normalizedPath = path.startsWith("/") ? path : `/${path}`
-  return `https://cloud.icpay.app/cloud/${targetBucket}${normalizedPath}`
+  return bucketName
+    ? publicFileUrl(config.canisterId, targetBucket, normalizedPath, { gateway: "cdn" })
+    : `${config.baseUrl.replace(/\/$/, "")}${normalizedPath}`
+}
+
+export function getTransformedImageUrl(
+  path: string,
+  options: ImageTransformOptions,
+  bucketName?: string
+): string {
+  const originalUrl = getBucketFileUrl(path, bucketName)
+  return imageUrl(originalUrl, options)
+}
+
+export async function searchBucketFiles(
+  query: string,
+  page: number = 1,
+  pageSize: number = 20,
+  bucketName?: string
+) {
+  const config = getICBucketConfig()
+  const targetBucket = bucketName || config.bucketName
+  const client = getICBucketClient()
+  return client.searchFiles(targetBucket, query, page, pageSize, config.apiKey)
+}
+
+export async function listBucketFolder(
+  prefix: string,
+  page: number = 1,
+  pageSize: number = 20,
+  bucketName?: string
+) {
+  const config = getICBucketConfig()
+  const targetBucket = bucketName || config.bucketName
+  const client = getICBucketClient()
+  return client.listFolder(targetBucket, prefix, page, pageSize, config.apiKey)
+}
+
+export async function bulkDeleteFromBucket(
+  paths: string[],
+  bucketName?: string
+) {
+  const config = getICBucketConfig()
+  const targetBucket = bucketName || config.bucketName
+  const client = getICBucketClient()
+  const normalized = paths.map((p) => (p.startsWith("/") ? p : `/${p}`))
+  return client.bulkDeleteFiles(targetBucket, normalized, config.apiKey)
+}
+
+export async function moveBucketFile(
+  sourcePath: string,
+  destinationPath: string,
+  bucketName?: string
+) {
+  const config = getICBucketConfig()
+  const targetBucket = bucketName || config.bucketName
+  const client = getICBucketClient()
+  return client.moveFile(
+    targetBucket,
+    sourcePath.startsWith("/") ? sourcePath : `/${sourcePath}`,
+    destinationPath.startsWith("/") ? destinationPath : `/${destinationPath}`,
+    config.apiKey
+  )
+}
+
+export async function copyBucketFile(
+  sourcePath: string,
+  destinationPath: string,
+  bucketName?: string
+) {
+  const config = getICBucketConfig()
+  const targetBucket = bucketName || config.bucketName
+  const client = getICBucketClient()
+  return client.copyFile(
+    targetBucket,
+    sourcePath.startsWith("/") ? sourcePath : `/${sourcePath}`,
+    destinationPath.startsWith("/") ? destinationPath : `/${destinationPath}`,
+    config.apiKey
+  )
 }
 
 /**
