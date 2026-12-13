@@ -18,10 +18,11 @@ export async function GET(req: Request) {
 
     if (includeTelemetry && (await checkAdminAuth())) {
       const db = getIcpdb()
-      const [health, stats, describe] = await Promise.all([
+      const [health, stats, describe, certifiedRoot] = await Promise.all([
         db.health(),
         db.stats().catch(() => null),
         db.describeDatabase().catch(() => null),
+        db.getCertifiedRoot("site_sections").catch(() => null),
       ])
       return NextResponse.json({
         success: true,
@@ -30,12 +31,9 @@ export async function GET(req: Request) {
           health,
           stats,
           describe,
+          certifiedRoot,
           tables: describe?.tables || [],
           cacheEntries: db.cache.size(),
-          live: {
-            enabled: db.live,
-            intervalMs: db.liveIntervalMs,
-          },
         },
       })
     }
@@ -78,6 +76,12 @@ export async function POST(req: Request) {
         l1Iterations: 100,
       })
       return NextResponse.json({ success: true, action, benchmark })
+    }
+    if (action === "backup") {
+      const db = getIcpdb()
+      const secret = process.env.ADMIN_JWT_SECRET || process.env.ICPDB_AUTH_TOKEN || "icpdb-backup"
+      const backup = await db.exportEncryptedBackup(secret)
+      return NextResponse.json({ success: true, action, backup })
     }
 
     return NextResponse.json({ error: "Unknown bulk action" }, { status: 400 })

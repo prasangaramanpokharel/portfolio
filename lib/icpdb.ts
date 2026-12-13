@@ -11,7 +11,10 @@ export function getIcpdb(): ICPDBClient {
     )
   }
 
-  clientInstance = ICPDBClient.fromEnv()
+  clientInstance = ICPDBClient.fromEnv(process.env, {
+    maxCacheEntries: 2000,
+    defaultTtlMs: 30_000,
+  })
   return clientInstance
 }
 

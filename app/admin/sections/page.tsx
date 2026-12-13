@@ -49,7 +49,7 @@ interface IcpdbTelemetry {
   } | null
   tables?: { name: string; rowCount: number }[]
   cacheEntries?: number
-  live?: { enabled: boolean; intervalMs: number }
+  certifiedRoot?: { epoch?: number; rootHash?: string } | null
 }
 
 interface BenchmarkResult {
@@ -65,7 +65,6 @@ export default function AdminSiteSectionsPage() {
   const [telemetry, setTelemetry] = React.useState<IcpdbTelemetry | null>(null)
   const [benchmark, setBenchmark] = React.useState<BenchmarkResult | null>(null)
   const [isBulkRunning, setIsBulkRunning] = React.useState(false)
-  const [liveSync, setLiveSync] = React.useState(false)
   const [subscribers, setSubscribers] = React.useState<{ email: string; subscribed_at: string }[]>([])
 
   const [isLoading, setIsLoading] = React.useState(true)
@@ -120,20 +119,37 @@ export default function AdminSiteSectionsPage() {
       })
   }, [loadSections])
 
-  React.useEffect(() => {
-    if (!liveSync || !isAuthenticated) return
-    const interval = telemetry?.live?.intervalMs || 3000
-    const timer = setInterval(async () => {
-      try {
-        const res = await fetch("/api/site/sections?telemetry=true")
-        const json = await res.json()
-        if (json?.icpdb) setTelemetry(json.icpdb)
-      } catch {
-        // ignore transient polling errors
-      }
-    }, interval)
-    return () => clearInterval(timer)
-  }, [liveSync, isAuthenticated, telemetry?.live?.intervalMs])
+  const handleExportBackup = async () => {
+    setIsBulkRunning(true)
+    setNotice(null)
+    try {
+      const res = await fetch("/api/site/sections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "backup" }),
+      })
+      const json = await safeJson(res)
+      if (!res.ok || !json?.backup) throw new Error(json?.error || "Backup failed")
+      const blob = new Blob([String(json.backup)], { type: "application/json" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `icpdb-backup-${new Date().toISOString().slice(0, 10)}.enc.json`
+      a.click()
+      URL.revokeObjectURL(url)
+      setNotice({
+        type: "success",
+        text: "Exported AES-256-GCM encrypted ICPDB backup.",
+      })
+    } catch (err) {
+      setNotice({
+        type: "destructive",
+        text: err instanceof Error ? err.message : "Backup export failed",
+      })
+    } finally {
+      setIsBulkRunning(false)
+    }
+  }
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" })
@@ -406,11 +422,14 @@ export default function AdminSiteSectionsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Database className="size-4 text-primary" aria-hidden="true" />
                   <span className="text-xs font-medium text-foreground">
-                    ICPDB v0.1.7: {telemetry.health?.status || "ok"}
+                    ICPDB v0.2.1: {telemetry.health?.status || "ok"}
                   </span>
-                  <Badge variant={telemetry.live?.enabled ? "default" : "outline"} className="tabular-nums">
-                    Live: {telemetry.live?.enabled ? `ON (${telemetry.live.intervalMs}ms)` : "OFF"}
-                  </Badge>
+                  <Badge variant="secondary">0-Cycle GET + ETag 304</Badge>
+                  {telemetry.certifiedRoot?.epoch !== undefined && (
+                    <Badge variant="outline" className="tabular-nums">
+                      Epoch #{telemetry.certifiedRoot.epoch}
+                    </Badge>
+                  )}
                   <Badge variant="secondary">
                     {telemetry.describe?.tableCount ?? telemetry.tables?.length ?? 0} Tables
                   </Badge>
@@ -436,16 +455,15 @@ export default function AdminSiteSectionsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2 pr-2 border-r border-border/50">
-                    <Switch
-                      id="live-sync-toggle"
-                      checked={liveSync}
-                      onCheckedChange={setLiveSync}
-                    />
-                    <Label htmlFor="live-sync-toggle" className="text-xs cursor-pointer">
-                      Live Poll
-                    </Label>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkRunning}
+                    onClick={handleExportBackup}
+                  >
+                    Encrypted Backup
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"

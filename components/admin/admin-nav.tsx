@@ -253,7 +253,7 @@ export function AdminNav({
                 <span>ICPDB Mainnet</span>
               </span>
               <span className="text-emerald-600 dark:text-emerald-400 font-mono text-xs">
-                v0.1.7
+                v0.2.1
               </span>
             </div>
             <div className="flex items-center justify-between text-muted-foreground">
