@@ -113,11 +113,11 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
       secondaryCtaLabel: "Explore Work",
       secondaryCtaHref: "#projects",
       avatars: [
-        { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect & Full Stack", image: "/pp.webp" },
-        { id: 2, name: "Marcus Vance", designation: "Staff Distributed Systems Engineer", image: "/images/avatars/avatar-1.webp" },
-        { id: 3, name: "Elena Rostova", designation: "AI Platform & LLM Architect", image: "/images/avatars/avatar-2.webp" },
-        { id: 4, name: "Devon Chen", designation: "High-Throughput Go Backend Lead", image: "/images/avatars/avatar-3.webp" },
-        { id: 5, name: "Sophia Reynolds", designation: "Cloud & DevOps Infrastructure Lead", image: "/images/avatars/avatar-4.webp" },
+        { id: 1, name: "Prasanga Pokharel", designation: "Lead Systems Architect & Full Stack", image: "https://cdn.icpay.cloud/cloud/aimes/pp.webp" },
+        { id: 2, name: "Marcus Vance", designation: "Staff Distributed Systems Engineer", image: "https://cdn.icpay.cloud/cloud/aimes/images/avatars/avatar-1.webp" },
+        { id: 3, name: "Elena Rostova", designation: "AI Platform & LLM Architect", image: "https://cdn.icpay.cloud/cloud/aimes/images/avatars/avatar-2.webp" },
+        { id: 4, name: "Devon Chen", designation: "High-Throughput Go Backend Lead", image: "https://cdn.icpay.cloud/cloud/aimes/images/avatars/avatar-3.webp" },
+        { id: 5, name: "Sophia Reynolds", designation: "Cloud & DevOps Infrastructure Lead", image: "https://cdn.icpay.cloud/cloud/aimes/images/avatars/avatar-4.webp" },
       ],
       techStack: [
         { name: "Next.js", version: "v16" },
@@ -185,7 +185,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "Nutri Nexas",
           category: "E-Commerce",
-          image: "/showcase/nutrinexas/image.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/nutrinexas/image.webp",
           description:
             "Full stack modern e-commerce storefront with native eSewa & Khalti payment integration, automated invoice generation, and custom inventory management.",
           tags: ["Next.js", "eSewa & Khalti", "TypeScript", "Tailwind CSS"],
@@ -195,7 +195,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "ICPay Wallet",
           category: "Web3 Wallet",
-          image: "/showcase/icppay/main.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/icppay/main.webp",
           description:
             "Decentralized ICP wallet allowing users to transfer tokens using clean human-readable usernames instead of 64-character principals, authenticated via Internet Identity.",
           tags: ["Motoko", "Internet Computer", "Next.js", "Web3"],
@@ -205,7 +205,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "Perai AI Platform",
           category: "AI Studio",
-          image: "/showcase/perai/1.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/perai/1.webp",
           description:
             "Multi-model AI fine-tuning suite bringing together switchable foundation models, persistent memory vectors, prompt pipelines, and generation analytics.",
           tags: ["AI Orchestration", "LLM", "Next.js", "FastAPI"],
@@ -215,7 +215,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "Phonesium Network",
           category: "Crypto Terminal",
-          image: "/showcase/Phonesium/1.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/Phonesium/1.webp",
           description:
             "Cryptocurrency trading and market analysis platform combining a Django service layer with a responsive Next.js frontend and real-time order books.",
           tags: ["Django", "Next.js", "Web3", "Python"],
@@ -225,7 +225,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "ICFalcon Framework",
           category: "Motoko Canister",
-          image: "/showcase/icfalcon/image.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/icfalcon/image.webp",
           description:
             "Architectural Motoko framework for building production canisters on the Internet Computer with modular routing, state isolation, and clean design patterns.",
           tags: ["Motoko", "Internet Computer", "npm CLI"],
@@ -235,7 +235,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
         {
           title: "Metallica Steel Industries",
           category: "Industrial Portal",
-          image: "/showcase/CompAi/metallica/1.webp",
+          image: "https://cdn.icpay.cloud/cloud/aimes/showcase/CompAi/metallica/1.webp",
           description:
             "Industrial product catalog and logistics lead portal for steel fabrication products serving all 77 districts of Nepal.",
           tags: ["Next.js", "Product Catalog", "SEO"],
@@ -322,22 +322,22 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
     updated_at: "2026-12-10T00:00:00.000Z",
     data: {
       screenshots: [
-        "/showcase/icppay/main.webp",
-        "/showcase/nutrinexas/image.webp",
-        "/showcase/perai/1.webp",
-        "/showcase/Phonesium/1.webp",
-        "/showcase/CompAi/1.webp",
-        "/showcase/nepalcyberclub/Nepal Cyber CLub.webp",
-        "/showcase/Resturant/6.webp",
-        "/showcase/sukuna/1.webp",
-        "/showcase/icfalcon/image.webp",
-        "/showcase/perai/2.webp",
-        "/showcase/Phonesium/2.webp",
-        "/showcase/CompAi/metallica/1.webp",
-        "/showcase/icppay/auth.webp",
-        "/showcase/nutrinexas/image copy.webp",
-        "/showcase/perai/3.webp",
-        "/showcase/Resturant/7.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/icppay/main.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/nutrinexas/image.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/perai/1.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/Phonesium/1.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/CompAi/1.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/nepalcyberclub/Nepal-Cyber-CLub.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/Resturant/6.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/sukuna/1.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/icfalcon/image.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/perai/2.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/Phonesium/2.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/CompAi/metallica/1.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/icppay/auth.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/nutrinexas/image-copy.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/perai/3.webp",
+        "https://cdn.icpay.cloud/cloud/aimes/showcase/Resturant/7.webp",
       ],
     } satisfies ShowcaseSectionData,
   },
@@ -399,7 +399,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
           title: "Google AI Essentials",
           issuer: "Google",
           badgeText: "Google AI",
-          image: "/certification/Google Ai Essentials Certification.png",
+          image: "https://cdn.icpay.cloud/cloud/aimes/certification/Google-Ai-Essentials-Certification.png",
           description:
             "Generative AI fundamentals, prompt engineering, productivity automation, and ethical AI deployment.",
           verifyUrl: "https://www.coursera.org/account/accomplishments/specialization/E8UFBK3FZ4TX",
@@ -408,7 +408,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
           title: "Meta Database Engineer",
           issuer: "Meta",
           badgeText: "Meta Professional",
-          image: "/certification/MetaCertifedDatabaseEngineer.png",
+          image: "https://cdn.icpay.cloud/cloud/aimes/certification/MetaCertifedDatabaseEngineer.png",
           description:
             "Relational database modeling, query optimization, MySQL administration, schema migration, and transaction control.",
           verifyUrl: "https://www.coursera.org/account/accomplishments/specialization/T7U86NRLPRL3",
@@ -417,7 +417,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
           title: "ADP Certified Analyst",
           issuer: "ADP / Coursera",
           badgeText: "ADP Analytics",
-          image: "/certification/ADP Certified Analyst.png",
+          image: "https://cdn.icpay.cloud/cloud/aimes/certification/ADP-Certified-Analyst.png",
           description:
             "Statistical and quantitative business analytics, data-driven modeling, and corporate compensation metrics.",
           verifyUrl: "https://www.coursera.org/account/accomplishments/verify/HJTYNEV4YW4S",
@@ -426,7 +426,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionRecord[] = [
           title: "Next.js Production Engineering",
           issuer: "Full Stack Academy",
           badgeText: "Next.js 16",
-          image: "/certification/nextjs completion Certificate.png",
+          image: "https://cdn.icpay.cloud/cloud/aimes/certification/nextjs-completion-Certificate.png",
           description:
             "Full stack production application architecture, Server Components, streaming, caching, and Vercel edge deployment.",
         },

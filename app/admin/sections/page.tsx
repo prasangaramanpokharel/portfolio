@@ -159,6 +159,15 @@ export default function AdminSiteSectionsPage() {
     })
   }
 
+  const safeJson = async (res: Response) => {
+    const text = await res.text()
+    try {
+      return text ? JSON.parse(text) : {}
+    } catch {
+      return { error: text || `HTTP ${res.status}` }
+    }
+  }
+
   const handleUploadAsset = async (
     file: File,
     folder: string,
@@ -168,13 +177,14 @@ export default function AdminSiteSectionsPage() {
     setUploadingKey(key)
     setNotice(null)
     try {
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-")
       const formData = new FormData()
       formData.append("file", file)
-      formData.append("path", `/site/${folder}/${Date.now()}-${file.name}`)
+      formData.append("path", `/site/${folder}/${Date.now()}-${cleanName}`)
       const res = await fetch("/api/storage", { method: "POST", body: formData })
-      const json = await res.json()
+      const json = await safeJson(res)
       if (!res.ok || !json?.url) {
-        throw new Error(json?.error || "Asset upload failed")
+        throw new Error(json?.error || `Asset upload failed (HTTP ${res.status})`)
       }
       onUrl(json.url)
       setNotice({
@@ -201,9 +211,9 @@ export default function AdminSiteSectionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(activeSection),
       })
-      const json = await res.json()
+      const json = await safeJson(res)
       if (!res.ok) {
-        throw new Error(json?.error || "Failed to save section")
+        throw new Error(json?.error || `Failed to save section (HTTP ${res.status})`)
       }
       if (json?.section) {
         updateActiveSection(json.section)
