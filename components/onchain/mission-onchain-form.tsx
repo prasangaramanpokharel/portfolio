@@ -1,8 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
-import { ArrowLeftGlassIcon as ArrowLeft } from "@thesvg/ui-react/arrow-left"
 import { ArrowRightGlassIcon as ArrowRight } from "@thesvg/ui-react/arrow-right"
 import { CheckGlassIcon as Check } from "@thesvg/ui-react/check"
 import { CpuGlassIcon as Cpu } from "@thesvg/ui-react/cpu"
@@ -188,19 +186,14 @@ export function MissionOnchainForm({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-3xl mx-auto px-3 sm:px-6 py-5 sm:py-12 flex flex-col gap-4 sm:gap-7">
-        {/* Top Navigation Row */}
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            nativeButton={false}
-            render={<Link href="/" />}
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back</span>
-          </Button>
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-12 flex flex-col gap-5 sm:gap-7">
+        {/* Top Offer Bar (No Back Button) */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <Badge variant="default">Limited Launch Offer</Badge>
+            <Badge variant="outline">From $50 Flat</Badge>
+          </div>
 
           <Button
             variant="outline"
@@ -215,27 +208,34 @@ export function MissionOnchainForm({
             }
           >
             <Share2 className="size-4" aria-hidden="true" />
-            <span>Share on X</span>
+            <span>Share Offer</span>
           </Button>
         </div>
 
-        {/* Marketing Spine Header */}
-        <header className="flex flex-col gap-2 sm:gap-3">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <Badge variant="secondary">Mission Onchain</Badge>
-            <Badge variant="outline">Internet Computer (ICP)</Badge>
-            <Badge variant="outline" className="hidden sm:inline-flex">
-              Motoko &amp; Rust Canisters
-            </Badge>
-          </div>
-
+        {/* Offer Spine Header */}
+        <header className="flex flex-col gap-3">
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
-            Move Your Website &amp; Backend On-Chain
+            Move Your Website &amp; Backend On-Chain Today
           </h1>
 
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Affordable migration to ICP asset canisters and smart contract backends with zero monthly cloud server bills.
+          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            Lock in flat one-time migration pricing to Internet Computer (ICP) canisters and eliminate monthly cloud hosting bills for good.
           </p>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-foreground font-medium">
+              <Check className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+              <span>Zero monthly server fees</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-foreground font-medium">
+              <Check className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+              <span>48–72h fast delivery</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-foreground font-medium">
+              <Check className="size-3.5 text-primary shrink-0" aria-hidden="true" />
+              <span>Motoko &amp; Rust canisters</span>
+            </span>
+          </div>
         </header>
 
         {/* Main Intake Card */}
@@ -297,9 +297,14 @@ export function MissionOnchainForm({
           <form onSubmit={handleSubmit} noValidate>
             <Card>
               <CardHeader>
-                <CardTitle>Start Your On-Chain Migration</CardTitle>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>Claim Your On-Chain Offer</CardTitle>
+                  <Badge variant="secondary" className="tabular-nums">
+                    One-time ${selectedPlan.price}
+                  </Badge>
+                </div>
                 <CardDescription>
-                  Transparent flat pricing for on-chain frontend hosting, Motoko canisters, and Rust backends.
+                  Pick your package and submit your details to lock in this launch rate.
                 </CardDescription>
               </CardHeader>
 
@@ -507,8 +512,8 @@ export function MissionOnchainForm({
                 <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
                   <span>
                     {isSubmitting
-                      ? "Submitting..."
-                      : `Submit Request ($${selectedPlan.price})`}
+                      ? "Placing Order..."
+                      : `Order Now — $${selectedPlan.price}`}
                   </span>
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
