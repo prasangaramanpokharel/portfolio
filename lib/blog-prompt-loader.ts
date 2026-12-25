@@ -89,6 +89,45 @@ export async function buildPrompts(params: {
   return { systemPrompt, userPrompt }
 }
 
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "from", "into", "over", "under", "that", "this",
+  "your", "2025", "2026", "2027", "guide", "deep", "dive", "mastering", "building",
+  "modern", "production", "architecture", "patterns", "economics", "analysis",
+  "technical", "engineering", "designing", "high", "scale", "applications",
+])
+
+function extractTopicTokens(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !STOP_WORDS.has(w))
+  )
+}
+
+function isTopicTooSimilar(candidate: string, existingTitlesList: string[]): boolean {
+  const norm = candidate.toLowerCase().trim()
+  if (existingTitlesList.some((t) => t === norm)) return true
+
+  const candTokens = extractTopicTokens(candidate)
+  if (candTokens.size === 0) return false
+
+  // Check against the 25 most recent titles for overlap or identical lead topic
+  for (const existing of existingTitlesList.slice(0, 25)) {
+    const existTokens = extractTopicTokens(existing)
+    if (existTokens.size === 0) continue
+
+    let overlap = 0
+    for (const tok of candTokens) {
+      if (existTokens.has(tok)) overlap++
+    }
+    const similarity = overlap / Math.min(candTokens.size, existTokens.size)
+    if (similarity >= 0.5) return true
+  }
+  return false
+}
+
 /**
  * Dynamically picks an intelligent, novel, high-CPM trending topic avoiding past duplicate posts.
  * Combines curated high-intent registry with autonomous DeepSeek real-time topic ideation.
@@ -99,9 +138,9 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
 }> {
   // 1. Query existing post titles from database to avoid repeating
   const existingPosts = await getAllPostsAdmin()
-  const existingTitles = new Set(
-    existingPosts.slice(0, 80).map((r) => r.title.toLowerCase().trim())
-  )
+  const existingTitlesList = existingPosts
+    .slice(0, 80)
+    .map((r) => r.title.toLowerCase().trim())
 
   // 2. Discover Real-time Trending Topics from Google Trends & Twitter / X feeds
   try {
@@ -109,7 +148,7 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
     const matchingLive = liveTrends.find(
       (t) =>
         (t.categorySlug === categorySlug || categorySlug === "system-architecture") &&
-        !existingTitles.has(t.title.toLowerCase().trim())
+        !isTopicTooSimilar(t.title, existingTitlesList)
     )
 
     if (matchingLive) {
@@ -204,6 +243,50 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
         keywords: "headless ui, radix primitives, base ui, accessibility compliance, component design",
       },
     ],
+    components: [
+      {
+        topic: "Registry-First UI Components: Building Accessible Primitives with Base UI and shadcn/ui",
+        keywords: "ui components, shadcn ui, base ui, design tokens, accessible primitives",
+      },
+      {
+        topic: "Building High-Density Data Grids and Command Palettes Without Bundle Bloat",
+        keywords: "data grid, command palette, virtualization, react table, ui engineering",
+      },
+    ],
+    animation: [
+      {
+        topic: "60fps Web Animations: Choosing Between CSS Scroll-Driven Timelines, WAAPI, and Motion",
+        keywords: "web animations, scroll driven animations, waapi, gpu compositing, 60fps",
+      },
+      {
+        topic: "Respecting Reduced Motion and Crafting Micro-Interactions with Cubic-Bezier Curves",
+        keywords: "micro interactions, prefers reduced motion, css transitions, ui polish",
+      },
+    ],
+    "landing-page-examples": [
+      {
+        topic: "Anatomy of High-Converting Developer Tool Landing Pages: Speed, Proof, and Live Sandboxes",
+        keywords: "developer marketing, landing page architecture, conversion optimization, core web vitals",
+      },
+    ],
+    templates: [
+      {
+        topic: "Designing Multi-Tenant SaaS Dashboard Templates with Next.js App Router and Server Components",
+        keywords: "saas dashboard, nextjs templates, multi tenant, server components",
+      },
+    ],
+    mobile: [
+      {
+        topic: "Mobile-First Web UX: Preventing iOS Zoom, Touch Target Sizing, and Edge Latency Optimization",
+        keywords: "mobile web performance, touch targets, viewport optimization, responsive ui",
+      },
+    ],
+    portfolio: [
+      {
+        topic: "Building an Engineering Portfolio That Converts: Dynamic CMS, Edge CDN, and On-Chain Storage",
+        keywords: "developer portfolio, edge cdn, dynamic cms, technical branding",
+      },
+    ],
     rust: [
       {
         topic: "Accelerating WebAssembly with Rust: Zero-Cost Abstractions and Memory Safety in the Browser",
@@ -218,10 +301,10 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
     ],
   }
 
-  // 2. Try unused curated topic first
-  const list = TOPIC_REGISTRY[categorySlug] || TOPIC_REGISTRY["system-architecture"]
+  // 2. Try unused curated topic first (with similarity check)
+  const list = TOPIC_REGISTRY[categorySlug] || []
   for (const item of list) {
-    if (!existingTitles.has(item.topic.toLowerCase().trim())) {
+    if (!isTopicTooSimilar(item.topic, existingTitlesList)) {
       return item
     }
   }
@@ -246,10 +329,10 @@ export async function getDynamicTopicForCategory(categorySlug: string): Promise<
             },
             {
               role: "user",
-              content: `Generate a novel, high-converting, trending technical blog topic for category: "${categorySlug}".
+              content: `Generate a novel, high-converting, trending technical blog topic strictly for category: "${categorySlug}".
 Focus on high commercial intent: enterprise architectures, cost reduction, benchmarks, latency optimization, or architecture comparisons.
-Do NOT duplicate or closely rephrase any of these existing post titles: ${JSON.stringify(
-                Array.from(existingTitles).slice(0, 20)
+CRITICAL: Do NOT duplicate, collide with, or reuse the same primary technology, angle, or phrasing (such as "Economics 2026") from ANY of these recent post titles: ${JSON.stringify(
+                existingTitlesList.slice(0, 20)
               )}.
 Return JSON matching: { "topic": "Compelling Title", "keywords": "comma, separated, high, cpm, keywords" }`,
             },
@@ -263,7 +346,11 @@ Return JSON matching: { "topic": "Compelling Title", "keywords": "comma, separat
         const rawContent = data.choices?.[0]?.message?.content
         if (rawContent) {
           const parsed = JSON.parse(rawContent)
-          if (parsed.topic && parsed.keywords) {
+          if (
+            parsed.topic &&
+            parsed.keywords &&
+            !isTopicTooSimilar(String(parsed.topic), existingTitlesList)
+          ) {
             return {
               topic: String(parsed.topic).trim(),
               keywords: String(parsed.keywords).trim(),
@@ -279,8 +366,8 @@ Return JSON matching: { "topic": "Compelling Title", "keywords": "comma, separat
   // 4. Fallback dynamic topic if offline
   const timestamp = new Date().getFullYear()
   return {
-    topic: `Enterprise Architecture Patterns for High-Scale Applications in ${timestamp}`,
-    keywords: "distributed systems, cloud architecture, performance optimization, best practices",
+    topic: `Production ${categorySlug.replace(/-/g, " ")} Patterns & Benchmarks (${timestamp})`,
+    keywords: `${categorySlug}, distributed systems, performance optimization, best practices`,
   }
 }
 

@@ -3,6 +3,7 @@ import {
   updateBlogSettings,
   createPostAdmin,
   getAllCategoriesAdmin,
+  getAllPostsAdmin,
   type Post,
   type Category,
 } from "@/lib/blog-db"
@@ -87,15 +88,32 @@ export async function executeAutoPilotPublish(
       throw new Error("No categories found in database. Seed categories first.")
     }
 
-    // 3. Dynamically Select Target Category
+    // 3. Dynamically Select Target Category (avoiding recent repeats)
+    const recentPosts = await getAllPostsAdmin()
+    const recentCatIds = new Set(
+      recentPosts
+        .slice(0, Math.min(3, Math.max(1, categories.length - 1)))
+        .map((p) => p.category_id)
+    )
+
     let targetCategory: Category
     if (settings.target_category_id) {
       targetCategory =
         categories.find((c: Category) => c.id === settings.target_category_id) || categories[0]
     } else {
-      // Pick next category rotating across categories
-      const catIndex = (settings.total_auto_published || 0) % categories.length
-      targetCategory = categories[catIndex]
+      // Pick least-recently-used category that was not used in the last 3 posts
+      const nonRecent = categories.filter((c) => !recentCatIds.has(c.id))
+      const pool = nonRecent.length > 0 ? nonRecent : categories
+      const lastUsedAt = new Map<number, number>()
+      for (const p of recentPosts) {
+        if (!lastUsedAt.has(p.category_id)) {
+          lastUsedAt.set(p.category_id, new Date(p.created_at).getTime())
+        }
+      }
+      const sortedPool = [...pool].sort(
+        (a, b) => (lastUsedAt.get(a.id) ?? 0) - (lastUsedAt.get(b.id) ?? 0)
+      )
+      targetCategory = sortedPool[0] || categories[0]
     }
 
     // 4. Dynamically Select Non-Repeating Topic
