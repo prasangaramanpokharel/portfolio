@@ -221,25 +221,29 @@ export async function executeAutoPilotPublish(
       console.warn("[Auto-Pilot] Google Indexing notification error:", indexErr)
     )
 
-    // Instant LinkedIn Auto-Publish (Awaited to ensure media binary upload completes before serverless terminates)
-    try {
-      console.log(`[Auto-Pilot] Broadcasting post "${generated.title}" to LinkedIn with native image...`)
-      const liRes = await publishToLinkedIn({
-        title: generated.title,
-        excerpt: generated.excerpt,
-        slug: cleanSlug,
-        coverImageUrl: coverImage,
-        category: targetCategory.name,
-        tags: generated.tags || [],
-        content: generated.content,
-      })
-      if (liRes.success) {
-        console.log(`[Auto-Pilot] ✅ LinkedIn post published successfully! UGC ID: ${liRes.postId}`)
-      } else {
-        console.warn(`[Auto-Pilot] ⚠️ LinkedIn post skipped or failed: ${liRes.error}`)
+    // Instant LinkedIn Auto-Publish (controlled by settings.linkedin_auto_post)
+    if (settings.linkedin_auto_post !== false) {
+      try {
+        console.log(`[Auto-Pilot] Broadcasting post "${generated.title}" to LinkedIn with native image...`)
+        const liRes = await publishToLinkedIn({
+          title: generated.title,
+          excerpt: generated.excerpt,
+          slug: cleanSlug,
+          coverImageUrl: coverImage,
+          category: targetCategory.name,
+          tags: generated.tags || [],
+          content: generated.content,
+        })
+        if (liRes.success) {
+          console.log(`[Auto-Pilot] ✅ LinkedIn post published successfully! UGC ID: ${liRes.postId}`)
+        } else {
+          console.warn(`[Auto-Pilot] ⚠️ LinkedIn post skipped or failed: ${liRes.error}`)
+        }
+      } catch (linkedInErr) {
+        console.warn("[Auto-Pilot] LinkedIn notification error:", linkedInErr)
       }
-    } catch (linkedInErr) {
-      console.warn("[Auto-Pilot] LinkedIn notification error:", linkedInErr)
+    } else {
+      console.log(`[Auto-Pilot] LinkedIn Auto-Post is OFF — published "${generated.title}" to blog only.`)
     }
 
     // 8. Calculate next run interval

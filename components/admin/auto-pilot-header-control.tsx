@@ -39,6 +39,7 @@ export function AutoPilotHeaderControl() {
 
   const settings = data?.settings
   const [isToggling, setIsToggling] = React.useState(false)
+  const [isTogglingLinkedIn, setIsTogglingLinkedIn] = React.useState(false)
   const [isTriggering, setIsTriggering] = React.useState(false)
   const [countdown, setCountdown] = React.useState<string>("Calculating...")
   const [showIntervalMenu, setShowIntervalMenu] = React.useState(false)
@@ -98,6 +99,35 @@ export function AutoPilotHeaderControl() {
     const timer = setInterval(updateCountdown, 1000)
     return () => clearInterval(timer)
   }, [settings?.auto_mode, settings?.next_run_at])
+
+  const handleLinkedInToggle = async () => {
+    if (!settings || isTogglingLinkedIn) return
+    setIsTogglingLinkedIn(true)
+    const nextLinkedIn = !(settings.linkedin_auto_post !== false)
+    try {
+      const res = await fetch("/api/blog/auto-pilot", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ linkedin_auto_post: nextLinkedIn }),
+      })
+      const result = await res.json()
+      if (result.success) {
+        mutate({ settings: result.settings }, false)
+        setFeedbackMsg({
+          text: nextLinkedIn
+            ? "LinkedIn Auto-Post enabled (new blogs will share to LinkedIn)"
+            : "LinkedIn Auto-Post paused (blogs will publish to your site only)",
+          type: "success",
+        })
+      } else {
+        setFeedbackMsg({ text: result.error || "Failed to update LinkedIn setting", type: "error" })
+      }
+    } catch {
+      setFeedbackMsg({ text: "Network error updating LinkedIn setting", type: "error" })
+    } finally {
+      setIsTogglingLinkedIn(false)
+    }
+  }
 
   // Handle Toggle Switch
   const handleToggle = async () => {
@@ -178,6 +208,7 @@ export function AutoPilotHeaderControl() {
   }
 
   const isAutoModeOn = settings?.auto_mode ?? false
+  const isLinkedInOn = settings?.linkedin_auto_post !== false
 
   return (
     <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-r from-card/90 via-card/60 to-primary/5 p-4 shadow-sm backdrop-blur-md z-20">
@@ -236,8 +267,22 @@ export function AutoPilotHeaderControl() {
           </div>
         </div>
 
-        {/* Right: Interval dropdown, Countdown timer, and Run Now button */}
+        {/* Right: LinkedIn toggle, Interval dropdown, Countdown timer, and Run Now button */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* LinkedIn Auto-Post Switch */}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background/60 border border-border/50 text-xs">
+            <span className="text-muted-foreground font-medium">LinkedIn:</span>
+            <Switch
+              checked={isLinkedInOn}
+              disabled={isTogglingLinkedIn || isLoading}
+              onCheckedChange={() => handleLinkedInToggle()}
+              aria-label="Toggle automatic LinkedIn sharing"
+            />
+            <span className="font-semibold text-foreground/80">
+              {isLinkedInOn ? "ON" : "OFF"}
+            </span>
+          </div>
+
           {/* Interval Selector */}
           <div className="relative" ref={intervalMenuRef}>
             <Button

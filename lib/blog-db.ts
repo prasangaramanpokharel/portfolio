@@ -124,6 +124,7 @@ export interface AnalyticsSummary {
 export interface BlogSettings {
   id: number
   auto_mode: boolean
+  linkedin_auto_post: boolean
   cron_interval: string
   last_run_at: string | null
   next_run_at: string | null
@@ -523,10 +524,11 @@ export async function getBlogSettings(): Promise<BlogSettings> {
     return {
       id: 1,
       auto_mode: Boolean(raw.auto_mode),
+      linkedin_auto_post: raw.linkedin_auto_post !== false,
       cron_interval: String(raw.cron_interval || "24h"),
       last_run_at: raw.last_run_at ? String(raw.last_run_at) : null,
       next_run_at: raw.next_run_at ? String(raw.next_run_at) : null,
-      target_category_id: raw.target_category_id ? Number(raw.target_category_id) : 1,
+      target_category_id: raw.target_category_id ? Number(raw.target_category_id) : null,
       source_attribution: raw.source_attribution !== false,
       auto_publish_status: (raw.auto_publish_status as BlogSettings["auto_publish_status"]) || "idle",
       last_error_message: raw.last_error_message ? String(raw.last_error_message) : null,
@@ -534,17 +536,18 @@ export async function getBlogSettings(): Promise<BlogSettings> {
       total_auto_published: Number(raw.total_auto_published || 0),
       created_at: String(raw.created_at || now),
       updated_at: String(raw.updated_at || now),
-      target_category_name: "React",
+      target_category_name: raw.target_category_id ? "Pinned" : undefined,
     }
   } catch (err) {
     console.warn("[blog-db] getBlogSettings fallback:", err)
     return {
       id: 1,
       auto_mode: false,
+      linkedin_auto_post: true,
       cron_interval: "24h",
       last_run_at: null,
       next_run_at: null,
-      target_category_id: 1,
+      target_category_id: null,
       source_attribution: true,
       auto_publish_status: "idle",
       last_error_message: null,
@@ -552,7 +555,7 @@ export async function getBlogSettings(): Promise<BlogSettings> {
       total_auto_published: 0,
       created_at: now,
       updated_at: now,
-      target_category_name: "React",
+      target_category_name: undefined,
     }
   }
 }
@@ -560,6 +563,7 @@ export async function getBlogSettings(): Promise<BlogSettings> {
 export async function updateBlogSettings(
   data: Partial<{
     auto_mode: boolean
+    linkedin_auto_post: boolean
     cron_interval: string
     last_run_at: string | null
     next_run_at: string | null
@@ -584,6 +588,7 @@ export async function updateBlogSettings(
     await db.putRowByPk("blog_settings", "1", {
       id: "1",
       auto_mode: updated.auto_mode,
+      linkedin_auto_post: updated.linkedin_auto_post,
       cron_interval: updated.cron_interval,
       last_run_at: updated.last_run_at,
       next_run_at: updated.next_run_at,

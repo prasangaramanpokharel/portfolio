@@ -60,6 +60,10 @@ export async function PATCH(req: NextRequest) {
     const current = await getBlogSettings()
 
     const autoMode = typeof body.auto_mode === "boolean" ? body.auto_mode : current.auto_mode
+    const linkedinAutoPost =
+      typeof body.linkedin_auto_post === "boolean"
+        ? body.linkedin_auto_post
+        : current.linkedin_auto_post
     const cronInterval = body.cron_interval || current.cron_interval || "3h"
     const targetCategoryId =
       body.target_category_id !== undefined ? body.target_category_id : current.target_category_id
@@ -83,6 +87,7 @@ export async function PATCH(req: NextRequest) {
 
     const updated = await updateBlogSettings({
       auto_mode: autoMode,
+      linkedin_auto_post: linkedinAutoPost,
       cron_interval: cronInterval,
       next_run_at: nextRunAt,
       target_category_id: targetCategoryId,
