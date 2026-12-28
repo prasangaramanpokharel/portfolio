@@ -12,6 +12,7 @@ import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableHeader,
@@ -131,12 +132,13 @@ export default function AdminBlogCommentsPage() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 text-xs text-muted-foreground">
-                    <RefreshCw className="size-4 animate-spin inline-block mr-2" />
-                    Loading comments...
-                  </TableCell>
-                </TableRow>
+                Array.from({ length: 4 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell colSpan={5}>
+                      <Skeleton className="h-10 w-full" />
+                    </TableCell>
+                  </TableRow>
+                ))
               ) : filteredComments.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-12 text-sm text-muted-foreground">

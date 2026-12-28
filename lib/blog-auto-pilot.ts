@@ -40,7 +40,7 @@ export function calculateNextRunDate(interval: string = "24h"): Date {
  * Executes a single autonomous blog publishing cycle.
  * Dynamically loads prompt from public/prompt/blogCreate.md,
  * selects non-repeating topics, queries Pexels for attribution,
- * and updates Neon Postgres 3NF tables.
+ * and updates ICPDB tables.
  *
  * @param force If true, bypasses the next_run_at timestamp cooldown check.
  */
@@ -197,7 +197,7 @@ export async function executeAutoPilotPublish(
       }
     }
 
-    // 7. Create post in Neon Postgres 3NF tables
+    // 7. Create post in ICPDB tables
     const newPost = await createPostAdmin({
       title: generated.title,
       slug: cleanSlug,

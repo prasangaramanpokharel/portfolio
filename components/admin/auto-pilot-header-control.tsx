@@ -144,7 +144,9 @@ export function AutoPilotHeaderControl() {
       if (result.success) {
         mutate({ settings: result.settings }, false)
         setFeedbackMsg({
-          text: newAutoMode ? "Auto-Pilot enabled (24h publishing active)" : "Auto-Pilot paused",
+          text: newAutoMode
+            ? `Auto-Pilot enabled (${settings.cron_interval || "24h"} publishing active)`
+            : "Auto-Pilot paused",
           type: "success",
         })
       } else {

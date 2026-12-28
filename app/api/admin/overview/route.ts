@@ -60,6 +60,7 @@ export async function GET() {
         },
         autoPilot: {
           auto_mode: blogSettings.auto_mode,
+          linkedin_auto_post: blogSettings.linkedin_auto_post,
           status: blogSettings.auto_publish_status,
           cron_interval: blogSettings.cron_interval,
           next_run_at: blogSettings.next_run_at,
@@ -69,6 +70,7 @@ export async function GET() {
           last_post_slug: blogSettings.last_post_slug,
         },
         system: {
+          icpdbStatus: "connected",
           neonStatus: "icpdb-connected",
           aiProvider: process.env.DEEPSEEK_API_KEY ? "DeepSeek-V4.1-Flash" : "OpenAI",
           aiModel: process.env.DEEPSEEK_MODEL || "deepseek-flash",
